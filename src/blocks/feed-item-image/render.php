@@ -113,6 +113,6 @@ if ( ! $height && ! $width && ! $aspect_ratio ) {
 }
 ?>
 
-<figure <?php echo $wrapper_attributes; ?>>
-	<?php echo $item_image; ?>
+<figure <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes(). ?>>
+	<?php echo $item_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts above. ?>
 </figure>

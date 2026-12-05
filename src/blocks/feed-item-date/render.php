@@ -71,6 +71,6 @@ $wrapper_attributes = get_block_wrapper_attributes( $atts );
 
 printf(
 	'<time %1$s>%2$s</time>',
-	$wrapper_attributes,
+	$wrapper_attributes, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes().
 	esc_html( $content )
 );

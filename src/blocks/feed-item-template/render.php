@@ -37,7 +37,7 @@ if ( isset( $block->context['feed-block/displayLayout'] ) ) {
 $wrapper_attributes = \get_block_wrapper_attributes( array( 'class' => $classnames ) );
 ?>
 
-<ul <?php echo $wrapper_attributes; ?>>
+<ul <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes(). ?>>
 <?php
 // Get the number of items available.
 $item_count = count( $feed['items'] );
@@ -84,7 +84,7 @@ for ( $i = 0; $i < $block->context['feed-block/itemsToShow'] && $i < $item_count
 	$item_classes = 'wp-block-feed-block-feed-item';
 	?>
 	<li class="<?php echo esc_attr( $item_classes ); ?>">
-		<?php echo $block_content; ?>
+		<?php echo $block_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered inner blocks. ?>
 	</li>
 	<?php
 endfor;
