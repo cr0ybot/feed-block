@@ -11,7 +11,8 @@
 	list-style: none;
 	padding: 0;
 
-	// Unset background colors that can be inherited from Global Styles with extra specificity.
+	// Unset background colors that can be inherited from Global Styles
+	// with extra specificity.
 	&.wp-block-post-template {
 		background: none;
 	}
