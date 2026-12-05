@@ -147,19 +147,17 @@ export default function Edit( {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
-				{ showMore ? (
-					showMoreOnNewLine ? (
-						<>
-							<p>{ summaryContent }</p>
-							<p>{ readMoreLink }</p>
-						</>
-					) : (
-						<>
-							{ summaryContent } { readMoreLink }
-						</>
-					)
-				) : (
-					summaryContent
+				{ ! showMore && summaryContent }
+				{ showMore && showMoreOnNewLine && (
+					<>
+						<p>{ summaryContent }</p>
+						<p>{ readMoreLink }</p>
+					</>
+				) }
+				{ showMore && ! showMoreOnNewLine && (
+					<>
+						{ summaryContent } { readMoreLink }
+					</>
 				) }
 			</div>
 		</>
