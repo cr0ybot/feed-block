@@ -156,7 +156,7 @@ export default function FeedContent( {
 					/>
 				</PanelBody>
 			</InspectorControls>
-			<InspectorControls __experimentalGroup="advanced">
+			<InspectorControls group="advanced">
 				<SelectControl
 					label={ __( 'HTML element' ) }
 					options={ [
