@@ -11,9 +11,9 @@ import { __ } from '@wordpress/i18n';
  * @since 1.0.0
  *
  * @param {string} originalText Text string to trim.
- * @param {number} numWords Number of words to trim to.
- * @param {string} more Text to append to the trimmed summary, defaults to '…'.
- * @returns {string} Trimmed summary.
+ * @param {number} numWords     Number of words to trim to.
+ * @param {string} more         Text to append to the trimmed summary, defaults to '…'.
+ * @return {string} Trimmed summary.
  */
 export function trimWords( originalText, numWords = 55, more = null ) {
 	if ( null === more ) {
@@ -32,10 +32,10 @@ export function trimWords( originalText, numWords = 55, more = null ) {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param {string} text           The trimmed summary.
-	 * @param {string} originalText   The original summary before trimming.
-	 * @param {number} numWords       The number of words to trim to.
-	 * @param {string} more           The string to append to the trimmed summary.
+	 * @param {string} text         The trimmed summary.
+	 * @param {string} originalText The original summary before trimming.
+	 * @param {number} numWords     The number of words to trim to.
+	 * @param {string} more         The string to append to the trimmed summary.
 	 */
 	return applyFilters(
 		'feedBlock.trimWords',

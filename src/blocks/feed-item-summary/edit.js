@@ -71,7 +71,7 @@ export default function Edit( {
 					DOMPurify.sanitize( customContent, {
 						ALLOWED_TAGS: [],
 					} )
-			  )
+				)
 			: __( '<Feed Item Summary>', 'feed-block' );
 	const summaryContent = constrainLength
 		? trimWords( untrimmedContent, summaryLength )

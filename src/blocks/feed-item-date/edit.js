@@ -73,14 +73,14 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		customTag.length === 2
 			? customTag[ 1 ]
 			: customTag.length === 1
-			? customTag[ 0 ]
-			: false;
+				? customTag[ 0 ]
+				: false;
 	const content =
 		customTag.length === 2
 			? custom[ customTag[ 0 ] ][ customTag[ 1 ] ]
 			: context?.[
 					`feed-block/item/${ customTagname || 'date_published' }`
-			  ];
+				];
 
 	// Set up block props.
 	const borderProps = useBorderProps( attributes );
@@ -100,15 +100,15 @@ export default function Edit( { attributes, setAttributes, context } ) {
 
 	const defaultInputFormat =
 		dateType === 'datetime'
-			? `${ datetimeFormat[ 'date' ] } ${ datetimeFormat[ 'time' ] }`
+			? `${ datetimeFormat.date } ${ datetimeFormat.time }`
 			: datetimeFormat[ dateType ];
 
 	const defaultDisplayFormat =
 		dateType === 'time'
 			? siteTimeFormat
 			: dateType === 'date'
-			? siteDateFormat
-			: `${ siteDateFormat } ${ siteTimeFormat }`; // datetime (default)
+				? siteDateFormat
+				: `${ siteDateFormat } ${ siteTimeFormat }`; // datetime (default)
 
 	const customInputFormat =
 		providedInputFormat && providedInputFormat !== ''
@@ -117,7 +117,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	// Note: when using default date_published/date_modified, input is ISO format.
 	const inputFormat = isCustomTag
 		? customInputFormat
-		: datetimeFormat[ 'datetime' ];
+		: datetimeFormat.datetime;
 
 	const displayFormat =
 		providedDisplayFormat && providedDisplayFormat !== ''

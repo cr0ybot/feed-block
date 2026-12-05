@@ -240,7 +240,7 @@ export default function Edit( {
 												? null
 												: __(
 														'Edit or update the placeholder image'
-												  )
+													)
 										}
 										aria-describedby={
 											! placeholderId
