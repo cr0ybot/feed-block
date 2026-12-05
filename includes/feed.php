@@ -193,5 +193,19 @@ function get_item_image( $feed_item ) {
 		return $itunes_image[0]['attribs']['']['href'];
 	}
 
+	// Check for image enclosures, which includes media:content and Atom enclosure links.
+	$enclosures = $feed_item->get_enclosures();
+	if ( ! empty( $enclosures ) ) {
+		foreach ( $enclosures as $enclosure ) {
+			$link = $enclosure->get_link();
+			if ( ! $link ) {
+				continue;
+			}
+			if ( 'image' === $enclosure->get_medium() || 0 === strpos( (string) $enclosure->get_type(), 'image/' ) ) {
+				return $link;
+			}
+		}
+	}
+
 	return false;
 }
