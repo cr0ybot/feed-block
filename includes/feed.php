@@ -7,6 +7,9 @@
 
 namespace FeedBlock\Feed;
 
+use function FeedBlock\Util\load_html_fragment;
+use function FeedBlock\Util\save_html_fragment;
+
 /**
  * Fetches an Feed Loop contents and returns a JSONFeed-compatible array.
  *
@@ -130,10 +133,7 @@ function get_feed( $url ) {
 			}
 
 			// Parse and strip images from content, grab first image if needed.
-			$dom = new \DOMDocument();
-			// See https://stackoverflow.com/a/28502287/900971
-			// Must convert encoding, or otherwise will be interpreted as ISO-8859-1.
-			$dom->loadHTML( mb_convert_encoding( $feed_item->get_content(), 'HTML-ENTITIES', $feed->get_encoding() ?? 'UTF-8' ) );
+			$dom    = load_html_fragment( $feed_item->get_content() );
 			$images = $dom->getElementsByTagName( 'img' );
 			if ( $images->length ) {
 				if ( ! $image ) {
@@ -147,7 +147,7 @@ function get_feed( $url ) {
 				}
 
 				// Add noimg value.
-				$item['content_html_noimg'] = preg_replace( '/<img[^>]+\>/i', '', $dom->saveHTML() );
+				$item['content_html_noimg'] = save_html_fragment( $dom );
 			}
 
 			// Save found img URL.
