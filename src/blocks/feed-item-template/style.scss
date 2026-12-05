@@ -1,8 +1,8 @@
-//
-// Block: feed-item-template, style.
-//
-// Enqueued in editor and front end.
-//
+////
+/// Block: feed-item-template, style.
+///
+/// Enqueued in editor and front end.
+////
 
 .wp-block-feed-block-feed-item-template {
 	margin-top: 0;
@@ -11,8 +11,8 @@
 	list-style: none;
 	padding: 0;
 
-	// Unset background colors that can be inherited from Global Styles
-	// with extra specificity.
+	/// Unset background colors that can be inherited from Global Styles
+	/// with extra specificity.
 	&.wp-block-post-template {
 		background: none;
 	}
@@ -28,7 +28,7 @@
 			width: 100%;
 		}
 
-		// TODO: Ideally, do this without a hardcoded breakpoint.
+		/// @todo Ideally, do this without a hardcoded breakpoint.
 		@media (min-width: 600px) {
 			@for $i from 2 through 6 {
 				&.is-flex-container.columns-#{ $i } > li {
