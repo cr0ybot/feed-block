@@ -7,6 +7,9 @@
  * @package feed-block
  */
 
+use function FeedBlock\Util\get_html_attributes;
+use function FeedBlock\Util\get_item_link_attributes;
+
 $custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['customTag'] ) === 2 ? $attributes['customTag'] : false;
 $custom_tagname = $custom_tag ? $custom_tag[1] : false;
 $custom_content = $custom_tag ? $block->context['feed-block/item/custom'][ $custom_tag[0] ][ $custom_tag[1] ] : false;
@@ -22,12 +25,10 @@ if ( isset( $attributes['level'] ) ) {
 $align_class_name = empty( $attributes['textAlign'] ) ? '' : "has-text-align-{$attributes['textAlign']}";
 
 if ( isset( $attributes['isLink'] ) && $attributes['isLink'] && isset( $block->context['feed-block/item/url'] ) ) {
-	$rel     = ! empty( $block->context['feed-block/itemLinkRel'] ) ? 'rel="' . esc_attr( $block->context['feed-block/itemLinkRel'] ) . '"' : '';
 	$content = sprintf(
-		'<a href="%1$s" target="%2$s" %3$s>%4$s</a>',
+		'<a href="%1$s"%2$s>%3$s</a>',
 		esc_url( $block->context['feed-block/item/url'] ),
-		esc_attr( $block->context['feed-block/itemLinkTarget'] ?? '_blank' ),
-		$rel,
+		get_html_attributes( get_item_link_attributes( $block->context ) ),
 		esc_html( $block->context['feed-block/item/title'] )
 	);
 }
