@@ -37,6 +37,8 @@ export default function Edit( props ) {
 						className="wp-block-feed-block-feed__placeholder-form"
 					>
 						<TextControl
+							__next40pxDefaultSize
+							__nextHasNoMarginBottom
 							className="wp-block-feed-block-feed__placeholder-input"
 							label={ __( 'Feed URL (RSS/Atom)', 'feed-block' ) }
 							value={ feedURL }

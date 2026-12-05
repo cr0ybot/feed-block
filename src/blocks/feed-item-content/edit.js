@@ -104,6 +104,8 @@ export default function Edit( {
 						selected={ customTag }
 					/>
 					<SelectControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
 						label={ __( 'Content Type' ) }
 						value={ contentType }
 						options={ [

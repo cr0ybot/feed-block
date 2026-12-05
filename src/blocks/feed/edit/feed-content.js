@@ -96,6 +96,7 @@ export default function FeedContent( {
 			<InspectorControls>
 				<PanelBody title={ __( 'Feed Loop Settings', 'feed-block' ) }>
 					<RangeControl
+						__next40pxDefaultSize
 						__nextHasNoMarginBottom
 						label={ __( 'Number of items' ) }
 						value={ itemsToShow }
@@ -109,6 +110,7 @@ export default function FeedContent( {
 					{ showColumnsControl && (
 						<>
 							<RangeControl
+								__next40pxDefaultSize
 								__nextHasNoMarginBottom
 								label={ __( 'Columns' ) }
 								value={ displayLayout.columns }
@@ -137,6 +139,7 @@ export default function FeedContent( {
 						elements within the Feed Loop.
 					</p>
 					<ToggleControl
+						__nextHasNoMarginBottom
 						label={ __( 'Open in new tab' ) }
 						checked={ itemLinkTarget === '_blank' }
 						onChange={ ( nextIsNewTab ) => {
@@ -148,6 +151,8 @@ export default function FeedContent( {
 						} }
 					/>
 					<TextControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
 						label={ __( 'Link rel' ) }
 						value={ itemLinkRel }
 						onChange={ ( nextRel ) => {
@@ -158,6 +163,8 @@ export default function FeedContent( {
 			</InspectorControls>
 			<InspectorControls group="advanced">
 				<SelectControl
+					__next40pxDefaultSize
+					__nextHasNoMarginBottom
 					label={ __( 'HTML element' ) }
 					options={ [
 						{ label: __( 'Default (<div>)' ), value: 'div' },

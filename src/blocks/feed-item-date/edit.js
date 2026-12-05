@@ -171,6 +171,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 					</p>
 					{ isCustomTag && (
 						<SelectControl
+							__next40pxDefaultSize
+							__nextHasNoMarginBottom
 							label={ __( 'Date Type', 'feed-block' ) }
 							help={ __(
 								'This setting will improve the accessibility of the output and determine the default input/output formats.',
@@ -190,6 +192,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 					) }
 					{ customTag.length === 2 && (
 						<TextControl
+							__next40pxDefaultSize
+							__nextHasNoMarginBottom
 							label={ __( 'Date Input Format', 'feed-block' ) }
 							help={ __(
 								'If your custom content uses a format other than Y-m-d and/or H:i:s, set that here until your date shows up properly.',
@@ -205,6 +209,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						/>
 					) }
 					<TextControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
 						label={ __( 'Date Display Format', 'feed-block' ) }
 						help={ __(
 							'The default display format is the site date and/or time format in Settings > General.',

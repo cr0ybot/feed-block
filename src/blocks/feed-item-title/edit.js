@@ -101,6 +101,7 @@ export default function Edit( {
 				</PanelBody>
 				<PanelBody title={ __( 'Link Settings', 'feed-block' ) }>
 					<ToggleControl
+						__nextHasNoMarginBottom
 						label={ __( 'Make title a link', 'feed-block' ) }
 						description={ __(
 							'Link settings can be found on the main Feed Loop block.',

@@ -155,6 +155,7 @@ export default function Edit( {
 					/>
 					{ /*
 					<ToggleControl
+						__nextHasNoMarginBottom
 						label={ __(
 							'Use tag contents as image URL',
 							'feed-block'
@@ -174,6 +175,7 @@ export default function Edit( {
 				</PanelBody>
 				<PanelBody title={ __( 'Link Settings', 'feed-block' ) }>
 					<ToggleControl
+						__nextHasNoMarginBottom
 						label={ __( 'Make image a link', 'feed-block' ) }
 						description={ __(
 							'Link settings can be found on the main Feed Loop block.',
