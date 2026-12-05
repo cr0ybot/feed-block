@@ -42,9 +42,9 @@ $wrapper_attributes = get_block_wrapper_attributes( $atts );
 
 <div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes(). ?>>
 	<?php if ( ! $attributes['showMore'] ) : ?>
-		<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		<?php echo esc_html( $content ); ?>
 	<?php elseif ( $attributes['showMoreOnNewLine'] ) : ?>
-		<p><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
+		<p><?php echo esc_html( $content ); ?></p>
 		<p><?php echo $read_more_link; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
 	<?php else : ?>
 		<p><?php echo esc_html( $content ); ?> <?php echo $read_more_link; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
