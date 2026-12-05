@@ -21,7 +21,7 @@ module.exports = {
 					test: /\.(sc|sa|c)ss$/,
 					chunks: 'all',
 					enforce: true,
-					name( module, chunks, cacheGroupKey ) {
+					name( module, chunks ) {
 						const chunkName = dirname( chunks[ 0 ].name );
 						const fileName = parse( module._identifier ).name;
 						return `${ dirname( chunkName ) }/${ basename(

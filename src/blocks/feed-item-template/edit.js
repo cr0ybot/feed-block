@@ -71,29 +71,23 @@ const MemoizedFeedItemTemplateBlockPreview = memo(
  * The edit function describes the structure of your block in the context of the
  * editor. This represents what the editor will render when the block is used.
  *
- * @param  root0
- * @param  root0.clientId
- * @param  root0.context
- * @param  root0.context.'feed-block/feedURL'
- * @param  root0.context.'feed-block/itemsToShow'
- * @param  root0.context.undefined
- * @param  root0.context.undefined.type
- * @param  root0.context.undefined.columns
  * @see https://developer.wordpress.org/block-editor/reference-guides/block-api/block-edit-save/#edit
  *
- * @return {WPElement} Element to render.
+ * @param {Object} props          Block edit props.
+ * @param {string} props.clientId Block client ID.
+ * @param {Object} props.context  Block context.
+ *
+ * @return {Element} Element to render.
  */
-export default function Edit( {
-	clientId,
-	context: {
+export default function Edit( { clientId, context } ) {
+	const {
 		'feed-block/feedURL': feedURL,
 		'feed-block/itemsToShow': itemsToShow,
 		'feed-block/displayLayout': {
 			type: layoutType = 'flex',
 			columns = 1,
 		} = {},
-	},
-} ) {
+	} = context;
 	const [ activeBlockContextId, setActiveBlockContextId ] = useState();
 	const [ feed, setFeed ] = useState( null );
 	const [ isLoading, setIsLoading ] = useState( true );
