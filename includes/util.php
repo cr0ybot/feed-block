@@ -91,6 +91,21 @@ function get_item_link_attributes( $context ) {
 }
 
 /**
+ * Build an escaped HTML attribute string, with a leading space for each attribute.
+ *
+ * @param array $atts Unescaped attribute values keyed by attribute name.
+ *
+ * @return string
+ */
+function get_html_attributes( $atts ) {
+	$html = '';
+	foreach ( $atts as $name => $value ) {
+		$html .= sprintf( ' %s="%s"', esc_attr( $name ), esc_attr( $value ) );
+	}
+	return $html;
+}
+
+/**
  * Generates class names and styles to apply the border support styles
  *
  * @param array $attributes The block attributes.
