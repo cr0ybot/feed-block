@@ -2,13 +2,19 @@
 /**
  * Block: feed-item-link, render.
  *
- * Global vars: $attributes, $content, $block.
- *
  * @package feed-block
  */
 
 use function FeedBlock\Util\get_block_border_attributes;
 use function FeedBlock\Util\get_item_link_attributes;
+
+/**
+ * Variables provided by WordPress when rendering the block.
+ *
+ * @var array     $attributes Block attributes.
+ * @var string    $content    Block default content.
+ * @var \WP_Block $block      Block instance.
+ */
 
 $text = $attributes['text'] ?? '';
 

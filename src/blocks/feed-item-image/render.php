@@ -2,8 +2,6 @@
 /**
  * Block: feed-item-image, render.
  *
- * Global vars: $attributes, $content, $block.
- *
  * @package feed-block
  */
 
@@ -12,6 +10,14 @@ use function FeedBlock\Util\get_block_border_attributes;
 use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_img_url;
 use function FeedBlock\Util\get_item_link_attributes;
+
+/**
+ * Variables provided by WordPress when rendering the block.
+ *
+ * @var array     $attributes Block attributes.
+ * @var string    $content    Block default content.
+ * @var \WP_Block $block      Block instance.
+ */
 
 $custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['customTag'] ) === 2 ? $attributes['customTag'] : false;
 $custom_tagname = $custom_tag ? $custom_tag[1] : false;

@@ -2,14 +2,20 @@
 /**
  * Block: feed-item-template, render.
  *
- * Global vars: $attributes, $content, $block.
- *
  * @package feed-block
  */
 
 namespace FeedBlock\Blocks\FeedItemTemplate;
 
 use function FeedBlock\Feed\get_feed;
+
+/**
+ * Variables provided by WordPress when rendering the block.
+ *
+ * @var array     $attributes Block attributes.
+ * @var string    $content    Block default content.
+ * @var \WP_Block $block      Block instance.
+ */
 
 $feed = get_feed( $block->context['feed-block/feedURL'] );
 
