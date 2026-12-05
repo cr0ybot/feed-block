@@ -7,9 +7,11 @@
 .wp-block-feed-block-feed-item-image {
 	margin-left: 0;
 	margin-right: 0;
+
 	a {
 		display: block;
 	}
+
 	img {
 		max-width: 100%;
 		width: 100%;
@@ -24,6 +26,7 @@
 	}
 
 	.wp-block-feed-block-feed-item-image__overlay {
+
 		&.has-background-dim {
 			position: absolute;
 			inset: 0;
