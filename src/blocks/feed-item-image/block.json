@@ -10,6 +10,7 @@
 	"usesContext": [
 		"feed-block/item/custom",
 		"feed-block/item/image",
+		"feed-block/item/title",
 		"feed-block/item/url",
 		"feed-block/itemLinkRel",
 		"feed-block/itemLinkTarget"
