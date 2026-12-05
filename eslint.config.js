@@ -22,6 +22,38 @@ module.exports = defineConfig( [
 		},
 	},
 	{
+		files: [ 'src/**' ],
+		languageOptions: {
+			globals: {
+				// Provided by WordPress admin and includes/enqueue.php.
+				ajaxurl: 'readonly',
+				feedBlock: 'readonly',
+			},
+		},
+		rules: {
+			// Experimental APIs are still needed to support older WordPress versions.
+			'@wordpress/no-unsafe-wp-apis': [
+				'error',
+				{
+					'@wordpress/block-editor': [
+						'__experimentalColorGradientSettingsDropdown',
+						'__experimentalUseBlockPreview',
+						'__experimentalUseBorderProps',
+						'__experimentalUseGradient',
+						'__experimentalUseMultipleOriginColorsAndGradients',
+					],
+					'@wordpress/components': [
+						'__experimentalToggleGroupControl',
+						'__experimentalToggleGroupControlOption',
+						'__experimentalToolsPanelItem',
+						'__experimentalUnitControl',
+						'__experimentalUseCustomUnits',
+					],
+				},
+			],
+		},
+	},
+	{
 		settings: {
 			'import/internal-regex': wordpressExternals,
 		},
