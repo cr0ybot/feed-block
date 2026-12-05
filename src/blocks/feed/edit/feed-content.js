@@ -6,7 +6,7 @@ import { useSelect } from '@wordpress/data';
 import {
 	BlockControls,
 	InspectorControls,
-	useSetting,
+	useSettings,
 	useBlockProps,
 	useInnerBlocksProps,
 	store as blockEditorStore,
@@ -48,7 +48,8 @@ export default function FeedContent( {
 		const { getSettings } = select( blockEditorStore );
 		return { themeSupportsLayout: getSettings()?.supportsLayout };
 	}, [] );
-	const defaultLayout = useSetting( 'layout' ) || {};
+	const [ layoutSetting ] = useSettings( 'layout' );
+	const defaultLayout = layoutSetting || {};
 	const usedLayout = ! layout?.type
 		? { ...defaultLayout, ...layout, type: 'default' }
 		: { ...defaultLayout, ...layout };
