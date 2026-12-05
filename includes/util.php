@@ -125,10 +125,16 @@ function get_block_border_attributes( $attributes ) {
 
 /**
  * Get a URL from an img tag in an HTML string.
+ *
+ * @param string $html     HTML string.
+ * @param string $encoding Encoding of the HTML string.
+ *
+ * @return string Image URL, or empty string if none found.
  */
 function get_img_url( $html, $encoding = 'UTF-8' ) {
-	$dom   = new \DOMDocument();
-	// Must convert encoding, or otherwise will be interpreted as ISO-8859-1 https://stackoverflow.com/a/28502287/900971
+	$dom = new \DOMDocument();
+	// See https://stackoverflow.com/a/28502287/900971
+	// Must convert encoding, or otherwise will be interpreted as ISO-8859-1.
 	$dom->loadHTML( mb_convert_encoding( $html, 'HTML-ENTITIES', $encoding ) );
 	$images = $dom->getElementsByTagName( 'img' );
 	if ( $images->length ) {

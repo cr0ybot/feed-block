@@ -64,7 +64,7 @@ function get_feed( $url ) {
 			$item = array(
 				'id'                 => $feed_item->get_id(),
 				'url'                => $feed_item->get_permalink(),
-				// 'external_url' => $item->get_permalink(), // Doesn't really have an RSS equivalent.
+				// JSON Feed external_url is omitted since RSS has no equivalent.
 				'title'              => wp_strip_all_tags(
 					wp_specialchars_decode(
 						$feed_item->get_title()
@@ -108,7 +108,7 @@ function get_feed( $url ) {
 				$custom = array_slice( $feed_item->data['child'], 1 );
 				foreach ( $custom as $namespace => $namespace_items ) {
 					$item['custom'][ $namespace ] = array_map(
-						function( $namespace_item ) {
+						function ( $namespace_item ) {
 							if ( ! empty( $namespace_item[0] ) && isset( $namespace_item[0]['data'] ) ) {
 								return $namespace_item[0]['data'];
 							}
@@ -131,7 +131,8 @@ function get_feed( $url ) {
 
 			// Parse and strip images from content, grab first image if needed.
 			$dom = new \DOMDocument();
-			// Must convert encoding, or otherwise will be interpreted as ISO-8859-1 https://stackoverflow.com/a/28502287/900971
+			// See https://stackoverflow.com/a/28502287/900971
+			// Must convert encoding, or otherwise will be interpreted as ISO-8859-1.
 			$dom->loadHTML( mb_convert_encoding( $feed_item->get_content(), 'HTML-ENTITIES', $feed->get_encoding() ?? 'UTF-8' ) );
 			$images = $dom->getElementsByTagName( 'img' );
 			if ( $images->length ) {
@@ -142,7 +143,7 @@ function get_feed( $url ) {
 				// If an image is found, remove all img tags.
 				while ( $images->length > 0 ) {
 					$img = $images->item( 0 );
-					$img->parentNode->removeChild( $img );
+					$img->parentNode->removeChild( $img ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 				}
 
 				// Add noimg value.

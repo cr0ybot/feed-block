@@ -73,19 +73,21 @@ const MemoizedFeedItemTemplateBlockPreview = memo(
  *
  * @see https://developer.wordpress.org/block-editor/reference-guides/block-api/block-edit-save/#edit
  *
- * @return {WPElement} Element to render.
+ * @param {Object} props          Block edit props.
+ * @param {string} props.clientId Block client ID.
+ * @param {Object} props.context  Block context.
+ *
+ * @return {Element} Element to render.
  */
-export default function Edit( {
-	clientId,
-	context: {
+export default function Edit( { clientId, context } ) {
+	const {
 		'feed-block/feedURL': feedURL,
 		'feed-block/itemsToShow': itemsToShow,
 		'feed-block/displayLayout': {
 			type: layoutType = 'flex',
 			columns = 1,
 		} = {},
-	},
-} ) {
+	} = context;
 	const [ activeBlockContextId, setActiveBlockContextId ] = useState();
 	const [ feed, setFeed ] = useState( null );
 	const [ isLoading, setIsLoading ] = useState( true );

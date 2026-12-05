@@ -1,33 +1,37 @@
-//
-// Block: feed-item-image, editorStyle.
-//
-// Enqueued in editor.
-//
+////
+/// Block: feed-item-image, editorStyle.
+///
+/// Enqueued in editor.
+////
 
 .wp-block-feed-block-feed-item-image {
-	// The following override the default placeholder styles that remove
-	// its border so that a user selection for border color or width displays
-	// a visual border. They also override the `img { border: none; }` applied
-	// by core.
+	/// The following override the default placeholder styles that remove
+	/// its border so that a user selection for border color or width displays
+	/// a visual border. They also override the `img { border: none; }` applied
+	/// by core.
 	&__placeholder,
 	.components-placeholder,
 	img {
-		// The following is required to overcome WP Core applying styles that clear
-		// img borders with a higher specificity than those added by the border
-		// block support to provide a default border-style of solid when a border
-		// color or width has been set.
+		/// The following is required to overcome WP Core applying styles that clear
+		/// img borders with a higher specificity than those added by the border
+		/// block support to provide a default border-style of solid when a border
+		/// color or width has been set.
 		&:where(.has-border-color) {
 			border-style: solid;
 		}
+
 		&:where([style*="border-top-color"]) {
 			border-top-style: solid;
 		}
+
 		&:where([style*="border-right-color"]) {
 			border-right-style: solid;
 		}
+
 		&:where([style*="border-bottom-color"]) {
 			border-bottom-style: solid;
 		}
+
 		&:where([style*="border-left-color"]) {
 			border-left-style: solid;
 		}
@@ -35,21 +39,25 @@
 		&:where([style*="border-width"]) {
 			border-style: solid;
 		}
+
 		&:where([style*="border-top-width"]) {
 			border-top-style: solid;
 		}
+
 		&:where([style*="border-right-width"]) {
 			border-right-style: solid;
 		}
+
 		&:where([style*="border-bottom-width"]) {
 			border-bottom-style: solid;
 		}
+
 		&:where([style*="border-left-width"]) {
 			border-left-style: solid;
 		}
 	}
 
-	// Show placeholder when not selected
+	/// Show placeholder when not selected
 	&__placeholder,
 	.components-placeholder {
 		padding: 0;
@@ -61,6 +69,7 @@
 	}
 
 	&__placeholder .components-placeholder {
+
 		&__preview {
 			display: block;
 			width: 100%;
@@ -82,9 +91,9 @@
 		}
 	}
 
-	// Provide a minimum size for the placeholder when resized.
-	// Note, this should be as small as we can afford it, and exists only
-	// to ensure there's room for the upload button.
+	/// Provide a minimum size for the placeholder when resized.
+	/// Note, this should be as small as we can afford it, and exists only
+	/// to ensure there's room for the upload button.
 	&[style*="height"] .components-placeholder {
 		min-height: 48px;
 		min-width: 48px;
@@ -94,6 +103,7 @@
 }
 
 div[data-type="feed-block/feed-item-image"] {
+
 	img {
 		max-width: 100%;
 		height: auto;

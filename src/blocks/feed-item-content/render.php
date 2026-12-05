@@ -7,7 +7,7 @@
  * @package feed-block
  */
 
-$contentTypeMap = array(
+$content_type_map = array(
 	'text'      => 'content_text',
 	'html'      => 'content_html',
 	'htmlNoImg' => 'content_html_noimg',
@@ -22,7 +22,7 @@ $content = $custom_content !== false // Empty string is valid content.
 		'htmlNoImg' === $attributes['contentType']
 			? preg_replace( '/<img[^>]*>/g', '', $custom_content )
 			: $custom_content
-	) : $block->context[ 'feed-block/item/' . $contentTypeMap[ $attributes['contentType'] ] ];
+	) : $block->context[ 'feed-block/item/' . $content_type_map[ $attributes['contentType'] ] ];
 if ( 'text' === $attributes['contentType'] ) {
 	$content = wp_strip_all_tags( $content );
 }
@@ -38,6 +38,6 @@ if ( $custom_tagname ) {
 $wrapper_attributes = get_block_wrapper_attributes( $atts );
 ?>
 
-<div <?php echo $wrapper_attributes; ?>>
+<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes(). ?>>
 	<?php echo wp_kses_post( $content ); ?>
 </div>

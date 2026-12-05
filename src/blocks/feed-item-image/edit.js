@@ -3,18 +3,14 @@
  */
 
 import classnames from 'classnames';
-import { get, map } from 'lodash';
+import DOMPurify from 'dompurify';
 
 import {
-	BlockControls,
 	InspectorControls,
-	MediaReplaceFlow,
 	MediaUpload,
 	MediaUploadCheck,
 	useBlockProps,
-	__experimentalImageSizeControl as ImageSizeControl,
 	__experimentalUseBorderProps as useBorderProps,
-	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import {
 	Button,
@@ -23,7 +19,6 @@ import {
 	Spinner,
 	ToggleControl,
 } from '@wordpress/components';
-import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { isURL } from '@wordpress/url';
 
@@ -31,7 +26,6 @@ import CustomTagSelect from '../../components/custom-tag-select';
 
 import DimensionControls from './dimension-controls';
 import Overlay from './overlay';
-import DOMPurify from 'dompurify';
 
 const ALLOWED_MEDIA_TYPES = [ 'image' ];
 
@@ -50,7 +44,7 @@ function getImgURL( html ) {
 		ALLOWED_TAGS: [ 'img' ],
 	} );
 	// Then, find the first img tag's src attribute.
-	const imgs = new DOMParser()
+	const imgs = new window.DOMParser()
 		.parseFromString( strippedHTML, 'text/html' )
 		.getElementsByTagName( 'img' );
 	return imgs.length ? imgs[ 0 ].src : '';
@@ -63,9 +57,6 @@ export default function Edit( {
 	context: {
 		'feed-block/item/custom': custom,
 		'feed-block/item/image': image,
-		'feed-block/item/url': url,
-		'feed-block/itemLinkRel': rel,
-		'feed-block/itemLinkTarget': linkTarget,
 	},
 } ) {
 	const {
@@ -78,7 +69,6 @@ export default function Edit( {
 		scale,
 		placeholderURL,
 		placeholderId,
-		placeholderSizeSlug,
 	} = attributes;
 
 	// Set up block props.
@@ -102,36 +92,14 @@ export default function Edit( {
 		customTag.length === 2
 			? custom[ customTag[ 0 ] ][ customTag[ 1 ] ]
 			: false;
-	const content = customContent
-		? urlFromContent
-			? customContent
-			: getImgURL( customContent )
-		: image;
+	let content = image;
+	if ( customContent ) {
+		content = urlFromContent ? customContent : getImgURL( customContent );
+	}
 	const imgURL = isURL( content ) ? content : '';
-
-	const media = useSelect(
-		( select ) => {
-			const { getMedia } = select( 'core' );
-			return placeholderId ? getMedia( placeholderId ) : null;
-		},
-		[ placeholderId ]
-	);
-
-	const imageSizes = useSelect( ( select ) => {
-		const { getSettings } = select( blockEditorStore );
-		return getSettings().imageSizes;
-	}, [] );
-
-	const imageSizeOptions = map(
-		imageSizes.filter( ( { slug } ) =>
-			get( media, [ 'media_details', 'sizes', slug, 'source_url' ] )
-		),
-		( { name, slug } ) => ( { value: slug, label: name } )
-	);
 
 	const onUpdatePlaceholder = ( placeholder ) => {
 		if ( placeholder ) {
-			//const newURL = get( placeholder, [ 'media_details', 'sizes', 'full', 'source_url' ] );
 			setAttributes( {
 				placeholderURL: placeholder.url,
 				placeholderId: placeholder.id,
@@ -240,7 +208,7 @@ export default function Edit( {
 												? null
 												: __(
 														'Edit or update the placeholder image'
-												  )
+													)
 										}
 										aria-describedby={
 											! placeholderId

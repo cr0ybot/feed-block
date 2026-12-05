@@ -71,7 +71,7 @@ export default function Edit( {
 					DOMPurify.sanitize( customContent, {
 						ALLOWED_TAGS: [],
 					} )
-			  )
+				)
 			: __( '<Feed Item Summary>', 'feed-block' );
 	const summaryContent = constrainLength
 		? trimWords( untrimmedContent, summaryLength )
@@ -147,19 +147,17 @@ export default function Edit( {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
-				{ showMore ? (
-					showMoreOnNewLine ? (
-						<>
-							<p>{ summaryContent }</p>
-							<p>{ readMoreLink }</p>
-						</>
-					) : (
-						<>
-							{ summaryContent } { readMoreLink }
-						</>
-					)
-				) : (
-					summaryContent
+				{ ! showMore && summaryContent }
+				{ showMore && showMoreOnNewLine && (
+					<>
+						<p>{ summaryContent }</p>
+						<p>{ readMoreLink }</p>
+					</>
+				) }
+				{ showMore && ! showMoreOnNewLine && (
+					<>
+						{ summaryContent } { readMoreLink }
+					</>
 				) }
 			</div>
 		</>

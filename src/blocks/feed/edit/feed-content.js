@@ -12,6 +12,7 @@ import {
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import {
+	Notice,
 	PanelBody,
 	RangeControl,
 	TextControl,
@@ -20,7 +21,7 @@ import {
 	SelectControl,
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { edit, list, grid } from '@wordpress/icons';
+import { grid, list, pencil } from '@wordpress/icons';
 
 const TEMPLATE = [
 	[ 'feed-block/feed-item-template' ],
@@ -67,7 +68,7 @@ export default function FeedContent( {
 
 	const toolbarControls = [
 		{
-			icon: edit,
+			icon: pencil,
 			title: __( 'Edit Feed URL' ),
 			onClick: () => setIsEditing( true ),
 		},

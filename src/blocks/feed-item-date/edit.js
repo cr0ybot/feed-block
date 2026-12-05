@@ -12,14 +12,7 @@ import {
 	useBlockProps,
 	__experimentalUseBorderProps as useBorderProps,
 } from '@wordpress/block-editor';
-import {
-	PanelBody,
-	RangeControl,
-	SelectControl,
-	TextControl,
-	ToggleControl,
-	TreeSelect,
-} from '@wordpress/components';
+import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
 import { useEntityProp } from '@wordpress/core-data';
 import { format } from '@wordpress/date';
 import { __ } from '@wordpress/i18n';
@@ -27,8 +20,6 @@ import { __ } from '@wordpress/i18n';
 import CustomTagSelect from '../../components/custom-tag-select';
 
 const fmt = new DateFormatter();
-
-const rssFormat = 'D, d M Y H:i:s O'; // RFC 822 / PHP DateTime::RSS
 
 const dateTypes = {
 	datetime: __( 'Date and Time', 'feed-block' ),
@@ -58,7 +49,6 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	const {
 		textAlign,
 		customTag,
-		isLink,
 		inputFormat: providedInputFormat,
 		displayFormat: providedDisplayFormat,
 		dateType,
@@ -69,18 +59,16 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	const [ siteTimeFormat ] = useEntityProp( 'root', 'site', 'time_format' );
 
 	const isCustomTag = customTag.length === 2;
-	const customTagname =
-		customTag.length === 2
-			? customTag[ 1 ]
-			: customTag.length === 1
-			? customTag[ 0 ]
-			: false;
+	// Custom tags are [ namespace, tagname ], default tags are [ tagname ].
+	const customTagname = customTag.length
+		? customTag[ customTag.length - 1 ]
+		: false;
 	const content =
 		customTag.length === 2
 			? custom[ customTag[ 0 ] ][ customTag[ 1 ] ]
 			: context?.[
 					`feed-block/item/${ customTagname || 'date_published' }`
-			  ];
+				];
 
 	// Set up block props.
 	const borderProps = useBorderProps( attributes );
@@ -100,15 +88,16 @@ export default function Edit( { attributes, setAttributes, context } ) {
 
 	const defaultInputFormat =
 		dateType === 'datetime'
-			? `${ datetimeFormat[ 'date' ] } ${ datetimeFormat[ 'time' ] }`
+			? `${ datetimeFormat.date } ${ datetimeFormat.time }`
 			: datetimeFormat[ dateType ];
 
+	const defaultDisplayFormats = {
+		date: siteDateFormat,
+		time: siteTimeFormat,
+		datetime: `${ siteDateFormat } ${ siteTimeFormat }`,
+	};
 	const defaultDisplayFormat =
-		dateType === 'time'
-			? siteTimeFormat
-			: dateType === 'date'
-			? siteDateFormat
-			: `${ siteDateFormat } ${ siteTimeFormat }`; // datetime (default)
+		defaultDisplayFormats[ dateType ] ?? defaultDisplayFormats.datetime;
 
 	const customInputFormat =
 		providedInputFormat && providedInputFormat !== ''
@@ -117,7 +106,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	// Note: when using default date_published/date_modified, input is ISO format.
 	const inputFormat = isCustomTag
 		? customInputFormat
-		: datetimeFormat[ 'datetime' ];
+		: datetimeFormat.datetime;
 
 	const displayFormat =
 		providedDisplayFormat && providedDisplayFormat !== ''
@@ -170,9 +159,9 @@ export default function Edit( { attributes, setAttributes, context } ) {
 				<PanelBody title={ __( 'Date Format Settings', 'feed-block' ) }>
 					<p className="components-base-control__help">
 						{ __(
-							'Date and time formats use PHP date format strings. See: ',
+							'Date and time formats use PHP date format strings. See:',
 							'feed-block'
-						) }
+						) }{ ' ' }
 						<a href="https://www.php.net/manual/en/function.date.php">
 							{ __(
 								'PHP datetime format documentation',

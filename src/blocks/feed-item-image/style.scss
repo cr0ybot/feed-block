@@ -1,15 +1,17 @@
-//
-// Block: feed-item-image, style.
-//
-// Enqueued in editor and front end.
-//
+////
+/// Block: feed-item-image, style.
+///
+/// Enqueued in editor and front end.
+////
 
 .wp-block-feed-block-feed-item-image {
 	margin-left: 0;
 	margin-right: 0;
+
 	a {
 		display: block;
 	}
+
 	img {
 		max-width: 100%;
 		width: 100%;
@@ -23,11 +25,12 @@
 		width: 100%;
 	}
 
-	.wp-block-feed-block-feed-item-image__overlay {
+	& &__overlay {
+
 		&.has-background-dim {
 			position: absolute;
 			inset: 0;
-			background-color: black;
+			background-color: #000;
 
 			@at-root .wp-block-feed-block-feed-item-image {
 				position: relative;

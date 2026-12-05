@@ -30,6 +30,6 @@ if ( ! empty( $target ) ) {
 printf(
 	'<a href="%1$s" %2$s>%3$s</a>',
 	esc_url( $block->context['feed-block/item/url'] ),
-	get_block_wrapper_attributes( $atts ),
+	get_block_wrapper_attributes( $atts ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes().
 	esc_html( $text )
 );

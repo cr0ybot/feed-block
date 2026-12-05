@@ -13,7 +13,7 @@ import {
 } from '@wordpress/block-editor';
 import { PanelBody, SelectControl } from '@wordpress/components';
 import { decodeEntities } from '@wordpress/html-entities';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 import CustomTagSelect from '../../components/custom-tag-select';
 
@@ -46,17 +46,19 @@ export default function Edit( {
 		customTag.length === 2
 			? custom[ customTag[ 0 ] ][ customTag[ 1 ] ]
 			: false;
-	console.log( { customContent } );
-	const content =
-		customContent !== false
-			? contentType === 'htmlNoImg'
+	let content =
+		context[ `feed-block/item/${ contentTypeMap[ contentType ] }` ];
+	if ( customContent !== false ) {
+		content =
+			contentType === 'htmlNoImg'
 				? customContent.replace( /<img[^>]*>/g, '' )
-				: customContent
-			: context[ `feed-block/item/${ contentTypeMap[ contentType ] }` ];
+				: customContent;
+	}
 	let contentElement = (
 		<div { ...blockProps }>
-			{ __( '<Feed Item Content: %s>', 'feed-block' ).replace(
-				'%s',
+			{ sprintf(
+				/* translators: %s: custom tag name, or "default" */
+				__( '<Feed Item Content: %s>', 'feed-block' ),
 				customTagname ? customTag[ 1 ] : 'default'
 			) }
 		</div>
