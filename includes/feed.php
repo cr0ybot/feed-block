@@ -122,15 +122,8 @@ function get_feed( $url ) {
 				}
 			}
 
-			// Find the primary image.
-			// TODO: handle enclosures?
-			$image = false;
-
-			// Check for itunes:image.
-			$itunes_image = $feed_item->get_item_tags( SIMPLEPIE_NAMESPACE_ITUNES, 'image' );
-			if ( ! empty( $itunes_image ) ) {
-				$image = $itunes_image[0]['attribs']['']['href'];
-			}
+			// Find the primary image, falling back to the first image in the content below.
+			$image = get_item_image( $feed_item );
 
 			// Parse and strip images from content, grab first image if needed.
 			$dom    = load_html_fragment( $feed_item->get_content() );
@@ -183,4 +176,22 @@ function get_feed( $url ) {
 	wp_cache_set( $url, $json, 'feed_block' );
 
 	return $json;
+}
+
+/**
+ * Finds the primary image URL of a feed item from its tags.
+ *
+ * Does not look at the item content, see get_feed() for that fallback.
+ *
+ * @param \SimplePie_Item $feed_item The feed item object.
+ * @return string|false Image URL, or false if none found.
+ */
+function get_item_image( $feed_item ) {
+	// Check for itunes:image.
+	$itunes_image = $feed_item->get_item_tags( SIMPLEPIE_NAMESPACE_ITUNES, 'image' );
+	if ( ! empty( $itunes_image[0]['attribs']['']['href'] ) ) {
+		return $itunes_image[0]['attribs']['']['href'];
+	}
+
+	return false;
 }
