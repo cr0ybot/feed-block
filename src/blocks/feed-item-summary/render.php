@@ -7,6 +7,9 @@
  * @package feed-block
  */
 
+use function FeedBlock\Util\get_html_attributes;
+use function FeedBlock\Util\get_item_link_attributes;
+
 $custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['customTag'] ) === 2 ? $attributes['customTag'] : false;
 $custom_tagname = $custom_tag ? $custom_tag[1] : false;
 $custom_content = $custom_tag ? $block->context['feed-block/item/custom'][ $custom_tag[0] ][ $custom_tag[1] ] : false;
@@ -18,12 +21,10 @@ if ( $attributes['constrainLength'] ) {
 
 $read_more_link = '';
 if ( $attributes['showMore'] && ! empty( $attributes['moreText'] ) ) {
-	$rel            = ! empty( $block->context['feed-block/itemLinkRel'] ) ? 'rel="' . esc_attr( $block->context['feed-block/itemLinkRel'] ) . '"' : '';
 	$read_more_link = sprintf(
-		'<a href="%1$s" class="wp-block-feed-block-feed-item-summary__more-link" target="%2$s" %3$s>%4$s</a>',
-		esc_url( $block->context['feed-block/item/url'] ),
-		esc_attr( $block->context['feed-block/itemLinkTarget'] ?? '_blank' ),
-		$rel,
+		'<a href="%1$s" class="wp-block-feed-block-feed-item-summary__more-link"%2$s>%3$s</a>',
+		esc_url( $block->context['feed-block/item/url'] ?? '' ),
+		get_html_attributes( get_item_link_attributes( $block->context ) ),
 		esc_html( $attributes['moreText'] )
 	);
 }

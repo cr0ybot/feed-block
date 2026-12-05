@@ -9,7 +9,9 @@
 
 use function FeedBlock\Util\get_block_feed_item_image_overlay_element_markup;
 use function FeedBlock\Util\get_block_border_attributes;
+use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_img_url;
+use function FeedBlock\Util\get_item_link_attributes;
 
 $custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['customTag'] ) === 2 ? $attributes['customTag'] : false;
 $custom_tagname = $custom_tag ? $custom_tag[1] : false;
@@ -51,7 +53,7 @@ $img_atts       = get_block_border_attributes( $attributes );
 $overlay_markup = get_block_feed_item_image_overlay_element_markup( $attributes );
 
 if ( $is_link ) {
-	$img_atts['alt'] = $block->context['feed-block/item/title'];
+	$img_atts['alt'] = $block->context['feed-block/item/title'] ?? '';
 }
 
 $extra_styles = '';
@@ -71,23 +73,17 @@ if ( ! empty( $extra_styles ) ) {
 	$img_atts['style'] = empty( $img_atts['style'] ) ? $extra_styles : $img_atts['style'] . $extra_styles;
 }
 
-$img_atts      = array_map( 'esc_attr', $img_atts );
-$img_atts_html = '';
-foreach ( $img_atts as $name => $value ) {
-	$img_atts_html .= " $name=" . '"' . $value . '"';
-}
-
-$item_image = sprintf( '<img src="%1$s" %2$s />', esc_url( $img_url ), $img_atts_html );
+$item_image = sprintf( '<img src="%1$s"%2$s />', esc_url( $img_url ), get_html_attributes( $img_atts ) );
 
 if ( $is_link ) {
-	$rel        = ! empty( $block->context['feed-block/itemLinkRel'] ) ? 'rel="' . esc_attr( $block->context['feed-block/itemLinkRel'] ) . '"' : '';
-	$height     = ! empty( $attributes['height'] ) ? 'style="' . esc_attr( safecss_filter_attr( 'height:' . $attributes['height'] ) ) . '"' : '';
+	$link_atts = get_item_link_attributes( $block->context );
+	if ( ! empty( $attributes['height'] ) ) {
+		$link_atts['style'] = safecss_filter_attr( 'height:' . $attributes['height'] );
+	}
 	$item_image = sprintf(
-		'<a href="%1$s" target="%2$s" %3$s %4$s>%5$s%6$s</a>',
-		esc_url( $img_url ),
-		esc_attr( $block->context['feed-block/itemLinkTarget'] ),
-		$rel,
-		$height,
+		'<a href="%1$s"%2$s>%3$s%4$s</a>',
+		esc_url( $block->context['feed-block/item/url'] ?? '' ),
+		get_html_attributes( $link_atts ),
 		$item_image,
 		$overlay_markup
 	);
