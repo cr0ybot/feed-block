@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <ruleset name="Feed Block Rules">
 	<!-- Keep in sync with the Requires at least and Requires PHP plugin headers. -->
-	<config name="minimum_wp_version" value="6.2" />
-	<config name="testVersion" value="7.0-" />
+	<config name="minimum_wp_version" value="6.6" />
+	<config name="testVersion" value="7.4-" />
 
 	<exclude-pattern>/build/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
