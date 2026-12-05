@@ -1,0 +1,28 @@
+{
+	"$schema": "https://getcomposer.org/schema.json",
+	"name": "cr0ybot/feed-block",
+	"description": "Advanced RSS and Atom feed block with configurable child blocks, similar to the Query Loop block.",
+	"type": "wordpress-plugin",
+	"license": "GPL-3.0-or-later",
+	"authors": [
+		{
+			"name": "Cory Hughart",
+			"homepage": "https://coryhughart.com"
+		}
+	],
+	"scripts": {
+		"lint": "git ls-files -z --cached --others --exclude-standard -- '*.php' | xargs -0 phpcs",
+		"lint:fix": "git ls-files -z --cached --others --exclude-standard -- '*.php' | xargs -0 phpcbf"
+	},
+	"require": {
+		"php": ">=7.0"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"require-dev": {
+		"10up/phpcs-composer": "^3.0"
+	}
+}
