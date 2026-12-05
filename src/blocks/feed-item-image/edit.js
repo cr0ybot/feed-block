@@ -32,7 +32,8 @@ const ALLOWED_MEDIA_TYPES = [ 'image' ];
 const instructions = (
 	<p>
 		{ __(
-			'To edit the placeholder image, you need permission to upload media.'
+			'To edit the placeholder image, you need permission to upload media.',
+			'feed-block'
 		) }
 	</p>
 );
@@ -155,6 +156,7 @@ export default function Edit( {
 					/>
 					{ /*
 					<ToggleControl
+						__nextHasNoMarginBottom
 						label={ __(
 							'Use tag contents as image URL',
 							'feed-block'
@@ -174,6 +176,7 @@ export default function Edit( {
 				</PanelBody>
 				<PanelBody title={ __( 'Link Settings', 'feed-block' ) }>
 					<ToggleControl
+						__nextHasNoMarginBottom
 						label={ __( 'Make image a link', 'feed-block' ) }
 						description={ __(
 							'Link settings can be found on the main Feed Loop block.',
@@ -186,10 +189,10 @@ export default function Edit( {
 					/>
 				</PanelBody>
 
-				<PanelBody title={ __( 'Placeholder Image' ) }>
+				<PanelBody title={ __( 'Placeholder Image', 'feed-block' ) }>
 					<MediaUploadCheck fallback={ instructions }>
 						<MediaUpload
-							title={ __( 'Placeholder Image' ) }
+							title={ __( 'Placeholder Image', 'feed-block' ) }
 							onSelect={ onUpdatePlaceholder }
 							allowedTypes={ ALLOWED_MEDIA_TYPES }
 							value={ placeholderId }
@@ -207,7 +210,8 @@ export default function Edit( {
 											! placeholderId
 												? null
 												: __(
-														'Edit or update the placeholder image'
+														'Edit or update the placeholder image',
+														'feed-block'
 													)
 										}
 										aria-describedby={
@@ -226,20 +230,32 @@ export default function Edit( {
 										{ !! placeholderId &&
 											! placeholderURL && <Spinner /> }
 										{ ! placeholderId &&
-											__( 'Set placeholder image' ) }
+											__(
+												'Set placeholder image',
+												'feed-block'
+											) }
 									</Button>
 								</div>
 							) }
 						/>
 						{ !! placeholderId && placeholderURL && (
 							<MediaUpload
-								title={ __( 'Placeholder Image' ) }
+								title={ __(
+									'Placeholder Image',
+									'feed-block'
+								) }
 								onSelect={ onUpdatePlaceholder }
 								allowedTypes={ ALLOWED_MEDIA_TYPES }
 								modalClass="editor-post-featured-image__media-modal"
 								render={ ( { open } ) => (
-									<Button onClick={ open } isSecondary>
-										{ __( 'Replace placeholder image' ) }
+									<Button
+										onClick={ open }
+										variant="secondary"
+									>
+										{ __(
+											'Replace placeholder image',
+											'feed-block'
+										) }
 									</Button>
 								) }
 							/>
@@ -247,10 +263,13 @@ export default function Edit( {
 						{ !! placeholderId && (
 							<Button
 								onClick={ () => onUpdatePlaceholder( null ) }
-								isLink
+								variant="link"
 								isDestructive
 							>
-								{ __( 'Remove placeholder image' ) }
+								{ __(
+									'Remove placeholder image',
+									'feed-block'
+								) }
 							</Button>
 						) }
 					</MediaUploadCheck>

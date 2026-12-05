@@ -10,7 +10,8 @@ const TEMPLATE = [
 		'core/paragraph',
 		{
 			placeholder: __(
-				'Add text or blocks that will display when a feed has no items.'
+				'Add text or blocks that will display when a feed has no items.',
+				'feed-block'
 			),
 		},
 	],

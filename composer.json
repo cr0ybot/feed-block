@@ -15,7 +15,7 @@
 		"lint:fix": "git ls-files -z --cached --others --exclude-standard -- '*.php' | xargs -0 phpcbf"
 	},
 	"require": {
-		"php": ">=7.0"
+		"php": ">=7.4"
 	},
 	"config": {
 		"allow-plugins": {

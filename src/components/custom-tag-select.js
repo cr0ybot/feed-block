@@ -40,6 +40,8 @@ export function CustomTagSelect( {
 				) }
 			</p>
 			<TreeSelect
+				__next40pxDefaultSize
+				__nextHasNoMarginBottom
 				label={ __( 'Custom Content Tag', 'feed-block' ) }
 				selectedId={ selected.join( '|' ) }
 				noOptionLabel={ noOption }

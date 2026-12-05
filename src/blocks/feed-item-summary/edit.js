@@ -97,9 +97,10 @@ export default function Edit( {
 						selected={ customTag }
 					/>
 				</PanelBody>
-				<PanelBody title={ __( 'Summary Settings' ) }>
+				<PanelBody title={ __( 'Summary Settings', 'feed-block' ) }>
 					<ToggleControl
-						label={ __( 'Show read more link' ) }
+						__nextHasNoMarginBottom
+						label={ __( 'Show read more link', 'feed-block' ) }
 						description={ __(
 							'Link settings can be found on the main Feed Loop block.',
 							'feed-block'
@@ -111,7 +112,11 @@ export default function Edit( {
 					/>
 					{ showMore && (
 						<ToggleControl
-							label={ __( 'Show read more link on new line' ) }
+							__nextHasNoMarginBottom
+							label={ __(
+								'Show read more link on new line',
+								'feed-block'
+							) }
 							checked={ showMoreOnNewLine }
 							onChange={ () =>
 								setAttributes( {
@@ -121,7 +126,8 @@ export default function Edit( {
 						/>
 					) }
 					<ToggleControl
-						label={ __( 'Constrain summary length' ) }
+						__nextHasNoMarginBottom
+						label={ __( 'Constrain summary length', 'feed-block' ) }
 						checked={ constrainLength }
 						onChange={ () =>
 							setAttributes( {
@@ -131,7 +137,9 @@ export default function Edit( {
 					/>
 					{ constrainLength && (
 						<RangeControl
-							label={ __( 'Length' ) }
+							__next40pxDefaultSize
+							__nextHasNoMarginBottom
+							label={ __( 'Length', 'feed-block' ) }
 							value={ summaryLength }
 							initialPosition={ 55 }
 							onChange={ ( nextLength ) => {

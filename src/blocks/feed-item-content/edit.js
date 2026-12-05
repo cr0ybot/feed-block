@@ -95,7 +95,7 @@ export default function Edit( {
 				/>
 			</BlockControls>
 			<InspectorControls>
-				<PanelBody title={ __( 'Content Settings' ) }>
+				<PanelBody title={ __( 'Content Settings', 'feed-block' ) }>
 					<CustomTagSelect
 						custom={ custom }
 						onChange={ ( newCustomTag ) =>
@@ -104,16 +104,24 @@ export default function Edit( {
 						selected={ customTag }
 					/>
 					<SelectControl
-						label={ __( 'Content Type' ) }
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __( 'Content Type', 'feed-block' ) }
 						value={ contentType }
 						options={ [
 							{
-								label: __( 'Plain Text' ),
+								label: __( 'Plain Text', 'feed-block' ),
 								value: 'text',
 							},
-							{ label: __( 'HTML' ), value: 'html' },
 							{
-								label: __( 'HTML (images removed)' ),
+								label: __( 'HTML', 'feed-block' ),
+								value: 'html',
+							},
+							{
+								label: __(
+									'HTML (images removed)',
+									'feed-block'
+								),
 								value: 'htmlNoImg',
 							},
 						] }

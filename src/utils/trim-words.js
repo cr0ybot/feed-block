@@ -17,7 +17,7 @@ import { __ } from '@wordpress/i18n';
  */
 export function trimWords( originalText, numWords = 55, more = null ) {
 	if ( null === more ) {
-		more = __( '…' );
+		more = __( '…', 'feed-block' );
 	}
 	// Split string on whitespace, add `more` if limit is reached (ie cut off).
 	const trimmed = originalText.split( /[\n\r\t ]+/, numWords );

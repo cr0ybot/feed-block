@@ -154,7 +154,9 @@ export default function Edit( { clientId, context } ) {
 	} );
 
 	if ( ! isLoading && ! feed?.items?.length ) {
-		return <p { ...blockProps }>{ __( 'No items found.' ) }</p>;
+		return (
+			<p { ...blockProps }>{ __( 'No items found.', 'feed-block' ) }</p>
+		);
 	}
 
 	return isLoading ? (
