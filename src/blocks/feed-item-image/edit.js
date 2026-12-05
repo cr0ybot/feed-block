@@ -238,7 +238,10 @@ export default function Edit( {
 								allowedTypes={ ALLOWED_MEDIA_TYPES }
 								modalClass="editor-post-featured-image__media-modal"
 								render={ ( { open } ) => (
-									<Button onClick={ open } isSecondary>
+									<Button
+										onClick={ open }
+										variant="secondary"
+									>
 										{ __( 'Replace placeholder image' ) }
 									</Button>
 								) }
@@ -247,7 +250,7 @@ export default function Edit( {
 						{ !! placeholderId && (
 							<Button
 								onClick={ () => onUpdatePlaceholder( null ) }
-								isLink
+								variant="link"
 								isDestructive
 							>
 								{ __( 'Remove placeholder image' ) }
