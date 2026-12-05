@@ -10,14 +10,19 @@
 	"main": "build/index.js",
 	"scripts": {
 		"build": "wp-scripts build --webpack-copy-php",
+		"start": "wp-scripts start --webpack-copy-php",
+		"plugin-zip": "wp-scripts plugin-zip",
 		"check-engines": "wp-scripts check-engines",
 		"check-licenses": "wp-scripts check-licenses",
-		"format": "wp-scripts format",
-		"lint:css": "wp-scripts lint-style",
-		"lint:js": "wp-scripts lint-js",
 		"packages-update": "wp-scripts packages-update",
-		"plugin-zip": "wp-scripts plugin-zip --webpack-copy-php",
-		"start": "wp-scripts start --webpack-copy-php"
+		"lint": "run-s -c lint:*",
+		"lint:js": "eslint .",
+		"lint:css": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore",
+		"lint:php": "composer lint",
+		"format": "run-s -c format:*",
+		"format:js": "eslint . --fix",
+		"format:css": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore --fix",
+		"format:php": "composer lint:fix"
 	},
 	"devDependencies": {
 		"@eslint/config-helpers": "^0.7.0",
