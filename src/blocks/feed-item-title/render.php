@@ -14,8 +14,10 @@ $custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['cu
 $custom_tagname = $custom_tag ? $custom_tag[1] : false;
 $custom_content = $custom_tag ? $block->context['feed-block/item/custom'][ $custom_tag[0] ][ $custom_tag[1] ] : false;
 
-$content = wp_strip_all_tags(
-	wp_specialchars_decode( $custom_content ? $custom_content : $block->context['feed-block/item/title'] )
+$content = esc_html(
+	wp_strip_all_tags(
+		wp_specialchars_decode( $custom_content ? $custom_content : $block->context['feed-block/item/title'] )
+	)
 );
 $tagname = 'h2';
 if ( isset( $attributes['level'] ) ) {
@@ -29,7 +31,7 @@ if ( isset( $attributes['isLink'] ) && $attributes['isLink'] && isset( $block->c
 		'<a href="%1$s"%2$s>%3$s</a>',
 		esc_url( $block->context['feed-block/item/url'] ),
 		get_html_attributes( get_item_link_attributes( $block->context ) ),
-		esc_html( $content )
+		$content
 	);
 }
 
