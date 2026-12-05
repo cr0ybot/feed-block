@@ -11,6 +11,13 @@ namespace FeedBlock\Blocks\FeedNoResults;
 
 use function FeedBlock\Feed\get_feed;
 
+/**
+ * Variables provided by WordPress when rendering the block.
+ *
+ * @var array     $attributes Block attributes.
+ * @var string    $content    Block default content.
+ * @var \WP_Block $block      Block instance.
+ */
 
 $feed = get_feed( $block->context['feed-block/feedURL'] );
 

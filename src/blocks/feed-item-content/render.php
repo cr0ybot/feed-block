@@ -2,9 +2,15 @@
 /**
  * Block: feed-item-content, render.
  *
- * Global vars: $attributes, $content, $block.
- *
  * @package feed-block
+ */
+
+/**
+ * Variables provided by WordPress when rendering the block.
+ *
+ * @var array     $attributes Block attributes.
+ * @var string    $content    Block default content.
+ * @var \WP_Block $block      Block instance.
  */
 
 $content_type_map = array(
