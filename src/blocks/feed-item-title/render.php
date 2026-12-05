@@ -29,7 +29,7 @@ if ( isset( $attributes['isLink'] ) && $attributes['isLink'] && isset( $block->c
 		'<a href="%1$s"%2$s>%3$s</a>',
 		esc_url( $block->context['feed-block/item/url'] ),
 		get_html_attributes( get_item_link_attributes( $block->context ) ),
-		esc_html( $block->context['feed-block/item/title'] )
+		esc_html( $content )
 	);
 }
 
