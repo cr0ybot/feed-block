@@ -56,7 +56,7 @@ export default function Edit( {
 						ALLOWED_TAGS: [],
 					} )
 				)
-			: __( '<Feed Item Title>' );
+			: __( '<Feed Item Title>', 'feed-block' );
 	let titleElement = <Tag { ...blockProps }>{ content }</Tag>;
 	if ( isLink && url ) {
 		titleElement = (

@@ -32,7 +32,8 @@ const ALLOWED_MEDIA_TYPES = [ 'image' ];
 const instructions = (
 	<p>
 		{ __(
-			'To edit the placeholder image, you need permission to upload media.'
+			'To edit the placeholder image, you need permission to upload media.',
+			'feed-block'
 		) }
 	</p>
 );
@@ -188,10 +189,10 @@ export default function Edit( {
 					/>
 				</PanelBody>
 
-				<PanelBody title={ __( 'Placeholder Image' ) }>
+				<PanelBody title={ __( 'Placeholder Image', 'feed-block' ) }>
 					<MediaUploadCheck fallback={ instructions }>
 						<MediaUpload
-							title={ __( 'Placeholder Image' ) }
+							title={ __( 'Placeholder Image', 'feed-block' ) }
 							onSelect={ onUpdatePlaceholder }
 							allowedTypes={ ALLOWED_MEDIA_TYPES }
 							value={ placeholderId }
@@ -209,7 +210,8 @@ export default function Edit( {
 											! placeholderId
 												? null
 												: __(
-														'Edit or update the placeholder image'
+														'Edit or update the placeholder image',
+														'feed-block'
 													)
 										}
 										aria-describedby={
@@ -228,14 +230,20 @@ export default function Edit( {
 										{ !! placeholderId &&
 											! placeholderURL && <Spinner /> }
 										{ ! placeholderId &&
-											__( 'Set placeholder image' ) }
+											__(
+												'Set placeholder image',
+												'feed-block'
+											) }
 									</Button>
 								</div>
 							) }
 						/>
 						{ !! placeholderId && placeholderURL && (
 							<MediaUpload
-								title={ __( 'Placeholder Image' ) }
+								title={ __(
+									'Placeholder Image',
+									'feed-block'
+								) }
 								onSelect={ onUpdatePlaceholder }
 								allowedTypes={ ALLOWED_MEDIA_TYPES }
 								modalClass="editor-post-featured-image__media-modal"
@@ -244,7 +252,10 @@ export default function Edit( {
 										onClick={ open }
 										variant="secondary"
 									>
-										{ __( 'Replace placeholder image' ) }
+										{ __(
+											'Replace placeholder image',
+											'feed-block'
+										) }
 									</Button>
 								) }
 							/>
@@ -255,7 +266,10 @@ export default function Edit( {
 								variant="link"
 								isDestructive
 							>
-								{ __( 'Remove placeholder image' ) }
+								{ __(
+									'Remove placeholder image',
+									'feed-block'
+								) }
 							</Button>
 						) }
 					</MediaUploadCheck>

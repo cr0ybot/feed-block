@@ -72,7 +72,7 @@ const Overlay = ( {
 						{
 							colorValue: overlayColor.color,
 							gradientValue,
-							label: __( 'Overlay' ),
+							label: __( 'Overlay', 'feed-block' ),
 							onColorChange: setOverlayColor,
 							onGradientChange: setGradient,
 							isShownByDefault: true,
@@ -89,7 +89,7 @@ const Overlay = ( {
 				/>
 				<ToolsPanelItem
 					hasValue={ () => dimRatio !== undefined }
-					label={ __( 'Overlay opacity' ) }
+					label={ __( 'Overlay opacity', 'feed-block' ) }
 					onDeselect={ () => setAttributes( { dimRatio: 0 } ) }
 					resetAllFilter={ () => ( {
 						dimRatio: 0,
@@ -100,7 +100,7 @@ const Overlay = ( {
 					<RangeControl
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom
-						label={ __( 'Overlay opacity' ) }
+						label={ __( 'Overlay opacity', 'feed-block' ) }
 						value={ dimRatio }
 						onChange={ ( newDimRatio ) =>
 							setAttributes( {

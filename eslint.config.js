@@ -31,6 +31,12 @@ module.exports = defineConfig( [
 			},
 		},
 		rules: {
+			'@wordpress/i18n-text-domain': [
+				'error',
+				{
+					allowedTextDomain: 'feed-block',
+				},
+			],
 			// Experimental APIs are still needed to support older WordPress versions.
 			'@wordpress/no-unsafe-wp-apis': [
 				'error',
