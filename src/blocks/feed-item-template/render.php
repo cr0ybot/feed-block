@@ -49,7 +49,7 @@ for ( $i = 0; $i < $block->context['feed-block/itemsToShow'] && $i < $item_count
 	// Namespace each property of the item with `feed-block/item/`.
 	$item = array_combine(
 		array_map(
-			function( $key ) {
+			function ( $key ) {
 				return 'feed-block/item/' . $key;
 			},
 			array_keys( $item )
@@ -61,8 +61,8 @@ for ( $i = 0; $i < $block->context['feed-block/itemsToShow'] && $i < $item_count
 	$item = array_merge(
 		$item,
 		array(
-			'feed-block/feedURL' => $block->context['feed-block/feedURL'],
-			'feed-block/itemLinkRel' => $block->context['feed-block/itemLinkRel'],
+			'feed-block/feedURL'        => $block->context['feed-block/feedURL'],
+			'feed-block/itemLinkRel'    => $block->context['feed-block/itemLinkRel'],
 			'feed-block/itemLinkTarget' => $block->context['feed-block/itemLinkTarget'],
 		)
 	);

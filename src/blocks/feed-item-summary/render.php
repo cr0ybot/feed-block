@@ -43,9 +43,8 @@ $wrapper_attributes = get_block_wrapper_attributes( $atts );
 <?php
 if ( ! $attributes['showMore'] ) :
 	echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-else :
-	if ( $attributes['showMoreOnNewLine'] ) :
-		?>
+elseif ( $attributes['showMoreOnNewLine'] ) :
+	?>
 	<p><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
 	<p><?php echo $readMoreLink; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
 		<?php
@@ -53,7 +52,7 @@ else :
 		?>
 	<p><?php echo esc_html( $content ); ?> <?php echo $readMoreLink; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
 		<?php
-	endif;
+
 endif;
-?>
+	?>
 </div>

@@ -108,7 +108,7 @@ function get_feed( $url ) {
 				$custom = array_slice( $feed_item->data['child'], 1 );
 				foreach ( $custom as $namespace => $namespace_items ) {
 					$item['custom'][ $namespace ] = array_map(
-						function( $namespace_item ) {
+						function ( $namespace_item ) {
 							if ( ! empty( $namespace_item[0] ) && isset( $namespace_item[0]['data'] ) ) {
 								return $namespace_item[0]['data'];
 							}

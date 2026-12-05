@@ -31,13 +31,13 @@ if ( esc_url_raw( $img_url ) !== $img_url ) {
 }
 
 // If there is no image or placeholder, return early.
-if ( empty( $img_url) && empty( $attributes['placeholderURL'] ) ) {
+if ( empty( $img_url ) && empty( $attributes['placeholderURL'] ) ) {
 	return;
 }
 
 $atts = array();
 if ( empty( $img_url ) ) {
-	$img_url                = $attributes['placeholderURL'];
+	$img_url                  = $attributes['placeholderURL'];
 	$atts['data-placeholder'] = 'true';
 }
 
