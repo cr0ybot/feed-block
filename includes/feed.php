@@ -173,7 +173,7 @@ function get_feed( $url ) {
 	$json = apply_filters( 'feed_block_feed', $json, $feed );
 
 	// Cache the feed.
-	wp_cache_set( $url, $json, 'feed_block' );
+	wp_cache_set( $url, $json, 'feed-block' );
 
 	return $json;
 }
