@@ -124,18 +124,56 @@ function get_block_border_attributes( $attributes ) {
 }
 
 /**
+ * Parse a UTF-8 HTML fragment into a DOMDocument without adding doctype or html wrappers.
+ *
+ * @param string $html HTML fragment.
+ *
+ * @return \DOMDocument
+ */
+function load_html_fragment( $html ) {
+	$dom             = new \DOMDocument();
+	$internal_errors = libxml_use_internal_errors( true );
+
+	// See https://stackoverflow.com/a/28502287/900971
+	// The XML declaration keeps libxml from reading UTF-8 as ISO-8859-1.
+	$dom->loadHTML( '<?xml encoding="UTF-8"><body>' . $html . '</body>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
+
+	// libxml warns about HTML5 elements like figure.
+	libxml_clear_errors();
+	libxml_use_internal_errors( $internal_errors );
+
+	return $dom;
+}
+
+/**
+ * Serialize a DOMDocument created by load_html_fragment() back to an HTML fragment.
+ *
+ * @param \DOMDocument $dom Document to serialize.
+ *
+ * @return string HTML fragment.
+ */
+function save_html_fragment( \DOMDocument $dom ) {
+	$body = $dom->getElementsByTagName( 'body' )->item( 0 );
+	if ( ! $body ) {
+		return '';
+	}
+
+	$html = '';
+	foreach ( $body->childNodes as $node ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+		$html .= $dom->saveHTML( $node );
+	}
+	return $html;
+}
+
+/**
  * Get a URL from an img tag in an HTML string.
  *
- * @param string $html     HTML string.
- * @param string $encoding Encoding of the HTML string.
+ * @param string $html HTML string.
  *
  * @return string Image URL, or empty string if none found.
  */
-function get_img_url( $html, $encoding = 'UTF-8' ) {
-	$dom = new \DOMDocument();
-	// See https://stackoverflow.com/a/28502287/900971
-	// Must convert encoding, or otherwise will be interpreted as ISO-8859-1.
-	$dom->loadHTML( mb_convert_encoding( $html, 'HTML-ENTITIES', $encoding ) );
+function get_img_url( $html ) {
+	$dom    = load_html_fragment( $html );
 	$images = $dom->getElementsByTagName( 'img' );
 	if ( $images->length ) {
 		return $images->item( 0 )->getAttribute( 'src' );
