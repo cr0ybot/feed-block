@@ -207,5 +207,14 @@ function get_item_image( $feed_item ) {
 		}
 	}
 
+	// Check for item-level media:thumbnail. Some feeds (e.g. note.com) put the URL in the element text instead of a url attribute.
+	$media_thumbnail = $feed_item->get_item_tags( SIMPLEPIE_NAMESPACE_MEDIARSS, 'thumbnail' );
+	if ( ! empty( $media_thumbnail[0]['attribs']['']['url'] ) ) {
+		return $media_thumbnail[0]['attribs']['']['url'];
+	}
+	if ( ! empty( $media_thumbnail[0]['data'] ) ) {
+		return trim( $media_thumbnail[0]['data'] );
+	}
+
 	return false;
 }
