@@ -11,6 +11,11 @@
 	"scripts": {
 		"build": "wp-scripts build --webpack-copy-php",
 		"start": "wp-scripts start --webpack-copy-php",
+		"env": "wp-env",
+		"env:start": "wp-env start",
+		"env:start:debug": "wp-env start --xdebug",
+		"env:stop": "wp-env stop",
+		"env:destroy": "wp-env destroy",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"check-engines": "wp-scripts check-engines",
 		"check-licenses": "wp-scripts check-licenses",
@@ -26,6 +31,7 @@
 	},
 	"devDependencies": {
 		"@eslint/config-helpers": "^0.7.0",
+		"@wordpress/env": "^12.3.0",
 		"@wordpress/eslint-plugin": "^29.0.0",
 		"@wordpress/scripts": "^37.3.0",
 		"@wordpress/stylelint-config": "^27.3.0",

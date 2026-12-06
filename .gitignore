@@ -35,3 +35,6 @@ build/
 
 # Example files
 /examples/
+
+# Local wp-env overrides
+.wp-env.override.json
