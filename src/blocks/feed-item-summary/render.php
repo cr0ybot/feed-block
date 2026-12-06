@@ -7,6 +7,7 @@
 
 use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_item_link_attributes;
+use function FeedBlock\Util\get_plain_text;
 
 /**
  * Variables provided by WordPress when rendering the block.
@@ -20,7 +21,7 @@ $custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['cu
 $custom_tagname = $custom_tag ? $custom_tag[1] : false;
 $custom_content = $custom_tag ? $block->context['feed-block/item/custom'][ $custom_tag[0] ][ $custom_tag[1] ] : false;
 
-$content = wp_strip_all_tags( $custom_content ? $custom_content : $block->context['feed-block/item/summary'] );
+$content = get_plain_text( $custom_content ? $custom_content : $block->context['feed-block/item/summary'] );
 if ( $attributes['constrainLength'] ) {
 	$content = wp_trim_words( $content, $attributes['summaryLength'] );
 }

@@ -7,6 +7,7 @@
 
 namespace FeedBlock\Feed;
 
+use function FeedBlock\Util\get_plain_text;
 use function FeedBlock\Util\load_html_fragment;
 use function FeedBlock\Util\save_html_fragment;
 
@@ -73,11 +74,11 @@ function get_feed( $url ) {
 				'id'                 => $feed_item->get_id(),
 				'url'                => $feed_item->get_permalink(),
 				// JSON Feed external_url is omitted since RSS has no equivalent.
-				'title'              => wp_strip_all_tags( wp_specialchars_decode( $title ) ),
+				'title'              => get_plain_text( $title ),
 				'content_html'       => $content,
 				'content_html_noimg' => $content,
-				'content_text'       => wp_strip_all_tags( wp_specialchars_decode( $content ) ),
-				'summary'            => wp_strip_all_tags( wp_specialchars_decode( $description ) ),
+				'content_text'       => get_plain_text( $content ),
+				'summary'            => get_plain_text( $description ),
 				'image'              => '',
 				'date_published'     => $feed_item->get_date( 'c' ),
 				'date_modified'      => $feed_item->get_updated_date( 'c' ),

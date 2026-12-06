@@ -213,3 +213,14 @@ function get_img_url( $html ) {
 	}
 	return '';
 }
+
+/**
+ * Convert feed HTML to plain text, decoding all entities so encoded markup is stripped too.
+ *
+ * @param string $html HTML string.
+ *
+ * @return string Plain text, unescaped.
+ */
+function get_plain_text( $html ) {
+	return wp_strip_all_tags( html_entity_decode( (string) $html, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+}
