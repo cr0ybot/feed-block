@@ -38,7 +38,7 @@ These blocks can be placed outside of the Feed Item Template to display informat
 
 = Block Bindings =
 
-Core blocks like Paragraph, Heading, Image, and Button can also show feed item data inside the Feed Item Template, using the Feed Item block bindings source.
+Core blocks like Paragraph, Heading, Image, and Button can also show feed item data inside the Feed Item Template, or the feed's title, description, website, and image anywhere in the Feed Loop, using the Feed Item block bindings source.
 
 
 == Frequently Asked Questions ==
@@ -62,6 +62,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Breaking Change: Linked Feed Item Image blocks now link to the feed item instead of the image file
 * Breaking Change: Feeds from the site's own home page are refused, allow them with the `feed_block_allow_site_url` filter
 * Feature: Git Updater support for updating from GitHub releases
+* Feature: Feed title, description, website, and image bindings for core blocks anywhere in the Feed Loop
 * Feature: Feed Item block bindings source, for showing feed item data in core blocks
 * Feature: Image enclosures and media:thumbnail tags are checked for the default feed item image
 * Feature: Feed Item Title, Summary and Content blocks render nothing for items without that text

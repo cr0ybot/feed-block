@@ -7,6 +7,8 @@
 
 namespace FeedBlock\Tests\Unit;
 
+use WP_Mock;
+
 use function FeedBlock\Bindings\get_field;
 
 /**
@@ -84,6 +86,51 @@ class Test_Bindings extends Test_Case {
 	 */
 	public function test_get_field( $args, $expected ) {
 		$this->assertSame( $expected, get_field( $args, $this->context ) );
+	}
+
+	/**
+	 * Data for test_get_feed_field.
+	 *
+	 * @return array
+	 */
+	public function data_get_feed_field() {
+		return array(
+			'title as plain text'       => array( 'feed_title', 'Ben & Jerry\'s' ),
+			'description as plain text' => array( 'feed_description', 'News' ),
+			'website link'              => array( 'feed_link', 'https://example.com/' ),
+			'icon'                      => array( 'feed_icon', 'https://example.com/icon.png' ),
+			'unknown field'             => array( 'feed_nope', null ),
+		);
+	}
+
+	/**
+	 * Feed fields are read from the feed of the Feed Loop block.
+	 *
+	 * @dataProvider data_get_feed_field
+	 *
+	 * @param string      $field    Field name.
+	 * @param string|null $expected Expected value.
+	 */
+	public function test_get_feed_field( $field, $expected ) {
+		$feed = array(
+			'title'       => 'Ben &amp; Jerry&#039;s',
+			'description' => '<p>News</p>',
+			'feed_url'    => 'https://example.com/',
+			'icon'        => 'https://example.com/icon.png',
+		);
+		WP_Mock::userFunction( 'home_url' )->andReturn( 'https://site.test' );
+		WP_Mock::userFunction( 'site_url' )->andReturn( 'https://site.test' );
+		WP_Mock::userFunction( 'wp_cache_get' )->with( 'https://example.com/feed.xml', 'feed-block' )->andReturn( $feed );
+		WP_Mock::userFunction( 'is_wp_error' )->andReturn( false );
+
+		$this->assertSame( $expected, get_field( array( 'field' => $field ), array( 'feed-block/feedURL' => 'https://example.com/feed.xml' ) ) );
+	}
+
+	/**
+	 * Feed fields are null outside of a Feed Loop block.
+	 */
+	public function test_get_feed_field_without_feed() {
+		$this->assertNull( get_field( array( 'field' => 'feed_title' ), array() ) );
 	}
 
 	/**
