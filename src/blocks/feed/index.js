@@ -5,6 +5,7 @@
 import { registerBlockType } from '@wordpress/blocks';
 
 import icon from '../../icons/feed-block';
+import '../../store';
 import '../../bindings';
 
 import './style.scss';
