@@ -79,6 +79,16 @@ npm run env:start
 
 The local WordPress site runs at http://localhost:8888 (user `admin`, password `password`) via [wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/). Debug logs are written to `logs/debug.log`. Use `npm run env:start:debug` to enable Xdebug, and `npm run env:stop` to stop the environment.
 
+### Testing
+
+PHP tests run with PHPUnit in the wp-env test environment, after `npm run build` and with the environment started:
+
+```sh
+npm run test:php
+```
+
+For a coverage report, start the environment with `npm run env:start -- --xdebug=coverage` and run `npm run test:php -- --coverage-text`.
+
 ## To Do
 
 * [ ] Add support for displaying top-level feed attributes, such as title, description, icon, and authors.
