@@ -81,13 +81,18 @@ The local WordPress site runs at http://localhost:8888 (user `admin`, password `
 
 ### Testing
 
-PHP tests run with PHPUnit in the wp-env test environment, after `npm run build` and with the environment started:
+PHP tests are split into two suites:
+
+* **Unit tests** in `tests/unit` cover the plugin's PHP logic, with WordPress functions mocked by [WP_Mock](https://wp-mock.gitbook.io/). They don't need WordPress or a database.
+* **Integration tests** in `tests/integration` cover block rendering and feed fetching through WordPress itself, using the wp-env test environment.
 
 ```sh
-npm run test:php
+composer test               # unit tests
+npm run build               # integration tests render the built blocks
+npm run test:integration    # integration tests, with wp-env started
 ```
 
-For a coverage report, start the environment with `npm run env:start -- --xdebug=coverage` and run `npm run test:php -- --coverage-text`.
+`npm test` runs both. For coverage reports, run `vendor/bin/phpunit --coverage-text` with Xdebug or PCOV installed, or start wp-env with `npm run env:start -- --xdebug=coverage` and run `npm run test:integration -- --coverage-text`.
 
 ## To Do
 
