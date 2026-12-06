@@ -97,6 +97,12 @@ npm run test:integration    # integration tests
 
 `npm test` runs both. For coverage reports, run `vendor/bin/phpunit --coverage-text` with Xdebug or PCOV installed, or start the test environment with `npm run env:test:start -- --xdebug=coverage` and run `npm run test:integration -- --coverage-text`. Use `npm run env:test:stop` to stop the test environment.
 
+### Releasing
+
+1. As changes are merged, add them to an `= Unreleased =` section at the top of the changelog in `readme.txt`.
+2. On `main`, run `npm version patch` (or `minor`, `major`). This updates the version in `package.json`, `feed-block.php` and `readme.txt`, stamps the Unreleased heading with the date and version, and commits and tags the release.
+3. Run `git push --follow-tags`. The Release workflow builds the plugin and creates a GitHub release with `feed-block.zip` attached, using the changelog entry as the release notes. Tags with a suffix like `1.0.0-beta.1` are marked as prereleases.
+
 ## To Do
 
 * [ ] Add support for displaying top-level feed attributes, such as title, description, icon, and authors.

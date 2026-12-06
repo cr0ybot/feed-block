@@ -53,6 +53,22 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 
 == Changelog ==
 
+= Unreleased =
+* Breaking Change: Requires WordPress 6.6 and PHP 7.4, tested up to WordPress 7.1
+* Breaking Change: Linked Feed Item Image blocks now link to the feed item instead of the image file
+* Feature: Image enclosures and media:thumbnail tags are checked for the default feed item image
+* Feature: Linked Feed Item Image blocks use the item title as alt text
+* Fix: Parsed feeds not being read from the object cache
+* Fix: Feed Item Link rel and target values rendering incorrectly
+* Fix: Linked Feed Item Title blocks not using custom tag content
+* Fix: Encoded markup and entities like &#039; showing in titles and summaries
+* Fix: Unescaped output in Feed Item Title and Summary blocks
+* Fix: Feed Item Content blank after images were removed
+* Fix: Linked images ignoring the aspect ratio setting
+* Fix: No Results block never rendering on the front-end
+* Fix: Missing feed item title, content or description returning null instead of an empty string
+* Fix: Replace deprecated mb_convert_encoding
+
 = 2023-05-03 0.5.0 =
 * Feature: Custom block icon
 * Fix: Feed Item Content now displays empty string instead of default description if custom tag is empty
