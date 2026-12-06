@@ -15,6 +15,11 @@ if ( ! file_exists( "{$feed_block_tests_dir}/includes/functions.php" ) ) {
 	exit( 1 );
 }
 
+// PHPUnit loads Composer's autoloader, which would otherwise mix the unit suite's SimplePie with WordPress' bundled copy.
+$feed_block_loader = require dirname( __DIR__, 2 ) . '/vendor/autoload.php';
+$feed_block_loader->setPsr4( 'SimplePie\\', array() );
+$feed_block_loader->set( 'SimplePie', array() );
+
 if ( ! is_dir( dirname( __DIR__, 2 ) . '/build/blocks' ) ) {
 	echo 'Blocks are registered from the build directory, run `npm run build` first.' . PHP_EOL;
 	exit( 1 );
