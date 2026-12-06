@@ -106,7 +106,7 @@ class Test_Render extends Feed_Test_Case {
 		);
 
 		$this->assertStringContainsString( '<a href="https://example.com/itunes" rel="nofollow" target="_blank">iTunes image</a></h3>', $html );
-		$this->assertStringContainsString( '>Ben &amp; Jerrys</a>', $html );
+		$this->assertStringContainsString( '>Ben &amp; Jerry&#039;s Café</a>', $html );
 	}
 
 	/**
@@ -162,6 +162,16 @@ class Test_Render extends Feed_Test_Case {
 
 		$this->assertStringContainsString( '<figcaption>Café ☕</figcaption>', $html );
 		$this->assertStringNotContainsString( '<img', $html );
+	}
+
+	/**
+	 * Images are removed from custom tag content, regardless of case.
+	 */
+	public function test_custom_tag_content_no_images() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-content {"customTag":["https://example.com/custom","body"],"contentType":"htmlNoImg"} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( '<p>Hi  there</p>', $html );
+		$this->assertStringNotContainsStringIgnoringCase( '<img', $html );
 	}
 
 	/**

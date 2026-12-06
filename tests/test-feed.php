@@ -124,8 +124,10 @@ class Test_Feed extends Feed_Test_Case {
 	public function test_empty_content() {
 		$item = $this->get_item( 'Empty content' );
 
-		$this->assertEmpty( $item['content_html_noimg'] );
-		$this->assertEmpty( $item['summary'] );
+		$this->assertSame( '', $item['content_html'] );
+		$this->assertSame( '', $item['content_html_noimg'] );
+		$this->assertSame( '', $item['content_text'] );
+		$this->assertSame( '', $item['summary'] );
 		$this->assertSame( '', $item['image'] );
 	}
 
@@ -133,7 +135,7 @@ class Test_Feed extends Feed_Test_Case {
 	 * Encoded markup is decoded and stripped from text fields.
 	 */
 	public function test_text_fields_strip_encoded_markup() {
-		$item = $this->get_item( 'Ben & Jerrys' );
+		$item = $this->get_item( "Ben & Jerry's Café" );
 
 		$this->assertStringNotContainsString( '<', $item['summary'] );
 		$this->assertStringNotContainsString( '&lt;', $item['summary'] );
@@ -172,5 +174,15 @@ class Test_Feed extends Feed_Test_Case {
 
 		$this->assertSame( 'Filtered', $feed['title'] );
 		$this->assertSame( 'ITUNES IMAGE', $feed['items'][0]['title'] );
+	}
+
+	/**
+	 * Quote entities are decoded in titles.
+	 */
+	public function test_title_decodes_quotes() {
+		$titles = wp_list_pluck( get_feed( self::URL )['items'], 'title' );
+
+		$this->assertContains( "Ben & Jerry's Café", $titles );
+		$this->assertEmpty( preg_grep( '/&#0?39;|&apos;/', $titles ) );
 	}
 }
