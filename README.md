@@ -1,3 +1,5 @@
+![Feed Loop Block banner](./assets/banner-1544x500.png)
+
 # Feed Loop Block
 
 Advanced RSS and Atom feed block with configurable child blocks for the WordPress Gutenberg editor, similar to the Query Loop block.
