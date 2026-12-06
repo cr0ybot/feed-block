@@ -79,6 +79,22 @@ npm run env:start
 
 The local WordPress site runs at http://localhost:8888 (user `admin`, password `password`) via [wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/). Debug logs are written to `logs/debug.log`. Use `npm run env:start:debug` to enable Xdebug, and `npm run env:stop` to stop the environment.
 
+### Testing
+
+PHP tests are split into two suites:
+
+* **Unit tests** in `tests/unit` cover the plugin's PHP logic, with WordPress functions mocked by [WP_Mock](https://wp-mock.gitbook.io/). They don't need WordPress or a database.
+* **Integration tests** in `tests/integration` cover block rendering and feed fetching through WordPress itself, in a separate wp-env test environment at http://localhost:8889 (configured in `.wp-env.test.json`). It has its own database, so the tests don't touch the development site.
+
+```sh
+composer test               # unit tests
+npm run build               # integration tests render the built blocks
+npm run env:test:start      # start the test environment
+npm run test:integration    # integration tests
+```
+
+`npm test` runs both. For coverage reports, run `vendor/bin/phpunit --coverage-text` with Xdebug or PCOV installed, or start the test environment with `npm run env:test:start -- --xdebug=coverage` and run `npm run test:integration -- --coverage-text`. Use `npm run env:test:stop` to stop the test environment.
+
 ## To Do
 
 * [ ] Add support for displaying top-level feed attributes, such as title, description, icon, and authors.

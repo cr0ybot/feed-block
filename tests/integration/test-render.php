@@ -1,0 +1,215 @@
+<?php
+/**
+ * Tests for block rendering.
+ *
+ * @package feed-block
+ */
+
+namespace FeedBlock\Tests\Integration;
+
+/**
+ * Block render tests.
+ */
+class Test_Render extends Feed_Test_Case {
+
+	const URL = 'https://example.com/feed.xml';
+
+	/**
+	 * Serve the fixtures.
+	 */
+	public function set_up() {
+		parent::set_up();
+		$this->add_feed( self::URL, 'feed.xml' );
+		$this->add_feed( 'https://example.com/empty.xml', 'empty.xml' );
+	}
+
+	/**
+	 * Render a Feed Loop block with the given inner template blocks.
+	 *
+	 * @param string $template Serialized blocks for the item template.
+	 * @param array  $atts     Feed Loop block attributes.
+	 *
+	 * @return string Rendered HTML.
+	 */
+	protected function render_feed( $template, $atts = array() ) {
+		$atts = wp_json_encode( array_merge( array( 'feedURL' => self::URL ), $atts ) );
+
+		return do_blocks(
+			"<!-- wp:feed-block/feed {$atts} --><div class=\"wp-block-feed-block-feed\">"
+			. "<!-- wp:feed-block/feed-item-template -->{$template}<!-- /wp:feed-block/feed-item-template -->"
+			. '<!-- wp:feed-block/feed-no-results --><!-- wp:paragraph --><p>No results.</p><!-- /wp:paragraph --><!-- /wp:feed-block/feed-no-results -->'
+			. '</div><!-- /wp:feed-block/feed -->'
+		);
+	}
+
+	/**
+	 * All blocks are registered.
+	 */
+	public function test_blocks_registered() {
+		$registry = \WP_Block_Type_Registry::get_instance();
+		foreach ( array( 'feed', 'feed-item-template', 'feed-item-title', 'feed-item-summary', 'feed-item-content', 'feed-item-image', 'feed-item-date', 'feed-item-link', 'feed-no-results' ) as $name ) {
+			$this->assertTrue( $registry->is_registered( "feed-block/{$name}" ), "feed-block/{$name} is not registered." );
+		}
+	}
+
+	/**
+	 * Items are rendered up to itemsToShow, hiding the no results block.
+	 */
+	public function test_items_to_show() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-title /-->', array( 'itemsToShow' => 3 ) );
+
+		$this->assertSame( 3, substr_count( $html, '<li class="wp-block-feed-block-feed-item">' ) );
+		$this->assertStringContainsString( '>iTunes image</h2>', $html );
+		$this->assertStringNotContainsString( 'No results.', $html );
+	}
+
+	/**
+	 * The grid layout adds column classes.
+	 */
+	public function test_grid_layout() {
+		$html = $this->render_feed(
+			'<!-- wp:feed-block/feed-item-title /-->',
+			array(
+				'displayLayout' => array(
+					'type'    => 'flex',
+					'columns' => 3,
+				),
+			)
+		);
+
+		$this->assertStringContainsString( 'is-flex-container columns-3', $html );
+	}
+
+	/**
+	 * The no results block renders for empty and failed feeds.
+	 */
+	public function test_no_results() {
+		foreach ( array( 'https://example.com/empty.xml', 'https://example.com/missing.xml' ) as $url ) {
+			$html = $this->render_feed( '<!-- wp:feed-block/feed-item-title /-->', array( 'feedURL' => $url ) );
+
+			$this->assertStringContainsString( 'No results.', $html );
+			$this->assertStringNotContainsString( '<li', $html );
+		}
+	}
+
+	/**
+	 * Linked titles get rel and target from the Feed Loop block, and are escaped.
+	 */
+	public function test_title_link() {
+		$html = $this->render_feed(
+			'<!-- wp:feed-block/feed-item-title {"isLink":true,"level":3} /-->',
+			array(
+				'itemLinkRel'    => 'nofollow',
+				'itemLinkTarget' => '_blank',
+				'itemsToShow'    => 10,
+			)
+		);
+
+		$this->assertStringContainsString( '<a href="https://example.com/itunes" rel="nofollow" target="_blank">iTunes image</a></h3>', $html );
+		$this->assertStringContainsString( '>Ben &amp; Jerry&#039;s Café</a>', $html );
+	}
+
+	/**
+	 * Empty rel and target values are omitted.
+	 */
+	public function test_link_omits_empty_attributes() {
+		$html = $this->render_feed(
+			'<!-- wp:feed-block/feed-item-link {"text":"Read"} /-->',
+			array(
+				'itemLinkRel'    => '',
+				'itemLinkTarget' => '',
+				'itemsToShow'    => 1,
+			)
+		);
+
+		$this->assertStringContainsString( 'href="https://example.com/itunes"', $html );
+		$this->assertStringNotContainsString( 'rel=', $html );
+		$this->assertStringNotContainsString( 'target=', $html );
+	}
+
+	/**
+	 * Linked images point at the item URL with the item title as alt text.
+	 */
+	public function test_image_link() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-image {"isLink":true} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( 'href="https://example.com/itunes"', $html );
+		$this->assertStringContainsString( 'src="https://example.com/itunes.jpg"', $html );
+		$this->assertStringContainsString( 'alt="iTunes image"', $html );
+	}
+
+	/**
+	 * Summaries are escaped and can be trimmed with a read more link.
+	 */
+	public function test_summary() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-summary {"showMore":false} /-->', array( 'itemsToShow' => 10 ) );
+
+		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertStringNotContainsString( '<b>', $html );
+
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-summary {"constrainLength":true,"summaryLength":3,"moreText":"More"} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( 'Has an itunes:image,&hellip;', $html );
+		$this->assertStringContainsString( 'class="wp-block-feed-block-feed-item-summary__more-link"', $html );
+		$this->assertStringContainsString( '>More</a>', $html );
+	}
+
+	/**
+	 * Content can be rendered without images.
+	 */
+	public function test_content_no_images() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-content {"contentType":"htmlNoImg"} /-->', array( 'itemsToShow' => 10 ) );
+
+		$this->assertStringContainsString( '<figcaption>Café ☕</figcaption>', $html );
+		$this->assertStringNotContainsString( '<img', $html );
+	}
+
+	/**
+	 * Images are removed from custom tag content, regardless of case.
+	 */
+	public function test_custom_tag_content_no_images() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-content {"customTag":["https://example.com/custom","body"],"contentType":"htmlNoImg"} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( '<p>Hi  there</p>', $html );
+		$this->assertStringNotContainsStringIgnoringCase( '<img', $html );
+	}
+
+	/**
+	 * Custom tag content can replace the default title.
+	 */
+	public function test_custom_tag_title() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-title {"customTag":["https://example.com/custom","subtitle"]} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( 'data-feed-tag="subtitle"', $html );
+		$this->assertStringContainsString( '>Custom subtitle</h2>', $html );
+	}
+
+	/**
+	 * Dates are localized from the published date.
+	 */
+	public function test_date() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-date {"dateType":"date"} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( 'datetime="2026-12-04"', $html );
+		$this->assertStringContainsString( '>' . wp_date( get_option( 'date_format' ), strtotime( '2026-12-04T12:00:00Z' ) ) . '</time>', $html );
+
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-date {"displayFormat":"Y/m/d H:i"} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( 'datetime="2026-12-04T12:00:00+00:00"', $html );
+		$this->assertStringContainsString( '>2026/12/04 12:00</time>', $html );
+	}
+
+	/**
+	 * Dates can be read from custom tags with an input format.
+	 */
+	public function test_date_custom_tag() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-date {"customTag":["https://example.com/custom","published"],"inputFormat":"Y-m-d H:i:s","displayFormat":"j M Y, H:i"} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( 'data-feed-tag="published"', $html );
+		$this->assertStringContainsString( '>4 Dec 2026, 08:30</time>', $html );
+
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-date {"customTag":["https://example.com/custom","subtitle"]} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( '>Custom subtitle</time>', $html );
+	}
+}

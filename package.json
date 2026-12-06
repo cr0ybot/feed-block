@@ -16,6 +16,8 @@
 		"env:start:debug": "wp-env start --xdebug",
 		"env:stop": "wp-env stop",
 		"env:destroy": "wp-env destroy",
+		"env:test:start": "wp-env start --config=.wp-env.test.json",
+		"env:test:stop": "wp-env stop --config=.wp-env.test.json",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"check-engines": "wp-scripts check-engines",
 		"check-licenses": "wp-scripts check-licenses",
@@ -27,7 +29,10 @@
 		"format": "run-s -c format:*",
 		"format:js": "eslint . --fix",
 		"format:css": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore --fix",
-		"format:php": "composer lint:fix"
+		"format:php": "composer lint:fix",
+		"test": "run-s -c test:*",
+		"test:unit": "composer test",
+		"test:integration": "wp-env run cli --config=.wp-env.test.json --env-cwd=wp-content/plugins/feed-block vendor/bin/phpunit -c phpunit-integration.xml.dist"
 	},
 	"devDependencies": {
 		"@eslint/config-helpers": "^0.7.0",
