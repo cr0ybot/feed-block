@@ -66,6 +66,19 @@ It does not currently support displaying the contents of a custom tag, nor can i
 
 The Feed Loop - No Results block is used to display text or other blocks when no feed items are found. It is similar to the No Results block used by the Query Loop block.
 
+## Development
+
+Requires [Node.js](https://nodejs.org/), [Composer](https://getcomposer.org/), and [Docker](https://www.docker.com/) for the local environment.
+
+```sh
+npm install
+composer install
+npm run build
+npm run env:start
+```
+
+The local WordPress site runs at http://localhost:8888 (user `admin`, password `password`) via [wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/). Debug logs are written to `logs/debug.log`. Use `npm run env:start:debug` to enable Xdebug, and `npm run env:stop` to stop the environment.
+
 ## To Do
 
 * [ ] Add support for displaying top-level feed attributes, such as title, description, icon, and authors.
