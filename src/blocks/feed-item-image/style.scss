@@ -8,8 +8,10 @@
 	margin-left: 0;
 	margin-right: 0;
 
+	/// Without a height, linked images ignore the aspect ratio.
 	a {
 		display: block;
+		height: 100%;
 	}
 
 	img {
