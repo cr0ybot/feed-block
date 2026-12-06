@@ -66,7 +66,7 @@ jobs:
 
       - uses: ramsey/composer-install@v4
 
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
 
       - run: npm run build
 
@@ -76,9 +76,12 @@ jobs:
           if [ "${{ matrix.wp }}" != latest ]; then
             core='"WordPress/WordPress#${{ matrix.wp }}-branch"'
           fi
-          echo "{ \"phpVersion\": \"${{ matrix.php }}\", \"core\": $core }" > .wp-env.override.json
-          cat .wp-env.override.json
+          echo "{ \"phpVersion\": \"${{ matrix.php }}\", \"core\": $core }" > .wp-env.test.override.json
+          cat .wp-env.test.override.json
 
-      - run: npm run env:start
+      - run: npm run env:test:start
+
+      - name: Show versions
+        run: npx wp-env run cli --config=.wp-env.test.json bash -c 'echo "PHP $(php -r "echo PHP_VERSION;"), WordPress $(wp core version)"'
 
       - run: npm run test:integration

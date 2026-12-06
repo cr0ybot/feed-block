@@ -36,6 +36,6 @@ jobs:
 
       - uses: ramsey/composer-install@v4
 
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
 
       - run: npm run lint
