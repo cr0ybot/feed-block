@@ -1,11 +1,13 @@
 const path = require( 'node:path' );
 const { includeIgnoreFile } = require( '@eslint/config-helpers' );
+const stylistic = require( '@stylistic/eslint-plugin' );
 const wordpress = require( '@wordpress/eslint-plugin' );
 const { defineConfig } = require( 'eslint/config' );
 
 /**
- * WordPress packages provided as script externals at runtime, so they aren't installed in node_modules.
- * Exclude any `@wordpress` packages that are installed as real dependencies.
+ * WordPress packages provided as script externals at runtime, so they aren't
+ * installed in node_modules. Exclude any `@wordpress` packages that are
+ * installed as real dependencies.
  */
 const wordpressExternals = '^@wordpress/(?!icons)';
 
@@ -37,7 +39,7 @@ module.exports = defineConfig( [
 					allowedTextDomain: 'feed-block',
 				},
 			],
-			// Experimental APIs are still needed to support older WordPress versions.
+			// Experimental APIs are still needed for older WordPress versions.
 			'@wordpress/no-unsafe-wp-apis': [
 				'error',
 				{
@@ -55,6 +57,24 @@ module.exports = defineConfig( [
 						'__experimentalUnitControl',
 						'__experimentalUseCustomUnits',
 					],
+				},
+			],
+		},
+	},
+	{
+		plugins: {
+			'@stylistic': stylistic,
+		},
+		rules: {
+			// Keep comments within 80 columns, Prettier handles code length.
+			'@stylistic/max-len': [
+				'warn',
+				{
+					code: Number.MAX_SAFE_INTEGER,
+					comments: 80,
+					tabWidth: 4,
+					ignoreUrls: true,
+					ignoreTrailingComments: true,
 				},
 			],
 		},
