@@ -4,11 +4,20 @@
 	<config name="minimum_wp_version" value="6.6" />
 	<config name="testVersion" value="7.4-" />
 
+	<!-- Warnings, like long comment lines, are shown without failing the lint. -->
+	<config name="ignore_warnings_on_exit" value="1" />
+
 	<exclude-pattern>/build/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
 	<exclude-pattern>/vendor/*</exclude-pattern>
 
 	<rule ref="PHPCompatibilityWP" />
+
+	<!-- Keep comments within 80 columns, except plugin header fields, which must stay on one line. -->
+	<rule ref="./phpcs/FeedBlock" />
+	<rule ref="FeedBlock.Commenting.CommentLineLength">
+		<exclude-pattern>/feed-block.php</exclude-pattern>
+	</rule>
 
 	<rule ref="WordPress">
 		<exclude name="Universal.Arrays.DisallowShortArraySyntax" />

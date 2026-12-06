@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<ruleset name="FeedBlock">
+	<description>Custom sniffs for Feed Block.</description>
+</ruleset>
