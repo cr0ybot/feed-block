@@ -27,7 +27,9 @@
 		"format": "run-s -c format:*",
 		"format:js": "eslint . --fix",
 		"format:css": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore --fix",
-		"format:php": "composer lint:fix"
+		"format:php": "composer lint:fix",
+		"test": "run-s -c test:*",
+		"test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/feed-block vendor/bin/phpunit"
 	},
 	"devDependencies": {
 		"@eslint/config-helpers": "^0.7.0",

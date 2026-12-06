@@ -38,3 +38,6 @@ build/
 
 # Local wp-env overrides
 .wp-env.override.json
+
+# PHPUnit
+.phpunit.result.cache

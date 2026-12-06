@@ -20,9 +20,14 @@
 	"config": {
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"platform": {
+			"php": "7.4"
 		}
 	},
 	"require-dev": {
-		"10up/phpcs-composer": "^3.0"
+		"10up/phpcs-composer": "^3.0",
+		"phpunit/phpunit": "^9.6",
+		"yoast/phpunit-polyfills": "^4.0"
 	}
 }
