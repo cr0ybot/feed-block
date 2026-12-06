@@ -1,0 +1,151 @@
+<?php
+/**
+ * Tests for includes/bindings.php through block rendering.
+ *
+ * @package feed-block
+ */
+
+namespace FeedBlock\Tests\Integration;
+
+/**
+ * Block bindings rendering tests.
+ */
+class Test_Bindings extends Feed_Test_Case {
+
+	const URL = 'https://example.com/feed.xml';
+
+	/**
+	 * Serve the main fixture.
+	 */
+	public function set_up() {
+		parent::set_up();
+		$this->add_feed( self::URL, 'feed.xml' );
+	}
+
+	/**
+	 * Serialize a block bound to a feed item field.
+	 *
+	 * @param string $name     Block name, without the core namespace.
+	 * @param array  $bindings Field binding arguments keyed by attribute name.
+	 * @param string $html     Block HTML.
+	 *
+	 * @return string
+	 */
+	protected function bound_block( $name, $bindings, $html ) {
+		$bindings = array_map(
+			function ( $args ) {
+				return array(
+					'source' => 'feed-block/item',
+					'args'   => $args,
+				);
+			},
+			$bindings
+		);
+		$atts     = wp_json_encode( array( 'metadata' => array( 'bindings' => $bindings ) ) );
+
+		return "<!-- wp:{$name} {$atts} -->{$html}<!-- /wp:{$name} -->";
+	}
+
+	/**
+	 * Render a Feed Loop block with the given inner template blocks.
+	 *
+	 * @param string $template    Serialized blocks for the item template.
+	 * @param int    $items       Number of items to show.
+	 * @param array  $feed_atts   Additional Feed Loop block attributes.
+	 *
+	 * @return string Rendered HTML.
+	 */
+	protected function render_feed( $template, $items = 1, $feed_atts = array() ) {
+		$atts = wp_json_encode(
+			array_merge(
+				array(
+					'feedURL'     => self::URL,
+					'itemsToShow' => $items,
+				),
+				$feed_atts
+			)
+		);
+
+		return do_blocks(
+			"<!-- wp:feed-block/feed {$atts} --><div class=\"wp-block-feed-block-feed\">"
+			. "<!-- wp:feed-block/feed-item-template -->{$template}<!-- /wp:feed-block/feed-item-template -->"
+			. '</div><!-- /wp:feed-block/feed -->'
+		);
+	}
+
+	/**
+	 * The source is registered.
+	 */
+	public function test_source_registered() {
+		$this->assertNotNull( get_block_bindings_source( 'feed-block/item' ) );
+	}
+
+	/**
+	 * Text fields are escaped plain text in rich text attributes.
+	 */
+	public function test_heading_title() {
+		$html = $this->render_feed( $this->bound_block( 'heading', array( 'content' => array( 'field' => 'title' ) ), '<h2 class="wp-block-heading"></h2>' ), 8 );
+
+		$this->assertStringContainsString( '<h2 class="wp-block-heading">iTunes image</h2>', $html );
+		$this->assertStringContainsString( '>Ben &amp; Jerry&#039;s Café</h2>', $html );
+	}
+
+	/**
+	 * Custom tags are bound by namespace and tag name.
+	 */
+	public function test_paragraph_custom_tag() {
+		$args = array(
+			'field'     => 'custom',
+			'namespace' => 'https://example.com/custom',
+			'tag'       => 'subtitle',
+		);
+		$html = $this->render_feed( $this->bound_block( 'paragraph', array( 'content' => $args ), '<p></p>' ) );
+
+		$this->assertStringContainsString( '>Custom subtitle</p>', $html );
+	}
+
+	/**
+	 * Image URLs and alt text can be bound.
+	 */
+	public function test_image() {
+		$block = $this->bound_block(
+			'image',
+			array(
+				'url' => array( 'field' => 'image' ),
+				'alt' => array( 'field' => 'title' ),
+			),
+			'<figure class="wp-block-image"><img alt=""/></figure>'
+		);
+		$html  = $this->render_feed( $block );
+
+		$this->assertStringContainsString( 'src="https://example.com/itunes.jpg"', $html );
+		$this->assertStringContainsString( 'alt="iTunes image"', $html );
+	}
+
+	/**
+	 * Buttons can link to the item with the feed's link target.
+	 */
+	public function test_button() {
+		$block = $this->bound_block(
+			'button',
+			array(
+				'url'        => array( 'field' => 'url' ),
+				'linkTarget' => array( 'field' => 'link_target' ),
+			),
+			'<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Read</a></div>'
+		);
+		$html  = $this->render_feed( $block, 1, array( 'itemLinkTarget' => '_blank' ) );
+
+		$this->assertStringContainsString( 'href="https://example.com/itunes"', $html );
+		$this->assertStringContainsString( 'target="_blank"', $html );
+	}
+
+	/**
+	 * Bindings outside of a feed item leave the block as is.
+	 */
+	public function test_outside_feed() {
+		$html = do_blocks( $this->bound_block( 'paragraph', array( 'content' => array( 'field' => 'title' ) ), '<p>Fallback</p>' ) );
+
+		$this->assertStringContainsString( '>Fallback</p>', $html );
+	}
+}

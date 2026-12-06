@@ -22,4 +22,5 @@ WP_Mock::bootstrap();
 require_once dirname( __DIR__, 2 ) . '/includes/util.php';
 require_once dirname( __DIR__, 2 ) . '/includes/feed.php';
 require_once dirname( __DIR__, 2 ) . '/includes/ajax.php';
+require_once dirname( __DIR__, 2 ) . '/includes/bindings.php';
 require_once __DIR__ . '/class-test-case.php';
