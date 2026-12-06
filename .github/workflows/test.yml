@@ -1,0 +1,56 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpunit:
+    name: PHP ${{ matrix.php }}, WP ${{ matrix.wp }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Minimum supported versions, keep in sync with the plugin headers.
+          - php: '7.4'
+            wp: '6.6'
+          - php: '8.4'
+            wp: latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+
+      - uses: ramsey/composer-install@v4
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Configure wp-env
+        run: |
+          core=null
+          if [ "${{ matrix.wp }}" != latest ]; then
+            core='"WordPress/WordPress#${{ matrix.wp }}-branch"'
+          fi
+          echo "{ \"phpVersion\": \"${{ matrix.php }}\", \"core\": $core }" > .wp-env.override.json
+          cat .wp-env.override.json
+
+      - run: npm run env:start
+
+      - run: npm run test:php
