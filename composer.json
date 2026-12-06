@@ -13,6 +13,7 @@
 	"scripts": {
 		"lint": "git ls-files -z --cached --others --exclude-standard -- '*.php' | xargs -0 phpcs",
 		"lint:fix": "git ls-files -z --cached --others --exclude-standard -- '*.php' | xargs -0 phpcbf",
+		"test": "phpunit",
 		"test:integration": "phpunit -c phpunit-integration.xml.dist"
 	},
 	"require": {
@@ -30,6 +31,8 @@
 		"10up/phpcs-composer": "^3.0",
 		"phpunit/phpunit": "^9.6",
 		"yoast/phpunit-polyfills": "^4.0",
-		"wp-phpunit/wp-phpunit": "^7.1"
+		"wp-phpunit/wp-phpunit": "^7.1",
+		"10up/wp_mock": "^1.1",
+		"simplepie/simplepie": "^1.9"
 	}
 }

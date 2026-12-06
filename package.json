@@ -29,6 +29,7 @@
 		"format:css": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore --fix",
 		"format:php": "composer lint:fix",
 		"test": "run-s -c test:*",
+		"test:unit": "composer test",
 		"test:integration": "wp-env run tests-cli --env-cwd=wp-content/plugins/feed-block composer test:integration"
 	},
 	"devDependencies": {

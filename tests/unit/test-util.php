@@ -5,20 +5,46 @@
  * @package feed-block
  */
 
-namespace FeedBlock\Tests\Integration;
+namespace FeedBlock\Tests\Unit;
+
+use Mockery;
+use WP_Mock;
 
 use function FeedBlock\Util\get_block_border_attributes;
 use function FeedBlock\Util\get_block_feed_item_image_overlay_element_markup;
 use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_img_url;
 use function FeedBlock\Util\get_item_link_attributes;
+use function FeedBlock\Util\get_plain_text;
 use function FeedBlock\Util\load_html_fragment;
 use function FeedBlock\Util\save_html_fragment;
 
 /**
  * Utility function tests.
  */
-class Test_Util extends \WP_UnitTestCase {
+class Test_Util extends Test_Case {
+
+	/**
+	 * Mock the WordPress functions used by the border and overlay helpers.
+	 */
+	public function setUp(): void {
+		parent::setUp();
+
+		// Mirrors _wp_array_get().
+		WP_Mock::userFunction( '_wp_array_get' )->andReturnUsing(
+			function ( $input_array, $path, $default_value = null ) {
+				foreach ( $path as $key ) {
+					if ( ! is_array( $input_array ) || ! array_key_exists( $key, $input_array ) ) {
+						return $default_value;
+					}
+					$input_array = $input_array[ $key ];
+				}
+				return $input_array;
+			}
+		);
+
+		WP_Mock::passthruFunction( 'safecss_filter_attr' );
+	}
 
 	/**
 	 * HTML fragments survive a round trip without wrappers or encoding changes.
@@ -59,6 +85,15 @@ class Test_Util extends \WP_UnitTestCase {
 		$this->assertSame( 'https://example.com/a.jpg', get_img_url( '<p><img src="https://example.com/a.jpg"><img src="https://example.com/b.jpg"></p>' ) );
 		$this->assertSame( '', get_img_url( '<p>No images.</p>' ) );
 		$this->assertSame( '', get_img_url( '' ) );
+	}
+
+	/**
+	 * Entities are decoded before tags are stripped, so encoded markup is removed too.
+	 */
+	public function test_get_plain_text() {
+		$this->assertSame( "Ben & Jerry's Café", get_plain_text( 'Ben &amp; Jerry&#039;s <b>Caf&eacute;</b>' ) );
+		$this->assertSame( 'Text', get_plain_text( '&lt;script&gt;alert(1)&lt;/script&gt;Text' ) );
+		$this->assertSame( '', get_plain_text( null ) );
 	}
 
 	/**
@@ -107,46 +142,87 @@ class Test_Util extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Border supports produce classes and styles.
+	 * Border attributes are passed to the style engine, and its output is returned as class and style.
 	 */
 	public function test_get_block_border_attributes() {
-		$this->assertSame( array(), get_block_border_attributes( array() ) );
-
-		$atts = get_block_border_attributes(
-			array(
-				'borderColor' => 'contrast',
-				'style'       => array(
-					'border' => array(
-						'width'  => '2px',
-						'radius' => '4px',
-					),
-				),
-			)
+		$empty_side = array(
+			'color' => null,
+			'style' => null,
+			'width' => null,
 		);
 
-		$this->assertStringContainsString( 'has-border-color', $atts['class'] );
-		$this->assertStringContainsString( 'has-contrast-border-color', $atts['class'] );
-		$this->assertStringContainsString( 'border-width:2px', $atts['style'] );
-		$this->assertStringContainsString( 'border-radius:4px', $atts['style'] );
+		WP_Mock::userFunction( 'wp_style_engine_get_styles' )
+			->once()
+			->with(
+				array(
+					'border' => array(
+						'radius' => '4px',
+						'width'  => '2px',
+						'color'  => 'var:preset|color|contrast',
+						'top'    => array(
+							'color' => null,
+							'style' => 'dashed',
+							'width' => null,
+						),
+						'right'  => $empty_side,
+						'bottom' => $empty_side,
+						'left'   => $empty_side,
+					),
+				)
+			)
+			->andReturn(
+				array(
+					'classnames' => 'has-border-color has-contrast-border-color',
+					'css'        => 'border-width:2px;',
+				)
+			);
+
+		$this->assertSame(
+			array(
+				'class' => 'has-border-color has-contrast-border-color',
+				'style' => 'border-width:2px;',
+			),
+			get_block_border_attributes(
+				array(
+					'borderColor' => 'contrast',
+					'style'       => array(
+						'border' => array(
+							'radius' => '4px',
+							'width'  => '2px',
+							'top'    => array( 'style' => 'dashed' ),
+						),
+					),
+				)
+			)
+		);
+	}
+
+	/**
+	 * Empty style engine output adds no attributes.
+	 */
+	public function test_get_block_border_attributes_empty() {
+		WP_Mock::userFunction( 'wp_style_engine_get_styles' )->andReturn( array() );
+
+		$this->assertSame( array(), get_block_border_attributes( array() ) );
 	}
 
 	/**
 	 * The image overlay is only rendered with a dim ratio.
 	 */
 	public function test_get_block_feed_item_image_overlay_element_markup() {
+		WP_Mock::userFunction( 'wp_style_engine_get_styles' )->with( Mockery::type( 'array' ) )->andReturn( array() );
+
 		$this->assertSame( '', get_block_feed_item_image_overlay_element_markup( array( 'dimRatio' => 0 ) ) );
 
-		$markup = get_block_feed_item_image_overlay_element_markup(
-			array(
-				'dimRatio'       => 50,
-				'overlayColor'   => 'contrast',
-				'customGradient' => 'linear-gradient(red, blue)',
+		$this->assertSame(
+			'<span class="wp-block-post-featured-image__overlay has-background-dim has-background-dim-50 has-contrast-background-color has-background-gradient" style="background-image: linear-gradient(red, blue);" aria-hidden="true"></span>',
+			get_block_feed_item_image_overlay_element_markup(
+				array(
+					'dimRatio'       => 50,
+					'overlayColor'   => 'contrast',
+					'customGradient' => 'linear-gradient(red, blue)',
+				)
 			)
 		);
-
-		$this->assertStringContainsString( 'has-background-dim-50', $markup );
-		$this->assertStringContainsString( 'has-contrast-background-color', $markup );
-		$this->assertStringContainsString( 'has-background-gradient', $markup );
-		$this->assertStringContainsString( 'background-image: linear-gradient(red, blue)', $markup );
 	}
 }
