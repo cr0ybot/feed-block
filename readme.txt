@@ -44,6 +44,13 @@ These blocks can be placed outside of the Feed Item Template to display informat
 Make sure your user account has the `unfiltered_html` capability, often reserved only for the admin role. This is a security feature to prevent users from accidentally adding malicious code to their posts.
 
 
+== Screenshots ==
+
+1. Each part of a feed item is its own block, arranged in the Feed Item Template like the Query Loop.
+2. Switch between list and grid layouts.
+3. Configure each feed item block, like linking the image or showing content from a custom feed tag.
+
+
 == Changelog ==
 
 = 2023-05-03 0.5.0 =
