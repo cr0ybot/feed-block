@@ -69,6 +69,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Feature: Feed Title, Feed Description, and Feed Image blocks for showing information about the feed
 * Feature: Feed title, description, website, and image bindings for core blocks anywhere in the Feed Loop
 * Feature: Feed Item block bindings source, for showing feed item data in core blocks
+* Feature: Transforms between Feed Item Summary and Content blocks
 * Feature: Image enclosures and media:thumbnail tags are checked for the default feed item image
 * Feature: Feed Item Title, Summary and Content blocks render nothing for items without that text
 * Feature: Block previews in the inserter
