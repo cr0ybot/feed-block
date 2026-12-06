@@ -11,7 +11,8 @@ import { Path, SVG } from '@wordpress/components';
  * @typedef WPHeadingLevelIconProps
  *
  * @property {number}   level     The heading level to show an icon for.
- * @property {?boolean} isPressed Whether or not the icon should appear pressed; default: false.
+ * @property {?boolean} isPressed Whether or not the icon should appear pressed;
+ *                                default: false.
  */
 
 /**

@@ -12,7 +12,8 @@ import { __ } from '@wordpress/i18n';
  *
  * @param {string} originalText Text string to trim.
  * @param {number} numWords     Number of words to trim to.
- * @param {string} more         Text to append to the trimmed summary, defaults to '…'.
+ * @param {string} more         Text to append to the trimmed summary, defaults
+ *                              to '…'.
  * @return {string} Trimmed summary.
  */
 export function trimWords( originalText, numWords = 55, more = null ) {

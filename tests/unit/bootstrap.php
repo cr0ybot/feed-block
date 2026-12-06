@@ -1,6 +1,7 @@
 <?php
 /**
- * PHPUnit bootstrap for unit tests, which mock WordPress with WP_Mock instead of loading it.
+ * PHPUnit bootstrap for unit tests, which mock WordPress with WP_Mock instead
+ * of loading it.
  *
  * @package feed-block
  */
@@ -11,7 +12,8 @@ require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
 // WordPress runs in UTC regardless of the server timezone.
 date_default_timezone_set( 'UTC' ); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.timezone_change_date_default_timezone_set
 
-// Autoloading the legacy class defines the SIMPLEPIE_NAMESPACE_* constants, as WordPress does.
+// Autoloading the legacy class defines the SIMPLEPIE_NAMESPACE_* constants, as
+// WordPress does.
 class_exists( 'SimplePie' );
 
 WP_Mock::bootstrap();
