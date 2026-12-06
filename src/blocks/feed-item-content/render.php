@@ -35,6 +35,10 @@ if ( 'text' === $attributes['contentType'] ) {
 	$content = wp_strip_all_tags( $content );
 }
 
+if ( '' === trim( $content ) ) {
+	return;
+}
+
 $align_class_name = empty( $attributes['textAlign'] ) ? '' : "has-text-align-{$attributes['textAlign']}";
 
 $atts = array(

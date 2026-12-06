@@ -37,6 +37,10 @@ if ( $attributes['showMore'] && ! empty( $attributes['moreText'] ) ) {
 	);
 }
 
+if ( '' === $content && '' === $read_more_link ) {
+	return;
+}
+
 $align_class_name = empty( $attributes['textAlign'] ) ? '' : "has-text-align-{$attributes['textAlign']}";
 
 $atts = array(

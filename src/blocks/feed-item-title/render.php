@@ -23,6 +23,10 @@ $custom_tagname = $custom_tag ? $custom_tag[1] : false;
 $custom_content = $custom_tag ? get_custom_tag_content( $block->context, $custom_tag ) : false;
 
 $content = esc_html( get_plain_text( $custom_content ? $custom_content : $block->context['feed-block/item/title'] ) );
+if ( '' === $content ) {
+	return;
+}
+
 $tagname = 'h2';
 if ( isset( $attributes['level'] ) ) {
 	$tagname = 0 === $attributes['level'] ? 'p' : 'h' . $attributes['level'];
