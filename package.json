@@ -19,6 +19,8 @@
 		"env:test:start": "wp-env start --config=.wp-env.test.json",
 		"env:test:stop": "wp-env stop --config=.wp-env.test.json",
 		"plugin-zip": "wp-scripts plugin-zip",
+		"preversion": "grep -q \"^= Unreleased =$\" readme.txt || (echo \"Add an = Unreleased = changelog section to readme.txt first.\" && exit 1)",
+		"version": "node scripts/version.js && git add feed-block.php readme.txt",
 		"check-engines": "wp-scripts check-engines",
 		"check-licenses": "wp-scripts check-licenses",
 		"packages-update": "wp-scripts packages-update",
