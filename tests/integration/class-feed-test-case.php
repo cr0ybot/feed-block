@@ -60,7 +60,7 @@ abstract class Feed_Test_Case extends \WP_UnitTestCase {
 
 		if ( ! isset( $this->feeds[ $url ] ) ) {
 			return array(
-				'headers'  => array(),
+				'headers'  => array( 'content-type' => 'text/html; charset=UTF-8' ),
 				'body'     => '',
 				'response' => array(
 					'code'    => 404,
