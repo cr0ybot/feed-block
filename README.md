@@ -4,6 +4,8 @@
 
 Advanced RSS and Atom feed block with configurable child blocks for the WordPress Gutenberg editor, similar to the Query Loop block.
 
+This plugin supports [Git Updater](https://github.com/afragen/git-updater) for updating the plugin from [GitHub releases](https://github.com/cr0ybot/feed-block/releases). Branch switching is not currently supported, since there are assets that need to be built for each release.
+
 ## Blocks
 
 ### Feed Loop

@@ -56,6 +56,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 = Unreleased =
 * Breaking Change: Requires WordPress 6.6 and PHP 7.4, tested up to WordPress 7.1
 * Breaking Change: Linked Feed Item Image blocks now link to the feed item instead of the image file
+* Feature: Git Updater support for updating from GitHub releases
 * Feature: Image enclosures and media:thumbnail tags are checked for the default feed item image
 * Feature: Linked Feed Item Image blocks use the item title as alt text
 * Fix: Parsed feeds not being read from the object cache
