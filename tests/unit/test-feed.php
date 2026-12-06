@@ -45,6 +45,8 @@ class Test_Feed extends Test_Case {
 				return true;
 			}
 		);
+		WP_Mock::userFunction( 'home_url' )->andReturn( 'https://site.test' );
+		WP_Mock::userFunction( 'site_url' )->andReturn( 'https://site.test/wp' );
 		WP_Mock::userFunction( 'is_wp_error' )->andReturnUsing(
 			function ( $thing ) {
 				return $thing instanceof \WP_Error;
