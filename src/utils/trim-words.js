@@ -8,7 +8,7 @@ import { __ } from '@wordpress/i18n';
 /**
  * Trims a string to a specified number of words, similar to wp_trim_words().
  *
- * @since 1.0.0
+ * @since 0.2.0
  *
  * @param {string} originalText Text string to trim.
  * @param {number} numWords     Number of words to trim to.
@@ -31,7 +31,7 @@ export function trimWords( originalText, numWords = 55, more = null ) {
 	/**
 	 * Filters the trimmed summary.
 	 *
-	 * @since 1.0.0
+	 * @since 0.2.0
 	 *
 	 * @param {string} text         The trimmed summary.
 	 * @param {string} originalText The original summary before trimming.
