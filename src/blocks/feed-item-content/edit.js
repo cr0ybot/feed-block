@@ -51,7 +51,7 @@ export default function Edit( {
 	if ( customContent !== false ) {
 		content =
 			contentType === 'htmlNoImg'
-				? customContent.replace( /<img[^>]*>/g, '' )
+				? customContent.replace( /<img[^>]*>/gi, '' )
 				: customContent;
 	}
 	let contentElement = (
