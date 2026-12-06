@@ -11,23 +11,23 @@ if ( ! $feed_block_tests_dir ) {
 }
 
 if ( ! file_exists( "{$feed_block_tests_dir}/includes/functions.php" ) ) {
-	echo "Could not find {$feed_block_tests_dir}/includes/functions.php, run the tests with `npm run test:php`." . PHP_EOL; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo "Could not find {$feed_block_tests_dir}/includes/functions.php, run the tests with `npm run test:integration`." . PHP_EOL; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	exit( 1 );
 }
 
-if ( ! is_dir( dirname( __DIR__ ) . '/build/blocks' ) ) {
+if ( ! is_dir( dirname( __DIR__, 2 ) . '/build/blocks' ) ) {
 	echo 'Blocks are registered from the build directory, run `npm run build` first.' . PHP_EOL;
 	exit( 1 );
 }
 
-define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', dirname( __DIR__ ) . '/vendor/yoast/phpunit-polyfills' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
+define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', dirname( __DIR__, 2 ) . '/vendor/yoast/phpunit-polyfills' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
 
 require_once "{$feed_block_tests_dir}/includes/functions.php";
 
 tests_add_filter(
 	'muplugins_loaded',
 	function () {
-		require dirname( __DIR__ ) . '/feed-block.php';
+		require dirname( __DIR__, 2 ) . '/feed-block.php';
 	}
 );
 

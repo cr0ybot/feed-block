@@ -12,7 +12,8 @@
 	],
 	"scripts": {
 		"lint": "git ls-files -z --cached --others --exclude-standard -- '*.php' | xargs -0 phpcs",
-		"lint:fix": "git ls-files -z --cached --others --exclude-standard -- '*.php' | xargs -0 phpcbf"
+		"lint:fix": "git ls-files -z --cached --others --exclude-standard -- '*.php' | xargs -0 phpcbf",
+		"test:integration": "phpunit -c phpunit-integration.xml.dist"
 	},
 	"require": {
 		"php": ">=7.4"

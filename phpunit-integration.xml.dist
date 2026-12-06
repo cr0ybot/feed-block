@@ -2,14 +2,14 @@
 <phpunit
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-	bootstrap="tests/bootstrap.php"
+	bootstrap="tests/integration/bootstrap.php"
 	backupGlobals="false"
 	colors="true"
 	convertDeprecationsToExceptions="true"
 	>
 	<testsuites>
-		<testsuite name="feed-block">
-			<directory prefix="test-" suffix=".php">./tests/</directory>
+		<testsuite name="integration">
+			<directory prefix="test-" suffix=".php">./tests/integration/</directory>
 		</testsuite>
 	</testsuites>
 	<coverage>

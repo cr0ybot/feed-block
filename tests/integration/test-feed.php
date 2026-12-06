@@ -5,7 +5,7 @@
  * @package feed-block
  */
 
-namespace FeedBlock\Tests;
+namespace FeedBlock\Tests\Integration;
 
 use function FeedBlock\Feed\get_feed;
 

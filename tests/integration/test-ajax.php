@@ -5,7 +5,7 @@
  * @package feed-block
  */
 
-namespace FeedBlock\Tests;
+namespace FeedBlock\Tests\Integration;
 
 /**
  * AJAX endpoint tests.

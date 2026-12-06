@@ -5,7 +5,7 @@
  * @package feed-block
  */
 
-namespace FeedBlock\Tests;
+namespace FeedBlock\Tests\Integration;
 
 use function FeedBlock\Util\get_block_border_attributes;
 use function FeedBlock\Util\get_block_feed_item_image_overlay_element_markup;

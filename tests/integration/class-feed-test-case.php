@@ -5,7 +5,7 @@
  * @package feed-block
  */
 
-namespace FeedBlock\Tests;
+namespace FeedBlock\Tests\Integration;
 
 /**
  * Feed test case.
@@ -43,7 +43,7 @@ abstract class Feed_Test_Case extends \WP_UnitTestCase {
 	 * @param string $fixture Fixture file name in tests/fixtures.
 	 */
 	protected function add_feed( $url, $fixture ) {
-		$this->feeds[ $url ] = __DIR__ . '/fixtures/' . $fixture;
+		$this->feeds[ $url ] = dirname( __DIR__ ) . '/fixtures/' . $fixture;
 	}
 
 	/**
