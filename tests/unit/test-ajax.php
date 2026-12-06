@@ -17,7 +17,8 @@ use function FeedBlock\AJAX\get_feed_action;
 class Test_Ajax extends Test_Case {
 
 	/**
-	 * Expect a JSON error response, which ends the request like wp_send_json_error() does.
+	 * Expect a JSON error response, which ends the request like
+	 * wp_send_json_error() does.
 	 *
 	 * @param string $message Expected error message.
 	 */

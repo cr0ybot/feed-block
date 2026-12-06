@@ -195,7 +195,7 @@ function get_item_image( $feed_item ) {
 		return $itunes_image[0]['attribs']['']['href'];
 	}
 
-	// Check for image enclosures, which includes media:content and Atom enclosure links.
+	// Check for image enclosures, including media:content and Atom enclosure links.
 	$enclosures = $feed_item->get_enclosures();
 	if ( ! empty( $enclosures ) ) {
 		foreach ( $enclosures as $enclosure ) {
@@ -209,7 +209,8 @@ function get_item_image( $feed_item ) {
 		}
 	}
 
-	// Check for item-level media:thumbnail. Some feeds (e.g. note.com) put the URL in the element text instead of a url attribute.
+	// Check for item-level media:thumbnail. Some feeds (e.g. note.com) put the URL
+	// in the element text instead of a url attribute.
 	$media_thumbnail = $feed_item->get_item_tags( SIMPLEPIE_NAMESPACE_MEDIARSS, 'thumbnail' );
 	if ( ! empty( $media_thumbnail[0]['attribs']['']['url'] ) ) {
 		return $media_thumbnail[0]['attribs']['']['url'];

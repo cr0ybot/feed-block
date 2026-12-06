@@ -88,7 +88,7 @@ class Test_Util extends Test_Case {
 	}
 
 	/**
-	 * Entities are decoded before tags are stripped, so encoded markup is removed too.
+	 * Entities are decoded before stripping tags, so encoded markup is removed too.
 	 */
 	public function test_get_plain_text() {
 		$this->assertSame( "Ben & Jerry's Café", get_plain_text( 'Ben &amp; Jerry&#039;s <b>Caf&eacute;</b>' ) );
@@ -142,7 +142,8 @@ class Test_Util extends Test_Case {
 	}
 
 	/**
-	 * Border attributes are passed to the style engine, and its output is returned as class and style.
+	 * Border attributes are passed to the style engine, and its output is returned
+	 * as class and style.
 	 */
 	public function test_get_block_border_attributes() {
 		$empty_side = array(

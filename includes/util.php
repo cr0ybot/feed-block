@@ -73,7 +73,7 @@ function get_block_feed_item_image_overlay_element_markup( $attributes ) {
 }
 
 /**
- * Get the rel and target attributes for links to a feed item, skipping empty values.
+ * Get rel and target attributes for feed item links, skipping empty values.
  *
  * @param array $context Block context.
  *
@@ -91,7 +91,7 @@ function get_item_link_attributes( $context ) {
 }
 
 /**
- * Build an escaped HTML attribute string, with a leading space for each attribute.
+ * Build an escaped HTML attribute string, each attribute with a leading space.
  *
  * @param array $atts Unescaped attribute values keyed by attribute name.
  *
@@ -157,7 +157,7 @@ function get_block_border_attributes( $attributes ) {
 }
 
 /**
- * Parse a UTF-8 HTML fragment into a DOMDocument without adding doctype or html wrappers.
+ * Parse a UTF-8 HTML fragment into a DOMDocument without doctype or html tags.
  *
  * @param string $html HTML fragment.
  *
@@ -179,7 +179,7 @@ function load_html_fragment( $html ) {
 }
 
 /**
- * Serialize a DOMDocument created by load_html_fragment() back to an HTML fragment.
+ * Serialize a DOMDocument from load_html_fragment() back to an HTML fragment.
  *
  * @param \DOMDocument $dom Document to serialize.
  *
@@ -215,7 +215,8 @@ function get_img_url( $html ) {
 }
 
 /**
- * Convert feed HTML to plain text, decoding all entities so encoded markup is stripped too.
+ * Convert feed HTML to plain text, decoding all entities so encoded markup is
+ * stripped too.
  *
  * @param string $html HTML string.
  *

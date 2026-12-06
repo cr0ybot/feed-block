@@ -103,7 +103,8 @@ const DimensionControls = ( {
 					label={ __( 'Aspect ratio', 'feed-block' ) }
 					value={ aspectRatio }
 					options={ [
-						// These should use the same values as AspectRatioDropdown in @wordpress/block-editor
+						// These should use the same values as AspectRatioDropdown in
+						// @wordpress/block-editor
 						{
 							label: __( 'Original', 'feed-block' ),
 							value: 'auto',

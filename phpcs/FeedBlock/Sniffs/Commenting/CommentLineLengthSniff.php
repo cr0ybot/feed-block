@@ -11,13 +11,15 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 
 /**
- * Warns about full-line comments wider than the line limit, like ESLint's
- * max-len `comments` option. Lines with URLs are skipped.
+ * Warns about full-line comments longer than the line limit, like ESLint's
+ * max-len `comments` option with a tabWidth of 0. Tabs aren't counted, since
+ * their width is up to the editor. Lines with URLs or phpcs directives are
+ * skipped.
  */
 class CommentLineLengthSniff implements Sniff {
 
 	/**
-	 * Maximum comment line width, with tabs expanded to 4 columns.
+	 * Maximum comment line length, not counting tabs.
 	 *
 	 * @var int
 	 */
@@ -71,33 +73,18 @@ class CommentLineLengthSniff implements Sniff {
 		}
 		$text = rtrim( $text, "\r\n" );
 
-		if ( false !== strpos( $text, '://' ) ) {
+		if ( false !== strpos( $text, '://' ) || false !== strpos( $text, 'phpcs:' ) ) {
 			return;
 		}
 
-		$width = $this->get_width( $text );
-		if ( $width > $this->line_limit ) {
+		$length = preg_match_all( '/[^\t]/u', $text );
+		if ( $length > $this->line_limit ) {
 			$phpcs_file->addWarning(
-				'Comment line is %s columns wide; keep comments within %s.',
+				'Comment line is %s characters long, not counting indentation; keep comments within %s.',
 				$stack_ptr,
 				'TooLong',
-				array( $width, $this->line_limit )
+				array( $length, $this->line_limit )
 			);
 		}
-	}
-
-	/**
-	 * Gets the display width of a line, expanding tabs to 4-column stops.
-	 *
-	 * @param string $text Line text.
-	 *
-	 * @return int
-	 */
-	private function get_width( $text ) {
-		$width = 0;
-		foreach ( preg_split( '//u', $text, -1, PREG_SPLIT_NO_EMPTY ) as $char ) {
-			$width = "\t" === $char ? ( intdiv( $width, 4 ) + 1 ) * 4 : $width + 1;
-		}
-		return $width;
 	}
 }
