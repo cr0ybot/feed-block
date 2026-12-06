@@ -71,6 +71,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Fix: No Results block never rendering on the front-end
 * Fix: Missing feed item title, content or description returning null instead of an empty string
 * Fix: Replace deprecated mb_convert_encoding
+* Fix: PHP warnings for feed items missing a selected custom tag
 
 = 2023-05-03 0.5.0 =
 * Feature: Custom block icon

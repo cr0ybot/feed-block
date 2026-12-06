@@ -6,6 +6,7 @@
  */
 
 use function FeedBlock\Util\get_block_border_attributes;
+use function FeedBlock\Util\get_custom_tag_content;
 
 /**
  * Variables provided by WordPress when rendering the block.
@@ -29,7 +30,7 @@ if ( is_array( $attributes['customTag'] ) && ! empty( $attributes['customTag'] )
 	$is_custom_tag  = count( $attributes['customTag'] ) === 2;
 	$custom_tag     = $attributes['customTag'];
 	$custom_tagname = $is_custom_tag ? $attributes['customTag'][1] : $attributes['customTag'][0];
-	$custom_content = $is_custom_tag ? $block->context['feed-block/item/custom'][ $custom_tag[0] ][ $custom_tag[1] ] : $block->context[ 'feed-block/item/' . $custom_tag[0] ];
+	$custom_content = $is_custom_tag ? get_custom_tag_content( $block->context, $custom_tag ) : $block->context[ 'feed-block/item/' . $custom_tag[0] ];
 }
 
 $default_input_format = $attributes['dateType'] === 'datetime' ? $datetime_format['date'] . ' ' . $datetime_format['time'] : $datetime_format[ $attributes['dateType'] ];

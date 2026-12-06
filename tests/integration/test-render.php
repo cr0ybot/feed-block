@@ -175,6 +175,16 @@ class Test_Render extends Feed_Test_Case {
 	}
 
 	/**
+	 * Items without the custom tag fall back to their default title.
+	 */
+	public function test_custom_tag_missing_from_item() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-title {"customTag":["https://example.com/custom","subtitle"]} /-->', array( 'itemsToShow' => 2 ) );
+
+		$this->assertStringContainsString( '>Custom subtitle</h2>', $html );
+		$this->assertStringContainsString( '>Enclosure image</h2>', $html );
+	}
+
+	/**
 	 * Custom tag content can replace the default title.
 	 */
 	public function test_custom_tag_title() {

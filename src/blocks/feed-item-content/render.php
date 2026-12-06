@@ -5,6 +5,8 @@
  * @package feed-block
  */
 
+use function FeedBlock\Util\get_custom_tag_content;
+
 /**
  * Variables provided by WordPress when rendering the block.
  *
@@ -21,7 +23,7 @@ $content_type_map = array(
 
 $custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['customTag'] ) === 2 ? $attributes['customTag'] : false;
 $custom_tagname = $custom_tag ? $custom_tag[1] : false;
-$custom_content = $custom_tag ? $block->context['feed-block/item/custom'][ $custom_tag[0] ][ $custom_tag[1] ] : false;
+$custom_content = $custom_tag ? get_custom_tag_content( $block->context, $custom_tag ) : false;
 
 $content = $custom_content !== false // Empty string is valid content.
 	? (

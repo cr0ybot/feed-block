@@ -5,8 +5,9 @@
  * @package feed-block
  */
 
-use function FeedBlock\Util\get_block_feed_item_image_overlay_element_markup;
 use function FeedBlock\Util\get_block_border_attributes;
+use function FeedBlock\Util\get_block_feed_item_image_overlay_element_markup;
+use function FeedBlock\Util\get_custom_tag_content;
 use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_img_url;
 use function FeedBlock\Util\get_item_link_attributes;
@@ -21,7 +22,7 @@ use function FeedBlock\Util\get_item_link_attributes;
 
 $custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['customTag'] ) === 2 ? $attributes['customTag'] : false;
 $custom_tagname = $custom_tag ? $custom_tag[1] : false;
-$custom_content = $custom_tag ? $block->context['feed-block/item/custom'][ $custom_tag[0] ][ $custom_tag[1] ] : false;
+$custom_content = $custom_tag ? get_custom_tag_content( $block->context, $custom_tag ) : false;
 
 $img_url = '';
 if ( $custom_content ) {
