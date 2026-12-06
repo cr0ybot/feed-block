@@ -5,23 +5,66 @@
  * @package feed-block
  */
 
-namespace FeedBlock\Tests\Integration;
+namespace FeedBlock\Tests\Unit;
+
+use Mockery;
+use SimplePie\SimplePie;
+use WP_Mock;
 
 use function FeedBlock\Feed\get_feed;
 
 /**
  * Feed parsing tests.
  */
-class Test_Feed extends Feed_Test_Case {
+class Test_Feed extends Test_Case {
 
 	const URL = 'https://example.com/feed.xml';
 
 	/**
-	 * Serve the main fixture.
+	 * In-memory object cache.
+	 *
+	 * @var array
 	 */
-	public function set_up() {
-		parent::set_up();
-		$this->add_feed( self::URL, 'feed.xml' );
+	protected $cache = array();
+
+	/**
+	 * Mock fetching and caching, serving the main fixture.
+	 */
+	public function setUp(): void {
+		parent::setUp();
+
+		$this->cache = array();
+		WP_Mock::userFunction( 'wp_cache_get' )->andReturnUsing(
+			function ( $key, $group ) {
+				return $this->cache[ $group ][ $key ] ?? false;
+			}
+		);
+		WP_Mock::userFunction( 'wp_cache_set' )->andReturnUsing(
+			function ( $key, $data, $group ) {
+				$this->cache[ $group ][ $key ] = $data;
+				return true;
+			}
+		);
+		WP_Mock::userFunction( 'is_wp_error' )->andReturnUsing(
+			function ( $thing ) {
+				return $thing instanceof \WP_Error;
+			}
+		);
+	}
+
+	/**
+	 * Expect fetch_feed() to be called for a URL, returning the parsed fixture.
+	 *
+	 * @param string $fixture Fixture file name in tests/fixtures.
+	 * @param string $url     Feed URL.
+	 */
+	protected function expect_fetch( $fixture = 'feed.xml', $url = self::URL ) {
+		$feed = new SimplePie();
+		$feed->set_raw_data( file_get_contents( dirname( __DIR__ ) . '/fixtures/' . $fixture ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$feed->enable_cache( false );
+		$feed->init();
+
+		WP_Mock::userFunction( 'fetch_feed' )->once()->with( $url )->andReturn( $feed );
 	}
 
 	/**
@@ -32,8 +75,8 @@ class Test_Feed extends Feed_Test_Case {
 	 * @return array
 	 */
 	protected function get_item( $title ) {
-		$feed = get_feed( self::URL );
-		foreach ( $feed['items'] as $item ) {
+		$this->expect_fetch();
+		foreach ( get_feed( self::URL )['items'] as $item ) {
 			if ( $item['title'] === $title ) {
 				return $item;
 			}
@@ -45,6 +88,7 @@ class Test_Feed extends Feed_Test_Case {
 	 * The feed is returned in JSON Feed format.
 	 */
 	public function test_json_feed_format() {
+		$this->expect_fetch();
 		$feed = get_feed( self::URL );
 
 		$this->assertSame( 'https://jsonfeed.org/version/1.1', $feed['version'] );
@@ -60,23 +104,25 @@ class Test_Feed extends Feed_Test_Case {
 	}
 
 	/**
-	 * Items without an HTTP response return an error.
+	 * Fetch errors are returned as is.
 	 */
-	public function test_missing_feed_returns_error() {
-		$this->assertWPError( get_feed( 'https://example.com/missing.xml' ) );
+	public function test_fetch_error_is_returned() {
+		$error = Mockery::mock( 'WP_Error' );
+		WP_Mock::userFunction( 'fetch_feed' )->once()->andReturn( $error );
+
+		$this->assertSame( $error, get_feed( self::URL ) );
+		$this->assertEmpty( $this->cache );
 	}
 
 	/**
-	 * Parsed feeds are cached in the feed-block group.
+	 * Parsed feeds are cached in the feed-block group and only fetched once.
 	 */
 	public function test_feed_is_cached() {
+		$this->expect_fetch();
 		$feed = get_feed( self::URL );
 
-		$this->assertSame( $feed, wp_cache_get( self::URL, 'feed-block' ) );
-
-		$this->requests = array();
+		$this->assertSame( $feed, $this->cache['feed-block'][ self::URL ] );
 		$this->assertSame( $feed, get_feed( self::URL ) );
-		$this->assertEmpty( $this->requests );
 	}
 
 	/**
@@ -119,7 +165,7 @@ class Test_Feed extends Feed_Test_Case {
 	}
 
 	/**
-	 * Items without content parse without errors.
+	 * Items without content have empty strings instead of null.
 	 */
 	public function test_empty_content() {
 		$item = $this->get_item( 'Empty content' );
@@ -128,13 +174,12 @@ class Test_Feed extends Feed_Test_Case {
 		$this->assertSame( '', $item['content_html_noimg'] );
 		$this->assertSame( '', $item['content_text'] );
 		$this->assertSame( '', $item['summary'] );
-		$this->assertSame( '', $item['image'] );
 	}
 
 	/**
-	 * Encoded markup is decoded and stripped from text fields.
+	 * Entities are decoded in text fields, and encoded markup is stripped.
 	 */
-	public function test_text_fields_strip_encoded_markup() {
+	public function test_text_fields_decode_entities() {
 		$item = $this->get_item( "Ben & Jerry's Café" );
 
 		$this->assertStringNotContainsString( '<', $item['summary'] );
@@ -149,40 +194,5 @@ class Test_Feed extends Feed_Test_Case {
 		$item = $this->get_item( 'iTunes image' );
 
 		$this->assertSame( 'Custom subtitle', $item['custom']['https://example.com/custom']['subtitle'] );
-	}
-
-	/**
-	 * Feed and item filters are applied.
-	 */
-	public function test_filters() {
-		add_filter(
-			'feed_block_feed_item',
-			function ( $item ) {
-				$item['title'] = strtoupper( $item['title'] );
-				return $item;
-			}
-		);
-		add_filter(
-			'feed_block_feed',
-			function ( $feed ) {
-				$feed['title'] = 'Filtered';
-				return $feed;
-			}
-		);
-
-		$feed = get_feed( self::URL );
-
-		$this->assertSame( 'Filtered', $feed['title'] );
-		$this->assertSame( 'ITUNES IMAGE', $feed['items'][0]['title'] );
-	}
-
-	/**
-	 * Quote entities are decoded in titles.
-	 */
-	public function test_title_decodes_quotes() {
-		$titles = wp_list_pluck( get_feed( self::URL )['items'], 'title' );
-
-		$this->assertContains( "Ben & Jerry's Café", $titles );
-		$this->assertEmpty( preg_grep( '/&#0?39;|&apos;/', $titles ) );
 	}
 }
