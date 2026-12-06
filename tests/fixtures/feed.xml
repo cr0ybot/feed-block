@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+	xmlns:media="http://search.yahoo.com/mrss/"
+	xmlns:custom="https://example.com/custom">
+	<channel>
+		<title>Fixture Feed</title>
+		<link>https://example.com/</link>
+		<description>A feed for testing.</description>
+		<language>en-US</language>
+		<item>
+			<title>iTunes image</title>
+			<link>https://example.com/itunes</link>
+			<guid>https://example.com/itunes</guid>
+			<pubDate>Fri, 04 Dec 2026 12:00:00 +0000</pubDate>
+			<description>Has an itunes:image, an enclosure and a content image.</description>
+			<content:encoded><![CDATA[<p>Episode notes.</p><p><img src="https://example.com/content.jpg" alt=""></p>]]></content:encoded>
+			<itunes:image href="https://example.com/itunes.jpg"/>
+			<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg" length="1000"/>
+			<custom:subtitle>Custom subtitle</custom:subtitle>
+			<custom:published>2026-12-04 08:30:00</custom:published>
+		</item>
+		<item>
+			<title>Enclosure image</title>
+			<link>https://example.com/enclosure</link>
+			<guid>https://example.com/enclosure</guid>
+			<pubDate>Thu, 03 Dec 2026 12:00:00 +0000</pubDate>
+			<description>Has an image enclosure and a content image.</description>
+			<content:encoded><![CDATA[<p><img src="https://example.com/content.jpg" alt=""></p>]]></content:encoded>
+			<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg" length="1000"/>
+		</item>
+		<item>
+			<title>Media content image</title>
+			<link>https://example.com/media-content</link>
+			<guid>https://example.com/media-content</guid>
+			<pubDate>Wed, 02 Dec 2026 12:00:00 +0000</pubDate>
+			<description>Has a media:content image.</description>
+			<media:content url="https://example.com/media-content.jpg" medium="image"/>
+		</item>
+		<item>
+			<title>Media thumbnail</title>
+			<link>https://example.com/media-thumbnail</link>
+			<guid>https://example.com/media-thumbnail</guid>
+			<pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
+			<description>Has a media:thumbnail url attribute.</description>
+			<media:thumbnail url="https://example.com/media-thumbnail.jpg"/>
+		</item>
+		<item>
+			<title>Media thumbnail text</title>
+			<link>https://example.com/media-thumbnail-text</link>
+			<guid>https://example.com/media-thumbnail-text</guid>
+			<pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate>
+			<description>Has the media:thumbnail URL in its text.</description>
+			<media:thumbnail>
+				https://example.com/media-thumbnail-text.jpg
+			</media:thumbnail>
+		</item>
+		<item>
+			<title>Content image</title>
+			<link>https://example.com/content</link>
+			<guid>https://example.com/content</guid>
+			<pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate>
+			<description>Only has images in the content.</description>
+			<content:encoded><![CDATA[<figure><img src="https://example.com/content.jpg" alt=""><figcaption>Café ☕</figcaption></figure><p>Text <img src="https://example.com/second.jpg" alt=""></p>]]></content:encoded>
+			<enclosure url="https://example.com/audio.mp3" type="audio/mpeg" length="1000"/>
+		</item>
+		<item>
+			<title>Empty content</title>
+			<link>https://example.com/empty</link>
+			<guid>https://example.com/empty</guid>
+			<pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate>
+			<description></description>
+		</item>
+		<item>
+			<title>Ben &amp; Jerry&lt;b&gt;s&lt;/b&gt;</title>
+			<link>https://example.com/encoded</link>
+			<guid>https://example.com/encoded</guid>
+			<pubDate>Fri, 27 Nov 2026 12:00:00 +0000</pubDate>
+			<description>&lt;script&gt;alert(1)&lt;/script&gt;Encoded &amp;lt;b&amp;gt;markup&amp;lt;/b&amp;gt;</description>
+		</item>
+	</channel>
+</rss>
