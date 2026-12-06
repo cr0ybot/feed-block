@@ -4,6 +4,12 @@
 
 import { createBlock } from '@wordpress/blocks';
 
+import {
+	getBindingAttributes,
+	getFieldArgs,
+	getTextAlignAttributes,
+} from '../../bindings/utils';
+
 const transforms = {
 	to: [
 		{
@@ -13,6 +19,17 @@ const transforms = {
 				createBlock( 'feed-block/feed-item-content', {
 					customTag,
 					textAlign,
+				} ),
+		},
+		{
+			type: 'block',
+			blocks: [ 'core/paragraph' ],
+			transform: ( { customTag, textAlign } ) =>
+				createBlock( 'core/paragraph', {
+					...getTextAlignAttributes( 'core/paragraph', textAlign ),
+					...getBindingAttributes( {
+						content: getFieldArgs( 'summary', customTag ),
+					} ),
 				} ),
 		},
 	],
