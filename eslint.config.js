@@ -66,15 +66,18 @@ module.exports = defineConfig( [
 			'@stylistic': stylistic,
 		},
 		rules: {
-			// Keep comments within 80 columns, Prettier handles code length.
+			// Keep comment text within 80 characters.
+			// Indentation is not counted, since its width is variable.
+			// Ignores eslint directives, which can't be wrapped.
 			'@stylistic/max-len': [
 				'warn',
 				{
 					code: Number.MAX_SAFE_INTEGER,
 					comments: 80,
-					tabWidth: 4,
+					tabWidth: 0,
 					ignoreUrls: true,
 					ignoreTrailingComments: true,
+					ignorePattern: '^\\s*(//|/\\*)\\s*eslint-',
 				},
 			],
 		},
