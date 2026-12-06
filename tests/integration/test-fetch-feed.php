@@ -45,6 +45,21 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 	}
 
 	/**
+	 * Feeds from this site's home page are refused unless allowed by a filter.
+	 */
+	public function test_site_url() {
+		$url = home_url( '/' );
+		$this->add_feed( $url, 'feed.xml' );
+
+		$error = get_feed( $url );
+		$this->assertWPError( $error );
+		$this->assertSame( 'feed_block_site_url', $error->get_error_code() );
+
+		add_filter( 'feed_block_allow_site_url', '__return_true' );
+		$this->assertSame( 'Fixture Feed', get_feed( $url )['title'] );
+	}
+
+	/**
 	 * Feed and item filters are applied.
 	 */
 	public function test_filters() {

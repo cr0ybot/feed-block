@@ -90,6 +90,7 @@ export default function Edit( { clientId, context } ) {
 	} = context;
 	const [ activeBlockContextId, setActiveBlockContextId ] = useState();
 	const [ feed, setFeed ] = useState( null );
+	const [ error, setError ] = useState( null );
 	const [ isLoading, setIsLoading ] = useState( true );
 
 	const { blocks } = useSelect(
@@ -118,8 +119,8 @@ export default function Edit( { clientId, context } ) {
 				} ),
 			} );
 			const data = await response.json();
-			//console.log( data );
-			setFeed( data?.data );
+			setFeed( data?.success ? data.data : null );
+			setError( data?.success ? null : data?.data );
 			setIsLoading( false );
 		};
 
@@ -155,7 +156,9 @@ export default function Edit( { clientId, context } ) {
 
 	if ( ! isLoading && ! feed?.items?.length ) {
 		return (
-			<p { ...blockProps }>{ __( 'No items found.', 'feed-block' ) }</p>
+			<p { ...blockProps }>
+				{ error || __( 'No items found.', 'feed-block' ) }
+			</p>
 		);
 	}
 

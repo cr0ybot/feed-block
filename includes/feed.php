@@ -8,6 +8,7 @@
 namespace FeedBlock\Feed;
 
 use function FeedBlock\Util\get_plain_text;
+use function FeedBlock\Util\is_site_url;
 use function FeedBlock\Util\load_html_fragment;
 use function FeedBlock\Util\save_html_fragment;
 
@@ -15,9 +16,24 @@ use function FeedBlock\Util\save_html_fragment;
  * Fetches an Feed Loop contents and returns a JSONFeed-compatible array.
  *
  * @param string $url The feed URL.
- * @return array
+ * @return array|\WP_Error
  */
 function get_feed( $url ) {
+
+	/**
+	 * Filters whether feeds from this site's home or WordPress address are allowed.
+	 *
+	 * Disallowed by default, as with the core RSS block, since a page could end up
+	 * fetching itself.
+	 *
+	 * @since NEXT_VERSION
+	 *
+	 * @param bool   $allow Whether to allow the URL.
+	 * @param string $url   The feed URL.
+	 */
+	if ( is_site_url( $url ) && ! apply_filters( 'feed_block_allow_site_url', false, $url ) ) {
+		return new \WP_Error( 'feed_block_site_url', __( 'Adding a feed from this site\'s home page is not supported.', 'feed-block' ) );
+	}
 
 	// Use object cache if available.
 	$cached_json = wp_cache_get( $url, 'feed-block' );

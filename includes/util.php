@@ -225,3 +225,19 @@ function get_img_url( $html ) {
 function get_plain_text( $html ) {
 	return wp_strip_all_tags( html_entity_decode( (string) $html, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 }
+
+/**
+ * Checks whether a URL is this site's home or WordPress address, ignoring
+ * scheme, case and trailing slashes.
+ *
+ * @param string $url URL to check.
+ *
+ * @return bool
+ */
+function is_site_url( $url ) {
+	$normalize = function ( $value ) {
+		return rtrim( strtolower( preg_replace( '#^https?://#i', '', trim( (string) $value ) ) ), '/' );
+	};
+
+	return in_array( $normalize( $url ), array( $normalize( home_url() ), $normalize( site_url() ) ), true );
+}

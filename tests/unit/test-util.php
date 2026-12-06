@@ -16,6 +16,7 @@ use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_img_url;
 use function FeedBlock\Util\get_item_link_attributes;
 use function FeedBlock\Util\get_plain_text;
+use function FeedBlock\Util\is_site_url;
 use function FeedBlock\Util\load_html_fragment;
 use function FeedBlock\Util\save_html_fragment;
 
@@ -225,5 +226,37 @@ class Test_Util extends Test_Case {
 				)
 			)
 		);
+	}
+
+	/**
+	 * Data for test_is_site_url.
+	 *
+	 * @return array
+	 */
+	public function data_is_site_url() {
+		return array(
+			'home URL'              => array( 'https://site.test', true ),
+			'trailing slash'        => array( 'https://site.test/', true ),
+			'other scheme and case' => array( 'HTTP://Site.test', true ),
+			'WordPress address'     => array( 'https://site.test/wp/', true ),
+			'feed on the same site' => array( 'https://site.test/feed/', false ),
+			'other site'            => array( 'https://example.com', false ),
+			'subdomain of the site' => array( 'https://blog.site.test', false ),
+		);
+	}
+
+	/**
+	 * Only this site's home and WordPress addresses are matched.
+	 *
+	 * @dataProvider data_is_site_url
+	 *
+	 * @param string $url      URL to check.
+	 * @param bool   $expected Expected result.
+	 */
+	public function test_is_site_url( $url, $expected ) {
+		WP_Mock::userFunction( 'home_url' )->andReturn( 'https://site.test' );
+		WP_Mock::userFunction( 'site_url' )->andReturn( 'https://site.test/wp' );
+
+		$this->assertSame( $expected, is_site_url( $url ) );
 	}
 }
