@@ -64,19 +64,20 @@ function get_feed( $url ) {
 	$items = $feed->get_items();
 	if ( ! empty( $items ) ) {
 		foreach ( $items as $feed_item ) {
+			// SimplePie returns null for missing elements.
+			$title       = (string) $feed_item->get_title();
+			$content     = (string) $feed_item->get_content();
+			$description = (string) $feed_item->get_description();
+
 			$item = array(
 				'id'                 => $feed_item->get_id(),
 				'url'                => $feed_item->get_permalink(),
 				// JSON Feed external_url is omitted since RSS has no equivalent.
-				'title'              => wp_strip_all_tags(
-					wp_specialchars_decode(
-						$feed_item->get_title()
-					)
-				),
-				'content_html'       => $feed_item->get_content(),
-				'content_html_noimg' => $feed_item->get_content(),
-				'content_text'       => wp_strip_all_tags( wp_specialchars_decode( $feed_item->get_content() ) ),
-				'summary'            => wp_strip_all_tags( wp_specialchars_decode( $feed_item->get_description() ) ),
+				'title'              => wp_strip_all_tags( wp_specialchars_decode( $title ) ),
+				'content_html'       => $content,
+				'content_html_noimg' => $content,
+				'content_text'       => wp_strip_all_tags( wp_specialchars_decode( $content ) ),
+				'summary'            => wp_strip_all_tags( wp_specialchars_decode( $description ) ),
 				'image'              => '',
 				'date_published'     => $feed_item->get_date( 'c' ),
 				'date_modified'      => $feed_item->get_updated_date( 'c' ),
@@ -126,7 +127,7 @@ function get_feed( $url ) {
 			$image = get_item_image( $feed_item );
 
 			// Parse and strip images from content, grab first image if needed.
-			$dom    = load_html_fragment( $feed_item->get_content() );
+			$dom    = load_html_fragment( $content );
 			$images = $dom->getElementsByTagName( 'img' );
 			if ( $images->length ) {
 				if ( ! $image ) {
