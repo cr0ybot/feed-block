@@ -101,8 +101,8 @@ npm run test:integration    # integration tests
 
 ### Releasing
 
-1. As changes are merged, add them to an `= Unreleased =` section at the top of the changelog in `readme.txt`.
-2. On `main`, run `npm version patch` (or `minor`, `major`). This updates the version in `package.json`, `feed-block.php` and `readme.txt`, stamps the Unreleased heading with the date and version, and commits and tags the release.
+1. As changes are merged, add them to an `= Unreleased =` section at the top of the changelog in `readme.txt`. In new code, use `@since NEXT_VERSION` instead of guessing the version number.
+2. On `main`, run `npm version patch` (or `minor`, `major`). This updates the version in `package.json`, `feed-block.php` and `readme.txt`, stamps the Unreleased heading with the date and version, replaces `NEXT_VERSION` in `feed-block.php`, `includes` and `src`, and commits and tags the release.
 3. Run `git push --follow-tags`. The Release workflow builds the plugin and creates a GitHub release with `feed-block.zip` attached, using the changelog entry as the release notes. Tags with a suffix like `1.0.0-beta.1` are marked as prereleases.
 
 ## To Do
