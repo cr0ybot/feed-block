@@ -38,6 +38,7 @@
 			"enum": [ "datetime", "date", "time" ]
 		}
 	},
+	"example": {},
 	"supports": {
 		"__experimentalBorder": {
 			"color": true,

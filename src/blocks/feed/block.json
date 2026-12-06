@@ -43,6 +43,22 @@
 		"feed-block/itemLinkRel": "itemLinkRel",
 		"feed-block/itemLinkTarget": "itemLinkTarget"
 	},
+	"example": {
+		"attributes": {
+			"feedURL": "https://wordpress.org/news/feed/",
+			"itemsToShow": 3
+		},
+		"innerBlocks": [
+			{
+				"name": "feed-block/feed-item-template",
+				"innerBlocks": [
+					{ "name": "feed-block/feed-item-title", "attributes": { "level": 3 } },
+					{ "name": "feed-block/feed-item-date" },
+					{ "name": "feed-block/feed-item-summary", "attributes": { "constrainLength": true, "summaryLength": 20 } }
+				]
+			}
+		]
+	},
 	"supports": {
 		"align": [ "wide", "full" ],
 		"html": false,

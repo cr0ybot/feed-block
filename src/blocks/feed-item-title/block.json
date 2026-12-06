@@ -31,6 +31,7 @@
 			"default": false
 		}
 	},
+	"example": {},
 	"supports": {
 		"align": [ "wide", "full" ],
 		"html": false,

@@ -64,6 +64,7 @@
 			"type": "string"
 		}
 	},
+	"example": {},
 	"supports": {
 		"__experimentalBorder": {
 			"color": true,
