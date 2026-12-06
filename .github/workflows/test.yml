@@ -1,9 +1,17 @@
 name: Test
 
+# Skip changes that only touch Markdown, the readme, assets, or top-level .github files.
 on:
   pull_request:
+    paths-ignore: &skip
+      - '**.md'
+      - readme.txt
+      - LICENSE
+      - assets/**
+      - '.github/*'
   push:
     branches: [main]
+    paths-ignore: *skip
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
