@@ -10,8 +10,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  phpunit:
-    name: PHP ${{ matrix.php }}, WP ${{ matrix.wp }}
+  unit:
+    name: Unit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.4']
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+
+      - uses: ramsey/composer-install@v4
+
+      - run: composer test
+
+  integration:
+    name: Integration (PHP ${{ matrix.php }}, WP ${{ matrix.wp }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -53,4 +73,4 @@ jobs:
 
       - run: npm run env:start
 
-      - run: npm run test:php
+      - run: npm run test:integration
