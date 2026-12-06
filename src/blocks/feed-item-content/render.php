@@ -26,7 +26,7 @@ $custom_content = $custom_tag ? $block->context['feed-block/item/custom'][ $cust
 $content = $custom_content !== false // Empty string is valid content.
 	? (
 		'htmlNoImg' === $attributes['contentType']
-			? preg_replace( '/<img[^>]*>/g', '', $custom_content )
+			? preg_replace( '/<img[^>]*>/i', '', $custom_content )
 			: $custom_content
 	) : $block->context[ 'feed-block/item/' . $content_type_map[ $attributes['contentType'] ] ];
 if ( 'text' === $attributes['contentType'] ) {
