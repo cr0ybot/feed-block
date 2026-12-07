@@ -12,6 +12,9 @@ use function FeedBlock\Util\is_site_url;
 use function FeedBlock\Util\load_html_fragment;
 use function FeedBlock\Util\save_html_fragment;
 
+// Change when the feed array's shape changes, so old cached feeds aren't used.
+const CACHE_GROUP = 'feed-block-2';
+
 /**
  * Fetches an Feed Loop contents and returns a JSONFeed-compatible array.
  *
@@ -36,7 +39,7 @@ function get_feed( $url ) {
 	}
 
 	// Use object cache if available.
-	$cached_json = wp_cache_get( $url, 'feed-block' );
+	$cached_json = wp_cache_get( $url, CACHE_GROUP );
 	if ( false !== $cached_json ) {
 		return $cached_json;
 	}
@@ -191,7 +194,7 @@ function get_feed( $url ) {
 	$json = apply_filters( 'feed_block_feed', $json, $feed );
 
 	// Cache the feed.
-	wp_cache_set( $url, $json, 'feed-block' );
+	wp_cache_set( $url, $json, CACHE_GROUP );
 
 	return $json;
 }

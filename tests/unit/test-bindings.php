@@ -120,7 +120,7 @@ class Test_Bindings extends Test_Case {
 		);
 		WP_Mock::userFunction( 'home_url' )->andReturn( 'https://site.test' );
 		WP_Mock::userFunction( 'site_url' )->andReturn( 'https://site.test' );
-		WP_Mock::userFunction( 'wp_cache_get' )->with( 'https://example.com/feed.xml', 'feed-block' )->andReturn( $feed );
+		WP_Mock::userFunction( 'wp_cache_get' )->with( 'https://example.com/feed.xml', \FeedBlock\Feed\CACHE_GROUP )->andReturn( $feed );
 		WP_Mock::userFunction( 'is_wp_error' )->andReturn( false );
 
 		$this->assertSame( $expected, get_field( array( 'field' => $field ), array( 'feed-block/feedURL' => 'https://example.com/feed.xml' ) ) );

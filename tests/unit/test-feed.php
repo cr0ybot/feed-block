@@ -117,13 +117,13 @@ class Test_Feed extends Test_Case {
 	}
 
 	/**
-	 * Parsed feeds are cached in the feed-block group and only fetched once.
+	 * Parsed feeds are cached and only fetched once.
 	 */
 	public function test_feed_is_cached() {
 		$this->expect_fetch();
 		$feed = get_feed( self::URL );
 
-		$this->assertSame( $feed, $this->cache['feed-block'][ self::URL ] );
+		$this->assertSame( $feed, $this->cache[ \FeedBlock\Feed\CACHE_GROUP ][ self::URL ] );
 		$this->assertSame( $feed, get_feed( self::URL ) );
 	}
 
