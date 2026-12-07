@@ -102,7 +102,7 @@ Available fields:
 * `url` and `image`
 * `date_published` and `date_modified`, in ISO 8601 format for the Date block
 * `link_rel` and `link_target`, the Feed Loop block's link settings for the Button block
-* `custom`, the plain text content of a custom tag, with `namespace` (the namespace URL) and `tag` arguments
+* `custom`, the plain text content of a custom tag, with `namespace` (the namespace URL) and `tag` arguments, plus an optional `attribute` argument to use one of the tag's attributes instead
 * `feed_title`, `feed_description`, `feed_link` (the feed's website), and `feed_icon` (the feed's image), which work anywhere in the Feed Loop block
 
 Which blocks and attributes can be bound depends on the WordPress version. For example, the Paragraph, Heading, Image, and Button blocks can be bound in all supported versions, and the Date block from 6.9.

@@ -28,14 +28,17 @@ export function getBindingAttributes( bindings ) {
  * Gets binding arguments for a field, or the block's custom tag if it has one.
  *
  * @param {string}   field     Default field name.
- * @param {string[]} customTag The block's customTag attribute.
+ * @param {string[]} customTag The block's customTag attribute, with an
+ *                             optional attribute name after the tag.
  *
  * @return {Object} Binding arguments.
  */
 export function getFieldArgs( field, customTag ) {
-	if ( Array.isArray( customTag ) && customTag.length === 2 ) {
-		const [ namespace, tag ] = customTag;
-		return { field: 'custom', namespace, tag };
+	if ( Array.isArray( customTag ) && customTag.length >= 2 ) {
+		const [ namespace, tag, attribute ] = customTag;
+		return attribute
+			? { field: 'custom', namespace, tag, attribute }
+			: { field: 'custom', namespace, tag };
 	}
 	return { field };
 }

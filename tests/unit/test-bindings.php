@@ -31,7 +31,14 @@ class Test_Bindings extends Test_Case {
 			'date_published' => '2026-12-04T12:00:00+00:00',
 			'date_modified'  => null,
 			'authors'        => array( array( 'name' => 'Author' ) ),
-			'_xml_elements'  => array( 'https://example.com/ns' => array( 'tag' => array( 'content' => '<b>Custom</b> &amp; more' ) ) ),
+			'_xml_elements'  => array(
+				'https://example.com/ns' => array(
+					'tag' => array(
+						'content'    => '<b>Custom</b> &amp; more',
+						'attributes' => array( 'url' => 'https://example.com/a.jpg' ),
+					),
+				),
+			),
 		),
 		'feed-block/itemLinkRel'    => 'nofollow',
 		'feed-block/itemLinkTarget' => '_blank',
@@ -67,6 +74,24 @@ class Test_Bindings extends Test_Case {
 					'field'     => 'custom',
 					'namespace' => 'https://example.com/ns',
 					'tag'       => 'missing',
+				),
+				'',
+			),
+			'custom tag attribute'  => array(
+				array(
+					'field'     => 'custom',
+					'namespace' => 'https://example.com/ns',
+					'tag'       => 'tag',
+					'attribute' => 'url',
+				),
+				'https://example.com/a.jpg',
+			),
+			'missing attribute'     => array(
+				array(
+					'field'     => 'custom',
+					'namespace' => 'https://example.com/ns',
+					'tag'       => 'tag',
+					'attribute' => 'missing',
 				),
 				'',
 			),

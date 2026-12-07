@@ -123,6 +123,21 @@ class Test_Bindings extends Feed_Test_Case {
 	}
 
 	/**
+	 * Image URLs can be bound to a custom tag attribute.
+	 */
+	public function test_image_custom_tag_attribute() {
+		$args  = array(
+			'field'     => 'custom',
+			'namespace' => 'https://example.com/custom',
+			'tag'       => 'thumbnail',
+			'attribute' => 'url',
+		);
+		$block = $this->bound_block( 'image', array( 'url' => $args ), '<figure class="wp-block-image"><img alt=""/></figure>' );
+
+		$this->assertStringContainsString( 'src="https://example.com/custom-thumbnail.jpg"', $this->render_feed( $block ) );
+	}
+
+	/**
 	 * Buttons can link to the item with the feed's link target.
 	 */
 	public function test_button() {

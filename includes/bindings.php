@@ -35,6 +35,8 @@ add_action( 'init', __NAMESPACE__ . '\\register_sources' );
  *                             Fields prefixed with `feed_` are about the feed.
  *     @type string $namespace Namespace URL, for the `custom` field.
  *     @type string $tag       Tag name, for the `custom` field.
+ *     @type string $attribute Optional attribute name, for the `custom` field
+ *                             to use one of the tag's attributes.
  * }
  * @param array $context     Block context.
  *
@@ -72,7 +74,11 @@ function get_field( $source_args, $context ) {
 			if ( empty( $source_args['namespace'] ) || empty( $source_args['tag'] ) ) {
 				return null;
 			}
-			return get_plain_text( $item['_xml_elements'][ $source_args['namespace'] ][ $source_args['tag'] ]['content'] ?? '' );
+			$element = $item['_xml_elements'][ $source_args['namespace'] ][ $source_args['tag'] ] ?? array();
+			if ( ! empty( $source_args['attribute'] ) ) {
+				return (string) ( $element['attributes'][ $source_args['attribute'] ] ?? '' );
+			}
+			return get_plain_text( $element['content'] ?? '' );
 	}
 
 	return null;

@@ -93,13 +93,17 @@ export function getField( args, context, feed = null ) {
 			return String( context[ 'feed-block/itemLinkRel' ] ?? '' );
 		case 'link_target':
 			return String( context[ 'feed-block/itemLinkTarget' ] ?? '' );
-		case 'custom':
+		case 'custom': {
 			if ( ! args.namespace || ! args.tag ) {
 				return null;
 			}
-			return getPlainText(
-				item._xml_elements?.[ args.namespace ]?.[ args.tag ]?.content
-			);
+			const element =
+				item._xml_elements?.[ args.namespace ]?.[ args.tag ];
+			if ( args.attribute ) {
+				return String( element?.attributes?.[ args.attribute ] ?? '' );
+			}
+			return getPlainText( element?.content );
+		}
 	}
 
 	return null;
@@ -114,6 +118,9 @@ export function getField( args, context, feed = null ) {
  */
 function getLabel( args ) {
 	if ( args?.field === 'custom' ) {
+		if ( args.tag && args.attribute ) {
+			return `${ args.tag } › ${ args.attribute }`;
+		}
 		return args.tag || __( 'Custom tag', 'feed-block' );
 	}
 	return (
@@ -169,12 +176,34 @@ if ( window.feedBlock?.hasBindingsFieldsList ) {
 
 		const custom = Object.entries( item._xml_elements ?? {} ).flatMap(
 			( [ namespace, tags ] ) =>
-				Object.keys( tags ).map( ( tag ) => ( {
-					/* translators: %s: Custom feed tag name. */
-					label: sprintf( __( 'Custom tag: %s', 'feed-block' ), tag ),
-					type: 'string',
-					args: { field: 'custom', namespace, tag },
-				} ) )
+				Object.entries( tags ).flatMap( ( [ tag, element ] ) => [
+					{
+						label: sprintf(
+							/* translators: %s: Custom feed tag name. */
+							__( 'Custom tag: %s', 'feed-block' ),
+							tag
+						),
+						type: 'string',
+						args: { field: 'custom', namespace, tag },
+					},
+					...Object.keys( element.attributes ?? {} ).map(
+						( attribute ) => ( {
+							label: sprintf(
+								/* translators: 1: Custom feed tag name, 2: Attribute name. */
+								__( 'Custom tag: %1$s › %2$s', 'feed-block' ),
+								tag,
+								attribute
+							),
+							type: 'string',
+							args: {
+								field: 'custom',
+								namespace,
+								tag,
+								attribute,
+							},
+						} )
+					),
+				] )
 		);
 
 		return [ ...FIELDS.map( toField ), ...custom, ...fields ];
