@@ -103,8 +103,7 @@ function get_feed_field( $field, $url ) {
 		case 'description':
 			return get_plain_text( $feed[ $field ] ?? '' );
 		case 'link':
-			// The channel's link to its website.
-			return (string) ( $feed['feed_url'] ?? '' );
+			return (string) ( $feed['home_page_url'] ?? '' );
 		case 'icon':
 			return (string) ( $feed['icon'] ?? '' );
 	}

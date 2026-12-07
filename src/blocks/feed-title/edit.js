@@ -74,9 +74,9 @@ export default function Edit( {
 				</PanelBody>
 			</InspectorControls>
 			<Tag { ...blockProps }>
-				{ isLink && feed?.feed_url ? (
+				{ isLink && feed?.home_page_url ? (
 					<a
-						href={ feed.feed_url }
+						href={ feed.home_page_url }
 						rel={ rel }
 						target={ linkTarget }
 						onClick={ ( event ) => event.preventDefault() }

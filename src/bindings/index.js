@@ -50,7 +50,7 @@ function getFeedField( field, feed ) {
 		case 'description':
 			return getPlainText( feed[ field ] );
 		case 'link':
-			return String( feed.feed_url ?? '' );
+			return String( feed.home_page_url ?? '' );
 		case 'icon':
 			return String( feed.icon ?? '' );
 	}

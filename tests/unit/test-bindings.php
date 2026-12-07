@@ -113,10 +113,10 @@ class Test_Bindings extends Test_Case {
 	 */
 	public function test_get_feed_field( $field, $expected ) {
 		$feed = array(
-			'title'       => 'Ben &amp; Jerry&#039;s',
-			'description' => '<p>News</p>',
-			'feed_url'    => 'https://example.com/',
-			'icon'        => 'https://example.com/icon.png',
+			'title'         => 'Ben &amp; Jerry&#039;s',
+			'description'   => '<p>News</p>',
+			'home_page_url' => 'https://example.com/',
+			'icon'          => 'https://example.com/icon.png',
 		);
 		WP_Mock::userFunction( 'home_url' )->andReturn( 'https://site.test' );
 		WP_Mock::userFunction( 'site_url' )->andReturn( 'https://site.test' );

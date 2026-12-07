@@ -37,10 +37,10 @@ if ( isset( $attributes['level'] ) ) {
 	$tagname = 0 === $attributes['level'] ? 'p' : 'h' . $attributes['level'];
 }
 
-if ( ! empty( $attributes['isLink'] ) && ! empty( $feed['feed_url'] ) ) {
+if ( ! empty( $attributes['isLink'] ) && ! empty( $feed['home_page_url'] ) ) {
 	$content = sprintf(
 		'<a href="%1$s"%2$s>%3$s</a>',
-		esc_url( $feed['feed_url'] ),
+		esc_url( $feed['home_page_url'] ),
 		get_html_attributes( get_item_link_attributes( $block->context ) ),
 		$content
 	);

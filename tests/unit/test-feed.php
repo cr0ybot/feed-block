@@ -97,6 +97,8 @@ class Test_Feed extends Test_Case {
 		$this->assertSame( 'Fixture Feed', $feed['title'] );
 		$this->assertSame( 'A feed for testing.', $feed['description'] );
 		$this->assertSame( 'en-US', $feed['language'] );
+		$this->assertSame( self::URL, $feed['feed_url'] );
+		$this->assertSame( 'https://example.com/', $feed['home_page_url'] );
 		$this->assertCount( 8, $feed['items'] );
 
 		$item = $feed['items'][0];
