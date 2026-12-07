@@ -64,6 +64,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Breaking Change: Requires WordPress 6.6 and PHP 7.4, tested up to WordPress 7.1
 * Breaking Change: Linked Feed Item Image blocks now link to the feed item instead of the image file
 * Breaking Change: Feeds from the site's own home page are refused, allow them with the `feed_block_allow_site_url` filter
+* Breaking Change: Removed the hidden Feed Item Image option to use a custom tag's text as the image URL
 * Breaking Change: The editor fetches feeds from the `feed-block/v1/feed` REST route, replacing the `feed_block_get_feed` AJAX action
 * Breaking Change: In the feed array, `feed_url` is now the feed's URL and `home_page_url` its website, as in JSON Feed
 * Breaking Change: In feed items, namespaced elements moved from `custom` to `_xml_elements` with their content and attributes, and `content_html_noimg` is now `_content_html_noimg`

@@ -62,7 +62,6 @@ export default function Edit( {
 } ) {
 	const {
 		customTag,
-		urlFromContent,
 		isLink,
 		aspectRatio,
 		height,
@@ -97,7 +96,7 @@ export default function Edit( {
 	if ( customURL ) {
 		content = customURL;
 	} else if ( customContent ) {
-		content = urlFromContent ? customContent : getImgURL( customContent );
+		content = getImgURL( customContent );
 	}
 	const imgURL = isURL( content ) ? content : '';
 
@@ -157,25 +156,6 @@ export default function Edit( {
 						}
 						selected={ customTag }
 					/>
-					{ /*
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __(
-							'Use tag contents as image URL',
-							'feed-block'
-						) }
-						description={ __(
-							'If checked, the full text within the tag will be used as the image URL.',
-							'feed-block'
-						) }
-						checked={ urlFromContent }
-						onChange={ ( nextUrlFromContent ) => {
-							setAttributes( {
-								urlFromContent: nextUrlFromContent,
-							} );
-						} }
-					/>
-					*/ }
 				</PanelBody>
 				<PanelBody title={ __( 'Link Settings', 'feed-block' ) }>
 					<ToggleControl

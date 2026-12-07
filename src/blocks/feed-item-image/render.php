@@ -32,11 +32,7 @@ $img_url = '';
 if ( $custom_url ) {
 	$img_url = $custom_url;
 } elseif ( $custom_content ) {
-	if ( $attributes['urlFromContent'] ) {
-		$img_url = $custom_content;
-	} else {
-		$img_url = get_img_url( $custom_content );
-	}
+	$img_url = get_img_url( $custom_content );
 } else {
 	$img_url = $block->context['feed-block/item/image'];
 }

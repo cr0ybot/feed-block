@@ -19,10 +19,6 @@
 			"type": "array",
 			"default": []
 		},
-		"urlFromContent": {
-			"type": "boolean",
-			"default": false
-		},
 		"isLink": {
 			"type": "boolean",
 			"default": false
