@@ -83,6 +83,8 @@ npm run env:start
 
 The local WordPress site runs at http://localhost:8888 (user `admin`, password `password`) via [wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/). Debug logs are written to `logs/debug.log`. Use `npm run env:start:debug` to enable Xdebug, and `npm run env:stop` to stop the environment.
 
+Leave `version` out of each block's `block.json`. The build sets it to a hash of the block's built scripts and styles, so browsers load updated CSS after a plugin update. A version set by hand is kept as is.
+
 ### Testing
 
 PHP tests are split into two suites:
