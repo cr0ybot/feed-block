@@ -13,7 +13,7 @@ import {
 } from '@wordpress/block-editor';
 import { Placeholder, Spinner } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
-import { memo, useEffect, useMemo, useState } from '@wordpress/element';
+import { memo, useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 const TEMPLATE = [
@@ -89,9 +89,6 @@ export default function Edit( { clientId, context } ) {
 		} = {},
 	} = context;
 	const [ activeBlockContextId, setActiveBlockContextId ] = useState();
-	const [ feed, setFeed ] = useState( null );
-	const [ error, setError ] = useState( null );
-	const [ isLoading, setIsLoading ] = useState( true );
 
 	const { blocks } = useSelect(
 		( select ) => {
@@ -103,29 +100,19 @@ export default function Edit( { clientId, context } ) {
 		[ clientId ]
 	);
 
-	useEffect( () => {
-		// Fetch feed JSON from AJAX endpoint.
-		const fetchFeed = async () => {
-			const response = await fetch( ajaxurl, {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: {
-					'Content-Type': 'application/x-www-form-urlencoded',
-				},
-				body: new URLSearchParams( {
-					action: 'feed_block_get_feed',
-					url: feedURL,
-					_ajax_nonce: feedBlock.nonce,
-				} ),
-			} );
-			const data = await response.json();
-			setFeed( data?.success ? data.data : null );
-			setError( data?.success ? null : data?.data );
-			setIsLoading( false );
-		};
-
-		fetchFeed();
-	}, [ feedURL ] );
+	// The feed-block store is registered by the Feed Loop block's script.
+	const { feed, error, isLoading } = useSelect(
+		( select ) => {
+			const { getFeed, getFeedError, hasFinishedResolution } =
+				select( 'feed-block' );
+			return {
+				feed: getFeed( feedURL ),
+				error: getFeedError( feedURL ),
+				isLoading: ! hasFinishedResolution( 'getFeed', [ feedURL ] ),
+			};
+		},
+		[ feedURL ]
+	);
 
 	const itemContexts = useMemo( () => {
 		const items = feed?.items?.slice( 0, itemsToShow );

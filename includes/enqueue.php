@@ -12,7 +12,6 @@ namespace FeedBlock\Enqueue;
  */
 function localize_scripts() {
 	$localize = array(
-		'nonce'                 => wp_create_nonce( 'feed-block' ),
 		// The editor's bindings field list changed format in 6.9.
 		'hasBindingsFieldsList' => is_wp_version_compatible( '6.9' ),
 	);

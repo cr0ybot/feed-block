@@ -47,9 +47,63 @@ class Test_Render extends Feed_Test_Case {
 	 */
 	public function test_blocks_registered() {
 		$registry = \WP_Block_Type_Registry::get_instance();
-		foreach ( array( 'feed', 'feed-item-template', 'feed-item-title', 'feed-item-summary', 'feed-item-content', 'feed-item-image', 'feed-item-date', 'feed-item-link', 'feed-no-results' ) as $name ) {
+		foreach ( array( 'feed', 'feed-item-template', 'feed-item-title', 'feed-item-summary', 'feed-item-content', 'feed-item-image', 'feed-item-date', 'feed-item-link', 'feed-no-results', 'feed-title', 'feed-description', 'feed-image' ) as $name ) {
 			$this->assertTrue( $registry->is_registered( "feed-block/{$name}" ), "feed-block/{$name} is not registered." );
 		}
+	}
+
+	/**
+	 * Render a Feed Loop block with blocks outside the item template.
+	 *
+	 * @param string $blocks Serialized blocks.
+	 * @param string $url    Feed URL.
+	 *
+	 * @return string Rendered HTML.
+	 */
+	protected function render_feed_blocks( $blocks, $url = self::URL ) {
+		$atts = wp_json_encode( array( 'feedURL' => $url ) );
+
+		return do_blocks( "<!-- wp:feed-block/feed {$atts} --><div class=\"wp-block-feed-block-feed\">{$blocks}</div><!-- /wp:feed-block/feed -->" );
+	}
+
+	/**
+	 * Feed-level blocks show the feed's title, description, and image.
+	 */
+	public function test_feed_blocks() {
+		$html = $this->render_feed_blocks(
+			'<!-- wp:feed-block/feed-title {"level":1} /-->'
+			. '<!-- wp:feed-block/feed-description /-->'
+			. '<!-- wp:feed-block/feed-image {"width":"64px"} /-->'
+		);
+
+		$this->assertMatchesRegularExpression( '#<h1 class="wp-block-feed-block-feed-title">Fixture Feed</h1>#', $html );
+		$this->assertMatchesRegularExpression( '#<p class="wp-block-feed-block-feed-description">A feed for testing.</p>#', $html );
+		$this->assertMatchesRegularExpression( '#<img src="https://example.com/icon.png" alt="" style="width:64px" />#', $html );
+	}
+
+	/**
+	 * Linked feed-level blocks link to the feed's website.
+	 */
+	public function test_linked_feed_blocks() {
+		$html = $this->render_feed_blocks(
+			'<!-- wp:feed-block/feed-title {"isLink":true} /-->'
+			. '<!-- wp:feed-block/feed-image {"isLink":true} /-->'
+		);
+
+		$this->assertStringContainsString( '<a href="https://example.com/" rel="nofollow noopener noreferrer" target="_blank">Fixture Feed</a>', $html );
+		$this->assertStringContainsString( '<img src="https://example.com/icon.png" alt="Fixture Feed" /></a>', $html );
+	}
+
+	/**
+	 * Feed-level blocks render nothing when the feed can't be fetched.
+	 */
+	public function test_feed_blocks_missing_feed() {
+		$html = $this->render_feed_blocks(
+			'<!-- wp:feed-block/feed-title /--><!-- wp:feed-block/feed-description /--><!-- wp:feed-block/feed-image /-->',
+			'https://example.com/missing.xml'
+		);
+
+		$this->assertDoesNotMatchRegularExpression( '#wp-block-feed-block-feed-(title|description|image)#', $html );
 	}
 
 	/**

@@ -1,0 +1,24 @@
+////
+/// Block: feed-image, style.
+///
+/// Enqueued in editor and front end.
+////
+
+.wp-block-feed-block-feed-image {
+	margin-left: 0;
+	margin-right: 0;
+
+	a {
+		display: inline-block;
+	}
+
+	img {
+		max-width: 100%;
+		height: auto;
+		vertical-align: bottom;
+	}
+
+	&.aligncenter {
+		text-align: center;
+	}
+}

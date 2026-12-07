@@ -1,9 +1,22 @@
 /**
- * Block bindings source for showing feed item data in core blocks.
+ * Block bindings source for showing feed and feed item data in core blocks.
  */
 
 import { registerBlockBindingsSource } from '@wordpress/blocks';
 import { __, sprintf } from '@wordpress/i18n';
+
+import { STORE_NAME } from '../store';
+import { getPlainText } from '../utils/get-plain-text';
+
+const FEED_FIELDS = [
+	{ field: 'feed_title', label: __( 'Feed title', 'feed-block' ) },
+	{
+		field: 'feed_description',
+		label: __( 'Feed description', 'feed-block' ),
+	},
+	{ field: 'feed_link', label: __( 'Feed website URL', 'feed-block' ) },
+	{ field: 'feed_icon', label: __( 'Feed image URL', 'feed-block' ) },
+];
 
 const FIELDS = [
 	{ field: 'title', label: __( 'Title', 'feed-block' ) },
@@ -19,29 +32,46 @@ const FIELDS = [
 ];
 
 /**
- * Strips tags and decodes entities, like get_plain_text() in PHP.
+ * Gets a feed-level field value, mirroring FeedBlock\Bindings\get_feed_field().
  *
- * @param {string} html HTML string.
+ * @param {string}  field Field name without the `feed_` prefix.
+ * @param {?Object} feed  Feed JSON.
  *
- * @return {string} Plain text.
+ * @return {string|null} Field value, or null if the feed isn't loaded or the
+ *                        field is unknown.
  */
-function getPlainText( html ) {
-	const doc = new window.DOMParser().parseFromString(
-		String( html ?? '' ),
-		'text/html'
-	);
-	return doc.body.textContent.trim();
+function getFeedField( field, feed ) {
+	if ( ! feed ) {
+		return null;
+	}
+
+	switch ( field ) {
+		case 'title':
+		case 'description':
+			return getPlainText( feed[ field ] );
+		case 'link':
+			return String( feed.feed_url ?? '' );
+		case 'icon':
+			return String( feed.icon ?? '' );
+	}
+
+	return null;
 }
 
 /**
- * Gets a feed item field value, mirroring FeedBlock\Bindings\get_field().
+ * Gets a field value, mirroring FeedBlock\Bindings\get_field().
  *
- * @param {Object} args    Binding arguments.
- * @param {Object} context Block context.
+ * @param {Object}  args    Binding arguments.
+ * @param {Object}  context Block context.
+ * @param {?Object} feed    Feed JSON, for feed-level fields.
  *
  * @return {string|null} Field value, or null if the item or field is missing.
  */
-export function getField( args, context ) {
+export function getField( args, context, feed = null ) {
+	if ( args?.field?.startsWith( 'feed_' ) ) {
+		return getFeedField( args.field.slice( 5 ), feed );
+	}
+
 	const item = context?.[ 'feed-block/item' ];
 	if ( ! item ) {
 		return null;
@@ -87,8 +117,9 @@ function getLabel( args ) {
 		return args.tag || __( 'Custom tag', 'feed-block' );
 	}
 	return (
-		FIELDS.find( ( { field } ) => field === args?.field )?.label ||
-		__( 'Feed Item', 'feed-block' )
+		[ ...FIELDS, ...FEED_FIELDS ].find(
+			( { field } ) => field === args?.field
+		)?.label || __( 'Feed Item', 'feed-block' )
 	);
 }
 
@@ -96,17 +127,20 @@ const source = {
 	name: 'feed-block/item',
 	label: __( 'Feed Item', 'feed-block' ),
 	usesContext: [
+		'feed-block/feedURL',
 		'feed-block/item',
 		'feed-block/itemLinkRel',
 		'feed-block/itemLinkTarget',
 	],
-	getValues( { context, bindings } ) {
+	getValues( { select, context, bindings } ) {
+		const feedURL = context?.[ 'feed-block/feedURL' ];
+		const feed = feedURL ? select( STORE_NAME ).getFeed( feedURL ) : null;
 		const values = {};
 		for ( const [ attributeName, { args } ] of Object.entries(
 			bindings
 		) ) {
 			values[ attributeName ] =
-				getField( args, context ) ?? `<${ getLabel( args ) }>`;
+				getField( args, context, feed ) ?? `<${ getLabel( args ) }>`;
 		}
 		return values;
 	},
@@ -116,9 +150,21 @@ const source = {
 // bind through the code editor.
 if ( window.feedBlock?.hasBindingsFieldsList ) {
 	source.getFieldsList = ( { context } ) => {
+		const toField = ( { field, label } ) => ( {
+			label,
+			type: 'string',
+			args: { field },
+		} );
+
+		// Feed fields are available anywhere in a Feed Loop, item fields only in
+		// the Feed Item Template.
+		const fields = context?.[ 'feed-block/feedURL' ]
+			? FEED_FIELDS.map( toField )
+			: [];
+
 		const item = context?.[ 'feed-block/item' ];
 		if ( ! item ) {
-			return [];
+			return fields;
 		}
 
 		const custom = Object.entries( item.custom ?? {} ).flatMap(
@@ -131,14 +177,7 @@ if ( window.feedBlock?.hasBindingsFieldsList ) {
 				} ) )
 		);
 
-		return [
-			...FIELDS.map( ( { field, label } ) => ( {
-				label,
-				type: 'string',
-				args: { field },
-			} ) ),
-			...custom,
-		];
+		return [ ...FIELDS.map( toField ), ...custom, ...fields ];
 	};
 }
 

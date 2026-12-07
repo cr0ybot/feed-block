@@ -7,6 +7,7 @@
 
 namespace FeedBlock\Bindings;
 
+use function FeedBlock\Feed\get_feed;
 use function FeedBlock\Util\get_plain_text;
 
 /**
@@ -18,7 +19,7 @@ function register_sources() {
 		array(
 			'label'              => _x( 'Feed Item', 'block bindings source', 'feed-block' ),
 			'get_value_callback' => __NAMESPACE__ . '\\get_value',
-			'uses_context'       => array( 'feed-block/item', 'feed-block/itemLinkRel', 'feed-block/itemLinkTarget' ),
+			'uses_context'       => array( 'feed-block/feedURL', 'feed-block/item', 'feed-block/itemLinkRel', 'feed-block/itemLinkTarget' ),
 		)
 	);
 }
@@ -31,6 +32,7 @@ add_action( 'init', __NAMESPACE__ . '\\register_sources' );
  *     Binding arguments.
  *
  *     @type string $field     Field name, listed in the editor's getFieldsList.
+ *                             Fields prefixed with `feed_` are about the feed.
  *     @type string $namespace Namespace URL, for the `custom` field.
  *     @type string $tag       Tag name, for the `custom` field.
  * }
@@ -41,6 +43,10 @@ add_action( 'init', __NAMESPACE__ . '\\register_sources' );
 function get_field( $source_args, $context ) {
 	$item  = $context['feed-block/item'] ?? null;
 	$field = $source_args['field'] ?? '';
+
+	if ( 0 === strpos( $field, 'feed_' ) ) {
+		return get_feed_field( substr( $field, 5 ), $context['feed-block/feedURL'] ?? '' );
+	}
 
 	if ( ! is_array( $item ) ) {
 		return null;
@@ -67,6 +73,40 @@ function get_field( $source_args, $context ) {
 				return null;
 			}
 			return get_plain_text( $item['custom'][ $source_args['namespace'] ][ $source_args['tag'] ] ?? '' );
+	}
+
+	return null;
+}
+
+/**
+ * Gets the unescaped value of a feed-level field.
+ *
+ * @param string $field Field name without the `feed_` prefix: title,
+ *                      description, link, or icon.
+ * @param string $url   Feed URL.
+ *
+ * @return string|null Field value, or null if the feed can't be fetched or the
+ *                     field is unknown.
+ */
+function get_feed_field( $field, $url ) {
+	if ( ! $url ) {
+		return null;
+	}
+
+	$feed = get_feed( $url );
+	if ( is_wp_error( $feed ) ) {
+		return null;
+	}
+
+	switch ( $field ) {
+		case 'title':
+		case 'description':
+			return get_plain_text( $feed[ $field ] ?? '' );
+		case 'link':
+			// The channel's link to its website.
+			return (string) ( $feed['feed_url'] ?? '' );
+		case 'icon':
+			return (string) ( $feed['icon'] ?? '' );
 	}
 
 	return null;

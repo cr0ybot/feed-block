@@ -21,6 +21,6 @@ WP_Mock::bootstrap();
 // Load the plugin code under test. WP_Mock records the hooks these files add.
 require_once dirname( __DIR__, 2 ) . '/includes/util.php';
 require_once dirname( __DIR__, 2 ) . '/includes/feed.php';
-require_once dirname( __DIR__, 2 ) . '/includes/ajax.php';
+require_once dirname( __DIR__, 2 ) . '/includes/rest.php';
 require_once dirname( __DIR__, 2 ) . '/includes/bindings.php';
 require_once __DIR__ . '/class-test-case.php';

@@ -141,6 +141,20 @@ class Test_Bindings extends Feed_Test_Case {
 	}
 
 	/**
+	 * Feed fields can be bound outside of the Feed Item Template.
+	 */
+	public function test_feed_title_outside_template() {
+		$atts = wp_json_encode( array( 'feedURL' => self::URL ) );
+		$html = do_blocks(
+			"<!-- wp:feed-block/feed {$atts} --><div class=\"wp-block-feed-block-feed\">"
+			. $this->bound_block( 'heading', array( 'content' => array( 'field' => 'feed_title' ) ), '<h2 class="wp-block-heading"></h2>' )
+			. '</div><!-- /wp:feed-block/feed -->'
+		);
+
+		$this->assertStringContainsString( '>Fixture Feed</h2>', $html );
+	}
+
+	/**
 	 * Bindings outside of a feed item leave the block as is.
 	 */
 	public function test_outside_feed() {

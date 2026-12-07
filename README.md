@@ -70,9 +70,25 @@ It does not currently support displaying the contents of a custom tag, nor can i
 
 The Feed Loop - No Results block is used to display text or other blocks when no feed items are found. It is similar to the No Results block used by the Query Loop block.
 
+### Feed Title
+
+The Feed Title block is used to display the title of the feed. It is similar to the Site Title block, and can be placed anywhere inside the Feed Loop block.
+
+The title can optionally link to the feed's website, and includes other typography settings.
+
+### Feed Description
+
+The Feed Description block is used to display the description of the feed. It is similar to the Site Tagline block, and can be placed anywhere inside the Feed Loop block.
+
+### Feed Image
+
+The Feed Image block is used to display the image or icon of the feed. It is similar to the Site Logo block, and can be placed anywhere inside the Feed Loop block.
+
+The image can optionally link to the feed's website, and includes width and border radius settings.
+
 ## Block Bindings
 
-Core blocks inside the Feed Item Template can show feed item data with the `feed-block/item` [block bindings](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-bindings/) source. In WordPress 6.9 and later, connect a block attribute to a feed item field from the Attributes panel in the block settings. In earlier versions, add the binding in the code editor:
+Core blocks inside the Feed Item Template can show feed item data, and core blocks anywhere in the Feed Loop can show data about the feed itself, with the `feed-block/item` [block bindings](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-bindings/) source. In WordPress 6.9 and later, connect a block attribute to a feed item field from the Attributes panel in the block settings. In earlier versions, add the binding in the code editor:
 
 ```html
 <!-- wp:heading {"metadata":{"bindings":{"content":{"source":"feed-block/item","args":{"field":"title"}}}}} -->
@@ -87,6 +103,7 @@ Available fields:
 * `date_published` and `date_modified`, in ISO 8601 format for the Date block
 * `link_rel` and `link_target`, the Feed Loop block's link settings for the Button block
 * `custom`, the plain text content of a custom tag, with `namespace` (the namespace URL) and `tag` arguments
+* `feed_title`, `feed_description`, `feed_link` (the feed's website), and `feed_icon` (the feed's image), which work anywhere in the Feed Loop block
 
 Which blocks and attributes can be bound depends on the WordPress version. For example, the Paragraph, Heading, Image, and Button blocks can be bound in all supported versions, and the Date block from 6.9.
 
@@ -129,6 +146,5 @@ npm run test:integration    # integration tests
 
 ## To Do
 
-* [ ] Add support for displaying top-level feed attributes, such as title, description, icon, and authors.
 * [ ] Add support for getting the image source from tag attributes.
 * [ ] Add support for displaying enclosure media (audio/video).

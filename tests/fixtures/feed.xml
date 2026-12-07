@@ -9,6 +9,11 @@
 		<link>https://example.com/</link>
 		<description>A feed for testing.</description>
 		<language>en-US</language>
+		<image>
+			<url>https://example.com/icon.png</url>
+			<title>Fixture Feed</title>
+			<link>https://example.com/</link>
+		</image>
 		<item>
 			<title>iTunes image</title>
 			<link>https://example.com/itunes</link>
