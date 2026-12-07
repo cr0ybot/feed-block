@@ -46,7 +46,7 @@ The summary can be limited to a certain number of words, and can optionally incl
 
 The Feed Item Image block is used to display the primary image of a feed item. It is similar to the Post Featured Image block.
 
-The image can come from an `itunes:image` tag (in the case of a podcast feed), an image enclosure or `media:content` tag, a `media:thumbnail` tag, or the first HTML `img` tag in the primary content, in that order. You can also choose a different tag that includes an HTML `img` tag, though tags with `src` or `href` attributes are not yet supported.
+The image can come from an `itunes:image` tag (in the case of a podcast feed), an image enclosure or `media:content` tag, a `media:thumbnail` tag, or the first HTML `img` tag in the primary content, in that order. You can also choose a different tag that includes an HTML `img` tag, or one of a tag's attributes, like a `url` attribute.
 
 The image can optionally link to the feed item's URL, and includes other settings such as an optional overlay, aspect ratio, and border options.
 
@@ -146,5 +146,4 @@ npm run test:integration    # integration tests
 
 ## To Do
 
-* [ ] Add support for getting the image source from tag attributes.
 * [ ] Add support for displaying enclosure media (audio/video).

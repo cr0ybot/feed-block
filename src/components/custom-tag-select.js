@@ -5,8 +5,11 @@
 import { TreeSelect } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
+// Selections are [namespace, tag], or [namespace, tag, attribute] when
+// `withAttributes` also lists the tags' attributes.
 export function CustomTagSelect( {
 	elements,
+	withAttributes = false,
 	additional,
 	onChange,
 	selected,
@@ -16,9 +19,17 @@ export function CustomTagSelect( {
 		( [ namespace, tags ] ) => ( {
 			name: namespace,
 			id: '',
-			children: Object.entries( tags ).map( ( [ tag ] ) => ( {
+			children: Object.entries( tags ).map( ( [ tag, element ] ) => ( {
 				name: tag,
 				id: `${ namespace }|${ tag }`,
+				children: withAttributes
+					? Object.keys( element.attributes ?? {} ).map(
+							( attribute ) => ( {
+								name: `${ tag } › ${ attribute }`,
+								id: `${ namespace }|${ tag }|${ attribute }`,
+							} )
+						)
+					: [],
 			} ) ),
 		} )
 	);

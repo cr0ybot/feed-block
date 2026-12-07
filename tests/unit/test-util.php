@@ -12,6 +12,7 @@ use WP_Mock;
 
 use function FeedBlock\Util\get_block_border_attributes;
 use function FeedBlock\Util\get_block_feed_item_image_overlay_element_markup;
+use function FeedBlock\Util\get_custom_tag_attribute;
 use function FeedBlock\Util\get_custom_tag_content;
 use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_img_url;
@@ -137,6 +138,18 @@ class Test_Util extends Test_Case {
 		$this->assertSame( '', get_custom_tag_content( $context, array( 'https://example.com/ns', 'missing' ) ) );
 		$this->assertSame( '', get_custom_tag_content( $context, array( 'https://example.com/missing', 'tag' ) ) );
 		$this->assertSame( '', get_custom_tag_content( array(), array( 'https://example.com/ns', 'tag' ) ) );
+	}
+
+	/**
+	 * Custom tag attributes are strings, or empty if the item doesn't have them.
+	 */
+	public function test_get_custom_tag_attribute() {
+		$context = array( 'feed-block/item/_xml_elements' => array( 'https://example.com/ns' => array( 'tag' => array( 'attributes' => array( 'url' => 'https://example.com/a.jpg' ) ) ) ) );
+
+		$this->assertSame( 'https://example.com/a.jpg', get_custom_tag_attribute( $context, array( 'https://example.com/ns', 'tag', 'url' ) ) );
+		$this->assertSame( '', get_custom_tag_attribute( $context, array( 'https://example.com/ns', 'tag', 'missing' ) ) );
+		$this->assertSame( '', get_custom_tag_attribute( $context, array( 'https://example.com/ns', 'missing', 'url' ) ) );
+		$this->assertSame( '', get_custom_tag_attribute( array(), array( 'https://example.com/ns', 'tag', 'url' ) ) );
 	}
 
 	/**

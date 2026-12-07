@@ -73,11 +73,13 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Feature: Feed Item block bindings source, for showing feed item data in core blocks
 * Feature: Transforms from the Feed Item Title, Summary, Content, Image, and Link blocks, and the Feed Title, Description, and Image blocks, to core blocks connected with block bindings
 * Feature: Transforms between Feed Item Summary and Content blocks
+* Feature: Feed Item Image blocks can use a custom tag's attribute as the image URL
 * Feature: Image enclosures and media:thumbnail tags are checked for the default feed item image
 * Feature: Feed Item Title, Summary and Content blocks render nothing for items without that text
 * Feature: Block previews in the inserter
 * Feature: Linked Feed Item Image blocks use the item title as alt text
 * Feature: Feed errors are shown in the editor instead of "No items found"
+* Fix: Feed Item Image blocks previewing the default image instead of the custom tag's image
 * Fix: Block styles being cached by browsers after plugin updates
 * Fix: Parsed feeds not being read from the object cache
 * Fix: Feed Item Link rel and target values rendering incorrectly
