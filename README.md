@@ -102,7 +102,7 @@ In WordPress 6.9 and later, connect a block attribute to a field from the Attrib
 <!-- /wp:heading -->
 ```
 
-Field names follow the [JSON Feed](https://www.jsonfeed.org/version/1.1/) keys. Fields of `feed-block/item`:
+Fields of `feed-block/item` (names follow the [JSON Feed](https://www.jsonfeed.org/version/1.1/) keys):
 
 * `title`, `summary`, and `content_text`
 * `url` and `image`
@@ -116,7 +116,7 @@ Fields of `feed-block/feed`:
 * `home_page_url` (the feed's website), `feed_url`, and `icon` (the feed's image)
 * `author` and `authors`, like the item fields
 
-Fields of `feed-block/settings`, named after the Feed Loop block's attributes:
+Fields of `feed-block/settings` (from the Feed Loop block's attributes):
 
 * `itemLinkRel` and `itemLinkTarget`, the item link settings, for the Button block's `rel` and `linkTarget`
 
