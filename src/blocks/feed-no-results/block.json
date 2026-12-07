@@ -9,6 +9,11 @@
 	"description": "Contains the block elements used to render content when no feed items are found.",
 	"parent": [ "feed-block/feed" ],
 	"usesContext": [ "feed-block/feedURL" ],
+	"example": {
+		"innerBlocks": [
+			{ "name": "core/paragraph", "attributes": { "content": "No results found." } }
+		]
+	},
 	"supports": {
 		"__experimentalLayout": true,
 		"anchor": true,

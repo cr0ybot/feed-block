@@ -12,6 +12,7 @@ use WP_Mock;
 
 use function FeedBlock\Util\get_block_border_attributes;
 use function FeedBlock\Util\get_block_feed_item_image_overlay_element_markup;
+use function FeedBlock\Util\get_custom_tag_content;
 use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_img_url;
 use function FeedBlock\Util\get_item_link_attributes;
@@ -124,6 +125,18 @@ class Test_Util extends Test_Case {
 			)
 		);
 		$this->assertSame( array(), get_item_link_attributes( array() ) );
+	}
+
+	/**
+	 * Custom tag content is a string, or empty if the item doesn't have the tag.
+	 */
+	public function test_get_custom_tag_content() {
+		$context = array( 'feed-block/item/custom' => array( 'https://example.com/ns' => array( 'tag' => 'Value' ) ) );
+
+		$this->assertSame( 'Value', get_custom_tag_content( $context, array( 'https://example.com/ns', 'tag' ) ) );
+		$this->assertSame( '', get_custom_tag_content( $context, array( 'https://example.com/ns', 'missing' ) ) );
+		$this->assertSame( '', get_custom_tag_content( $context, array( 'https://example.com/missing', 'tag' ) ) );
+		$this->assertSame( '', get_custom_tag_content( array(), array( 'https://example.com/ns', 'tag' ) ) );
 	}
 
 	/**

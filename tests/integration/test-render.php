@@ -155,6 +155,40 @@ class Test_Render extends Feed_Test_Case {
 	}
 
 	/**
+	 * Data for test_empty_text_blocks.
+	 *
+	 * @return array
+	 */
+	public function data_empty_text_blocks() {
+		return array(
+			'summary' => array( '<!-- wp:feed-block/feed-item-summary {"showMore":false} /-->' ),
+			'content' => array( '<!-- wp:feed-block/feed-item-content /-->' ),
+		);
+	}
+
+	/**
+	 * Text blocks render nothing for items without that text, not an empty wrapper.
+	 *
+	 * @dataProvider data_empty_text_blocks
+	 *
+	 * @param string $template Item template.
+	 */
+	public function test_empty_text_blocks( $template ) {
+		$html = $this->render_feed( $template, array( 'itemsToShow' => 10 ) );
+
+		$this->assertMatchesRegularExpression( '#<li class="wp-block-feed-block-feed-item">\s*</li>#', $html );
+	}
+
+	/**
+	 * A summary without text still renders its read more link.
+	 */
+	public function test_empty_summary_with_more_link() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-summary {"moreText":"More"} /-->', array( 'itemsToShow' => 10 ) );
+
+		$this->assertDoesNotMatchRegularExpression( '#<li class="wp-block-feed-block-feed-item">\s*</li>#', $html );
+	}
+
+	/**
 	 * Content can be rendered without images.
 	 */
 	public function test_content_no_images() {
@@ -172,6 +206,16 @@ class Test_Render extends Feed_Test_Case {
 
 		$this->assertStringContainsString( '<p>Hi  there</p>', $html );
 		$this->assertStringNotContainsStringIgnoringCase( '<img', $html );
+	}
+
+	/**
+	 * Items without the custom tag fall back to their default title.
+	 */
+	public function test_custom_tag_missing_from_item() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-title {"customTag":["https://example.com/custom","subtitle"]} /-->', array( 'itemsToShow' => 2 ) );
+
+		$this->assertStringContainsString( '>Custom subtitle</h2>', $html );
+		$this->assertStringContainsString( '>Enclosure image</h2>', $html );
 	}
 
 	/**

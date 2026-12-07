@@ -27,6 +27,7 @@
 			"enum": [ "text", "html", "htmlNoImg" ]
 		}
 	},
+	"example": {},
 	"supports": {
 		"color": {
 			"gradients": true,

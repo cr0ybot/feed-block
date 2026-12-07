@@ -42,6 +42,7 @@
 			"default": false
 		}
 	},
+	"example": {},
 	"supports": {
 		"html": false,
 		"color": {

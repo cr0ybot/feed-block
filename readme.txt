@@ -59,6 +59,8 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Breaking Change: Feeds from the site's own home page are refused, allow them with the `feed_block_allow_site_url` filter
 * Feature: Git Updater support for updating from GitHub releases
 * Feature: Image enclosures and media:thumbnail tags are checked for the default feed item image
+* Feature: Feed Item Title, Summary and Content blocks render nothing for items without that text
+* Feature: Block previews in the inserter
 * Feature: Linked Feed Item Image blocks use the item title as alt text
 * Feature: Feed errors are shown in the editor instead of "No items found"
 * Fix: Parsed feeds not being read from the object cache
@@ -71,6 +73,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Fix: No Results block never rendering on the front-end
 * Fix: Missing feed item title, content or description returning null instead of an empty string
 * Fix: Replace deprecated mb_convert_encoding
+* Fix: PHP warnings for feed items missing a selected custom tag
 
 = 2023-05-03 0.5.0 =
 * Feature: Custom block icon

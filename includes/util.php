@@ -91,6 +91,18 @@ function get_item_link_attributes( $context ) {
 }
 
 /**
+ * Gets a feed item's custom tag content, which may be missing from some items.
+ *
+ * @param array    $context    Block context.
+ * @param string[] $custom_tag Namespace URL and tag name.
+ *
+ * @return string
+ */
+function get_custom_tag_content( $context, $custom_tag ) {
+	return (string) ( $context['feed-block/item/custom'][ $custom_tag[0] ][ $custom_tag[1] ] ?? '' );
+}
+
+/**
  * Build an escaped HTML attribute string, each attribute with a leading space.
  *
  * @param array $atts Unescaped attribute values keyed by attribute name.
