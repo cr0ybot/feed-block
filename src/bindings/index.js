@@ -6,6 +6,7 @@ import { registerBlockBindingsSource } from '@wordpress/blocks';
 import { __, sprintf } from '@wordpress/i18n';
 
 import { STORE_NAME } from '../store';
+import { getPlainText } from '../utils/get-plain-text';
 
 const FEED_FIELDS = [
 	{ field: 'feed_title', label: __( 'Feed title', 'feed-block' ) },
@@ -29,21 +30,6 @@ const FIELDS = [
 	{ field: 'link_rel', label: __( 'Link rel', 'feed-block' ) },
 	{ field: 'link_target', label: __( 'Link target', 'feed-block' ) },
 ];
-
-/**
- * Strips tags and decodes entities, like get_plain_text() in PHP.
- *
- * @param {string} html HTML string.
- *
- * @return {string} Plain text.
- */
-function getPlainText( html ) {
-	const doc = new window.DOMParser().parseFromString(
-		String( html ?? '' ),
-		'text/html'
-	);
-	return doc.body.textContent.trim();
-}
 
 /**
  * Gets a feed-level field value, mirroring FeedBlock\Bindings\get_feed_field().

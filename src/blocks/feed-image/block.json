@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "feed-block/feed-image",
+	"title": "Feed Image",
+	"category": "widgets",
+	"description": "Displays the image or icon of the feed, similar to the Site Logo block.",
+	"ancestor": [ "feed-block/feed" ],
+	"usesContext": [
+		"feed-block/feedURL",
+		"feed-block/itemLinkRel",
+		"feed-block/itemLinkTarget"
+	],
+	"attributes": {
+		"isLink": {
+			"type": "boolean",
+			"default": false
+		},
+		"width": {
+			"type": "string"
+		}
+	},
+	"example": {},
+	"supports": {
+		"__experimentalBorder": {
+			"radius": true,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": {
+				"radius": true
+			}
+		},
+		"align": [ "left", "right", "center" ],
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"textdomain": "feed-block",
+	"editorScript": "file:./index.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}
