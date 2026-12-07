@@ -63,10 +63,11 @@ for ( $i = 0; $i < $block->context['feed-block/itemsToShow'] && $i < $item_count
 		$item
 	);
 
-	// Provide all additional context from parent block.
+	// Add the whole item for block bindings, and the parent block's context.
 	$item = array_merge(
 		$item,
 		array(
+			'feed-block/item'           => $feed['items'][ $i ],
 			'feed-block/feedURL'        => $block->context['feed-block/feedURL'],
 			'feed-block/itemLinkRel'    => $block->context['feed-block/itemLinkRel'],
 			'feed-block/itemLinkTarget' => $block->context['feed-block/itemLinkTarget'],

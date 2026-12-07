@@ -24,6 +24,7 @@ namespace FeedBlock;
 require_once __DIR__ . '/includes/util.php';
 require_once __DIR__ . '/includes/feed.php';
 require_once __DIR__ . '/includes/ajax.php';
+require_once __DIR__ . '/includes/bindings.php';
 require_once __DIR__ . '/includes/enqueue.php';
 
 /**

@@ -141,6 +141,8 @@ export default function Edit( { clientId, context } ) {
 					value,
 				] )
 			);
+			// The whole item is used by block bindings.
+			result[ 'feed-block/item' ] = item;
 			// We need the item's ID for the key prop.
 			result.id = item.id;
 			return result;

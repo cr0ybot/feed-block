@@ -70,6 +70,26 @@ It does not currently support displaying the contents of a custom tag, nor can i
 
 The Feed Loop - No Results block is used to display text or other blocks when no feed items are found. It is similar to the No Results block used by the Query Loop block.
 
+## Block Bindings
+
+Core blocks inside the Feed Item Template can show feed item data with the `feed-block/item` [block bindings](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-bindings/) source. In WordPress 6.9 and later, connect a block attribute to a feed item field from the Attributes panel in the block settings. In earlier versions, add the binding in the code editor:
+
+```html
+<!-- wp:heading {"metadata":{"bindings":{"content":{"source":"feed-block/item","args":{"field":"title"}}}}} -->
+<h2 class="wp-block-heading"></h2>
+<!-- /wp:heading -->
+```
+
+Available fields:
+
+* `title`, `summary`, `content` (plain text), and `author`
+* `url` and `image`
+* `date_published` and `date_modified`, in ISO 8601 format for the Date block
+* `link_rel` and `link_target`, the Feed Loop block's link settings for the Button block
+* `custom`, the plain text content of a custom tag, with `namespace` (the namespace URL) and `tag` arguments
+
+Which blocks and attributes can be bound depends on the WordPress version. For example, the Paragraph, Heading, Image, and Button blocks can be bound in all supported versions, and the Date block from 6.9.
+
 ## Development
 
 Requires [Node.js](https://nodejs.org/), [Composer](https://getcomposer.org/), and [Docker](https://www.docker.com/) for the local environment.
