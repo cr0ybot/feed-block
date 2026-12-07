@@ -10,6 +10,7 @@ import './style.scss';
 
 import metadata from './block.json';
 import edit from './edit';
+import transforms from './transforms';
 
 registerBlockType( metadata.name, {
 	icon,
@@ -17,4 +18,5 @@ registerBlockType( metadata.name, {
 	 * @see ./edit.js
 	 */
 	edit,
+	transforms,
 } );

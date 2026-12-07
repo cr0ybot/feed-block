@@ -1,0 +1,26 @@
+/**
+ * Block: feed-image, transforms.
+ */
+
+import { createBlock } from '@wordpress/blocks';
+
+import { getBindingAttributes } from '../../bindings/utils';
+
+const transforms = {
+	to: [
+		{
+			type: 'block',
+			blocks: [ 'core/image' ],
+			transform: ( { width } ) =>
+				createBlock( 'core/image', {
+					width,
+					...getBindingAttributes( {
+						url: { field: 'feed_icon' },
+						alt: { field: 'feed_title' },
+					} ),
+				} ),
+		},
+	],
+};
+
+export default transforms;
