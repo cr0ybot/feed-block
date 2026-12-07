@@ -31,7 +31,7 @@ export default function Edit( {
 	},
 	setAttributes,
 	context: {
-		'feed-block/item/custom': custom,
+		'feed-block/item/_xml_elements': xmlElements,
 		'feed-block/item/summary': summary,
 	},
 } ) {
@@ -63,7 +63,7 @@ export default function Edit( {
 
 	const customContent =
 		customTag.length === 2
-			? custom[ customTag[ 0 ] ][ customTag[ 1 ] ]
+			? xmlElements?.[ customTag[ 0 ] ]?.[ customTag[ 1 ] ]?.content
 			: summary;
 	const untrimmedContent =
 		customContent && customContent !== ''
@@ -90,7 +90,7 @@ export default function Edit( {
 			<InspectorControls>
 				<PanelBody title={ __( 'Content Settings', 'feed-block' ) }>
 					<CustomTagSelect
-						custom={ custom }
+						elements={ xmlElements }
 						onChange={ ( newCustomTag ) =>
 							setAttributes( { customTag: newCustomTag } )
 						}

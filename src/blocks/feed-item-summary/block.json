@@ -7,7 +7,7 @@
 	"description": "Displays the summary of a feed item, similar to the Post Excerpt block.",
 	"ancestor": [ "feed-block/feed-item-template" ],
 	"usesContext": [
-		"feed-block/item/custom",
+		"feed-block/item/_xml_elements",
 		"feed-block/item/summary",
 		"feed-block/item/url",
 		"feed-block/itemLinkRel",

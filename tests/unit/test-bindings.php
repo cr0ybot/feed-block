@@ -31,7 +31,7 @@ class Test_Bindings extends Test_Case {
 			'date_published' => '2026-12-04T12:00:00+00:00',
 			'date_modified'  => null,
 			'authors'        => array( array( 'name' => 'Author' ) ),
-			'custom'         => array( 'https://example.com/ns' => array( 'tag' => '<b>Custom</b> &amp; more' ) ),
+			'_xml_elements'  => array( 'https://example.com/ns' => array( 'tag' => array( 'content' => '<b>Custom</b> &amp; more' ) ) ),
 		),
 		'feed-block/itemLinkRel'    => 'nofollow',
 		'feed-block/itemLinkTarget' => '_blank',

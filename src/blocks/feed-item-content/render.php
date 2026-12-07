@@ -18,7 +18,7 @@ use function FeedBlock\Util\get_custom_tag_content;
 $content_type_map = array(
 	'text'      => 'content_text',
 	'html'      => 'content_html',
-	'htmlNoImg' => 'content_html_noimg',
+	'htmlNoImg' => '_content_html_noimg',
 );
 
 $custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['customTag'] ) === 2 ? $attributes['customTag'] : false;

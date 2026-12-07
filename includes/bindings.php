@@ -72,7 +72,7 @@ function get_field( $source_args, $context ) {
 			if ( empty( $source_args['namespace'] ) || empty( $source_args['tag'] ) ) {
 				return null;
 			}
-			return get_plain_text( $item['custom'][ $source_args['namespace'] ][ $source_args['tag'] ] ?? '' );
+			return get_plain_text( $item['_xml_elements'][ $source_args['namespace'] ][ $source_args['tag'] ]['content'] ?? '' );
 	}
 
 	return null;

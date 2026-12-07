@@ -98,7 +98,7 @@ export function getField( args, context, feed = null ) {
 				return null;
 			}
 			return getPlainText(
-				item.custom?.[ args.namespace ]?.[ args.tag ]
+				item._xml_elements?.[ args.namespace ]?.[ args.tag ]?.content
 			);
 	}
 
@@ -167,7 +167,7 @@ if ( window.feedBlock?.hasBindingsFieldsList ) {
 			return fields;
 		}
 
-		const custom = Object.entries( item.custom ?? {} ).flatMap(
+		const custom = Object.entries( item._xml_elements ?? {} ).flatMap(
 			( [ namespace, tags ] ) =>
 				Object.keys( tags ).map( ( tag ) => ( {
 					/* translators: %s: Custom feed tag name. */

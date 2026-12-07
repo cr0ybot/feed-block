@@ -6,20 +6,22 @@ import { TreeSelect } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 export function CustomTagSelect( {
-	custom,
+	elements,
 	additional,
 	onChange,
 	selected,
 	noOption = __( 'Use default content', 'feed-block' ),
 } ) {
-	const tree = Object.entries( custom ).map( ( [ namespace, tags ] ) => ( {
-		name: namespace,
-		id: '',
-		children: Object.entries( tags ).map( ( [ tag ] ) => ( {
-			name: tag,
-			id: `${ namespace }|${ tag }`,
-		} ) ),
-	} ) );
+	const tree = Object.entries( elements ?? {} ).map(
+		( [ namespace, tags ] ) => ( {
+			name: namespace,
+			id: '',
+			children: Object.entries( tags ).map( ( [ tag ] ) => ( {
+				name: tag,
+				id: `${ namespace }|${ tag }`,
+			} ) ),
+		} )
+	);
 
 	// If there are additional options, add them to the top of the tree.
 	if ( Array.isArray( additional ) ) {

@@ -159,13 +159,13 @@ class Test_Feed extends Test_Case {
 	}
 
 	/**
-	 * Images are removed from content_html_noimg, keeping other markup intact.
+	 * Images are removed from _content_html_noimg, keeping other markup intact.
 	 */
 	public function test_content_html_noimg() {
 		$item = $this->get_item( 'Content image' );
 
 		$this->assertStringContainsString( '<img', $item['content_html'] );
-		$this->assertSame( '<figure><figcaption>Café ☕</figcaption></figure><p>Text </p>', $item['content_html_noimg'] );
+		$this->assertSame( '<figure><figcaption>Café ☕</figcaption></figure><p>Text </p>', $item['_content_html_noimg'] );
 	}
 
 	/**
@@ -175,7 +175,7 @@ class Test_Feed extends Test_Case {
 		$item = $this->get_item( 'Empty content' );
 
 		$this->assertSame( '', $item['content_html'] );
-		$this->assertSame( '', $item['content_html_noimg'] );
+		$this->assertSame( '', $item['_content_html_noimg'] );
 		$this->assertSame( '', $item['content_text'] );
 		$this->assertSame( '', $item['summary'] );
 	}
@@ -192,11 +192,22 @@ class Test_Feed extends Test_Case {
 	}
 
 	/**
-	 * Custom namespaced tags are keyed by namespace URL.
+	 * Namespaced elements are keyed by namespace URL and tag, with their content
+	 * and attributes.
 	 */
-	public function test_custom_tags() {
+	public function test_xml_elements() {
 		$item = $this->get_item( 'iTunes image' );
 
-		$this->assertSame( 'Custom subtitle', $item['custom']['https://example.com/custom']['subtitle'] );
+		$this->assertSame(
+			array(
+				'content'    => 'Custom subtitle',
+				'attributes' => array(),
+			),
+			$item['_xml_elements']['https://example.com/custom']['subtitle']
+		);
+		$this->assertSame(
+			array( 'href' => 'https://example.com/itunes.jpg' ),
+			$item['_xml_elements']['http://www.itunes.com/dtds/podcast-1.0.dtd']['image']['attributes']
+		);
 	}
 }

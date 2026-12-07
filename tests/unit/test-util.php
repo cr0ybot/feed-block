@@ -131,7 +131,7 @@ class Test_Util extends Test_Case {
 	 * Custom tag content is a string, or empty if the item doesn't have the tag.
 	 */
 	public function test_get_custom_tag_content() {
-		$context = array( 'feed-block/item/custom' => array( 'https://example.com/ns' => array( 'tag' => 'Value' ) ) );
+		$context = array( 'feed-block/item/_xml_elements' => array( 'https://example.com/ns' => array( 'tag' => array( 'content' => 'Value' ) ) ) );
 
 		$this->assertSame( 'Value', get_custom_tag_content( $context, array( 'https://example.com/ns', 'tag' ) ) );
 		$this->assertSame( '', get_custom_tag_content( $context, array( 'https://example.com/ns', 'missing' ) ) );

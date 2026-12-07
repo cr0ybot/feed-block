@@ -19,7 +19,7 @@ import CustomTagSelect from '../../components/custom-tag-select';
 
 const contentTypeMap = {
 	html: 'content_html',
-	htmlNoImg: 'content_html_noimg',
+	htmlNoImg: '_content_html_noimg',
 	text: 'content_text',
 };
 
@@ -28,7 +28,7 @@ export default function Edit( {
 	setAttributes,
 	context,
 } ) {
-	const { 'feed-block/item/custom': custom } = context;
+	const { 'feed-block/item/_xml_elements': xmlElements } = context;
 
 	// Set up block props.
 	const atts = {
@@ -44,7 +44,7 @@ export default function Edit( {
 
 	const customContent =
 		customTag.length === 2
-			? custom[ customTag[ 0 ] ][ customTag[ 1 ] ]
+			? xmlElements?.[ customTag[ 0 ] ]?.[ customTag[ 1 ] ]?.content
 			: false;
 	let content =
 		context[ `feed-block/item/${ contentTypeMap[ contentType ] }` ];
@@ -97,7 +97,7 @@ export default function Edit( {
 			<InspectorControls>
 				<PanelBody title={ __( 'Content Settings', 'feed-block' ) }>
 					<CustomTagSelect
-						custom={ custom }
+						elements={ xmlElements }
 						onChange={ ( newCustomTag ) =>
 							setAttributes( { customTag: newCustomTag } )
 						}
