@@ -5,23 +5,32 @@
 import { hasBlockSupport } from '@wordpress/blocks';
 
 /**
- * Gets block metadata binding attributes to feed item fields.
+ * Gets block bindings to fields of one source.
  *
  * @param {Object} bindings Binding arguments keyed by attribute name.
+ * @param {string} source   Block bindings source name.
+ *
+ * @return {Object} Bindings keyed by attribute name.
+ */
+export function getBindings( bindings, source = 'feed-block/item' ) {
+	return Object.fromEntries(
+		Object.entries( bindings ).map( ( [ attribute, args ] ) => [
+			attribute,
+			{ source, args },
+		] )
+	);
+}
+
+/**
+ * Gets block metadata binding attributes to fields of one source.
+ *
+ * @param {Object} bindings Binding arguments keyed by attribute name.
+ * @param {string} source   Block bindings source name.
  *
  * @return {Object} Block attributes with the bindings metadata.
  */
-export function getBindingAttributes( bindings ) {
-	return {
-		metadata: {
-			bindings: Object.fromEntries(
-				Object.entries( bindings ).map( ( [ attribute, args ] ) => [
-					attribute,
-					{ source: 'feed-block/item', args },
-				] )
-			),
-		},
-	};
+export function getBindingAttributes( bindings, source = 'feed-block/item' ) {
+	return { metadata: { bindings: getBindings( bindings, source ) } };
 }
 
 /**
@@ -37,8 +46,8 @@ export function getFieldArgs( field, customTag ) {
 	if ( Array.isArray( customTag ) && customTag.length >= 2 ) {
 		const [ namespace, tag, attribute ] = customTag;
 		return attribute
-			? { field: 'custom', namespace, tag, attribute }
-			: { field: 'custom', namespace, tag };
+			? { field: '_xml_elements', namespace, tag, attribute }
+			: { field: '_xml_elements', namespace, tag };
 	}
 	return { field };
 }

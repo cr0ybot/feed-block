@@ -5,7 +5,7 @@
 import { createBlock } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 
-import { getBindingAttributes } from '../../bindings/utils';
+import { getBindings } from '../../bindings/utils';
 
 const transforms = {
 	to: [
@@ -16,11 +16,18 @@ const transforms = {
 				createBlock( 'core/buttons', {}, [
 					createBlock( 'core/button', {
 						text: text || __( 'Read more', 'feed-block' ),
-						...getBindingAttributes( {
-							url: { field: 'url' },
-							linkTarget: { field: 'link_target' },
-							rel: { field: 'link_rel' },
-						} ),
+						metadata: {
+							bindings: {
+								...getBindings( { url: { field: 'url' } } ),
+								...getBindings(
+									{
+										linkTarget: { field: 'itemLinkTarget' },
+										rel: { field: 'itemLinkRel' },
+									},
+									'feed-block/settings'
+								),
+							},
+						},
 					} ),
 				] ),
 		},
