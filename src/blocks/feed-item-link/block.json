@@ -2,7 +2,6 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "feed-block/feed-item-link",
-	"version": "0.1.0",
 	"title": "Feed Item Link",
 	"category": "widgets",
 	"description": "Create a link or button that links to the feed item's URL.",

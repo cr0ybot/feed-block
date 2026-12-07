@@ -63,6 +63,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Feature: Block previews in the inserter
 * Feature: Linked Feed Item Image blocks use the item title as alt text
 * Feature: Feed errors are shown in the editor instead of "No items found"
+* Fix: Block styles being cached by browsers after plugin updates
 * Fix: Parsed feeds not being read from the object cache
 * Fix: Feed Item Link rel and target values rendering incorrectly
 * Fix: Linked Feed Item Title blocks not using custom tag content
