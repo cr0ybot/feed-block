@@ -61,6 +61,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Breaking Change: Requires WordPress 6.6 and PHP 7.4, tested up to WordPress 7.1
 * Breaking Change: Linked Feed Item Image blocks now link to the feed item instead of the image file
 * Breaking Change: Feeds from the site's own home page are refused, allow them with the `feed_block_allow_site_url` filter
+* Breaking Change: The editor fetches feeds from the `feed-block/v1/feed` REST route, replacing the `feed_block_get_feed` AJAX action
 * Feature: Git Updater support for updating from GitHub releases
 * Feature: Feed title, description, website, and image bindings for core blocks anywhere in the Feed Loop
 * Feature: Feed Item block bindings source, for showing feed item data in core blocks

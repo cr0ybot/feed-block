@@ -4,12 +4,14 @@
  * Registered by the Feed Loop block's script.
  */
 
+import apiFetch from '@wordpress/api-fetch';
 import { createReduxStore, register } from '@wordpress/data';
+import { addQueryArgs } from '@wordpress/url';
 
 export const STORE_NAME = 'feed-block';
 
 /**
- * Fetches a feed from the AJAX endpoint.
+ * Fetches a feed from the REST API.
  *
  * @param {string} url Feed URL.
  *
@@ -18,24 +20,12 @@ export const STORE_NAME = 'feed-block';
  */
 async function fetchFeed( url ) {
 	try {
-		const response = await window.fetch( window.ajaxurl, {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: {
-				'Content-Type': 'application/x-www-form-urlencoded',
-			},
-			body: new URLSearchParams( {
-				action: 'feed_block_get_feed',
-				url,
-				_ajax_nonce: window.feedBlock?.nonce,
-			} ),
+		const feed = await apiFetch( {
+			path: addQueryArgs( '/feed-block/v1/feed', { url } ),
 		} );
-		const data = await response.json();
-		return data?.success
-			? { feed: data.data, error: null }
-			: { feed: null, error: data?.data ?? null };
+		return { feed, error: null };
 	} catch ( error ) {
-		return { feed: null, error: error.message };
+		return { feed: null, error: error.message ?? null };
 	}
 }
 
