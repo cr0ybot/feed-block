@@ -108,6 +108,7 @@ Fields of `feed-block/item` (names follow the [JSON Feed](https://www.jsonfeed.o
 * `url` and `image`
 * `date_published` and `date_modified`, in ISO 8601 format for the Date block
 * `author`, the first author's name, and `authors`, all authors' names separated by commas
+* Extension keys like `_podcast`, see [Extensions](#extensions)
 * `_xml_elements`, the plain text content of a namespaced RSS or Atom tag, with `namespace` (the namespace URL) and `tag` arguments, plus an optional `attribute` argument to use one of the tag's attributes instead
 
 Fields of `feed-block/feed`:
@@ -115,10 +116,61 @@ Fields of `feed-block/feed`:
 * `title` and `description`
 * `home_page_url` (the feed's website), `feed_url`, and `icon` (the feed's image)
 * `author` and `authors`, like the item fields
+* Extension keys, see [Extensions](#extensions)
 
 Fields of `feed-block/settings` (from the Feed Loop block's attributes):
 
 * `itemLinkRel` and `itemLinkTarget`, the item link settings, for the Button block's `rel` and `linkTarget`
+
+### Extensions
+
+[JSON Feed extensions](https://www.jsonfeed.org/version/1.1/#extensions-a-name-extensions-a), the feed and item keys that start with an underscore, can be bound with the `feed-block/item` and `feed-block/feed` sources. Use the extension key as the `field`, and a `path` of nested keys to reach a value inside it, with numbers for list positions:
+
+```html
+<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"feed-block/item","args":{"field":"_podcast","path":["hosts",0,"name"]}}}}} -->
+<p></p>
+<!-- /wp:paragraph -->
+```
+
+Text, numbers, and true or false are shown as text, and lists of them are separated by commas. Other values, like objects, aren't shown. Keys added to RSS and Atom items with the `feed_block_feed_item` filter work the same way, as long as they start with an underscore.
+
+The editor lists the extension values of the current item or feed, up to 4 keys deep and 50 values per extension. For lists of objects, only the first entry is listed. Values beyond these limits can still be bound in the code editor.
+
+To give a value a label in the editor, or to format it, register it with the `feed_block_extension_fields` filter:
+
+```php
+add_filter(
+	'feed_block_extension_fields',
+	function ( $fields ) {
+		$fields[] = array(
+			'source'   => 'item', // Or 'feed'.
+			'field'    => '_podcast',
+			'path'     => array( 'hosts' ),
+			'label'    => __( 'Podcast hosts', 'my-plugin' ),
+			// Optional, receives the value, the item or feed, and this field.
+			'callback' => function ( $hosts ) {
+				return implode( ' & ', array_column( $hosts, 'name' ) );
+			},
+		);
+		return $fields;
+	}
+);
+```
+
+Callbacks only run in PHP. To format the value in the editor preview too, use the `feedBlock.extensionFieldValue` JavaScript filter:
+
+```js
+wp.hooks.addFilter(
+	'feedBlock.extensionFieldValue',
+	'my-plugin/podcast-hosts',
+	( value, rawValue, data, args, source ) =>
+		args.field === '_podcast' && args.path?.[ 0 ] === 'hosts'
+			? rawValue.map( ( host ) => host.name ).join( ' & ' )
+			: value
+);
+```
+
+### Supported blocks
 
 Which blocks and attributes can be bound depends on the WordPress version. For example, the Paragraph, Heading, Image, and Button blocks can be bound in all supported versions, and the Date block from 6.9.
 

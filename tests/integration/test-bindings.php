@@ -197,4 +197,142 @@ class Test_Bindings extends Feed_Test_Case {
 
 		$this->assertStringContainsString( '>Fallback</p>', $html );
 	}
+
+	/**
+	 * Render a JSON Feed with a bound block in the item template.
+	 *
+	 * @param string $template Serialized blocks for the item template.
+	 *
+	 * @return string Rendered HTML.
+	 */
+	protected function render_json_feed( $template ) {
+		$url = 'https://example.com/feed.json';
+		$this->add_feed( $url, 'feed-1.1.json' );
+
+		return $this->render_feed(
+			$template,
+			1,
+			array(
+				'feedURL'    => $url,
+				'feedFormat' => 'json',
+			)
+		);
+	}
+
+	/**
+	 * JSON Feed extension values are bound without being registered.
+	 */
+	public function test_item_extension() {
+		$args = array(
+			'field' => '_podcast',
+			'path'  => array( 'hosts', 0, 'name' ),
+		);
+		$html = $this->render_json_feed( $this->bound_block( 'paragraph', array( 'content' => $args ), '<p></p>' ) );
+
+		$this->assertStringContainsString( '>Ada</p>', $html );
+	}
+
+	/**
+	 * Feed-level extensions are bound with the feed source.
+	 */
+	public function test_feed_extension() {
+		$args = array(
+			'field' => '_example',
+			'path'  => array( 'about' ),
+		);
+		$html = $this->render_json_feed( $this->bound_block( 'paragraph', array( 'content' => $args ), '<p></p>', 'feed-block/feed' ) );
+
+		$this->assertStringContainsString( '>https://example.com/extension</p>', $html );
+	}
+
+	/**
+	 * Registered extension fields can format their value.
+	 */
+	public function test_extension_callback() {
+		add_filter(
+			'feed_block_extension_fields',
+			function ( $fields ) {
+				$fields[] = array(
+					'source'   => 'item',
+					'field'    => '_podcast',
+					'path'     => array( 'hosts' ),
+					'label'    => 'Hosts',
+					'callback' => function ( $hosts ) {
+						return implode( ' & ', array_column( $hosts, 'name' ) );
+					},
+				);
+				return $fields;
+			}
+		);
+		$args = array(
+			'field' => '_podcast',
+			'path'  => array( 'hosts' ),
+		);
+		$html = $this->render_json_feed( $this->bound_block( 'paragraph', array( 'content' => $args ), '<p></p>' ) );
+
+		$this->assertStringContainsString( '>Ada &amp; Grace</p>', $html );
+	}
+
+	/**
+	 * Underscore keys added to RSS items by a filter are bound like extensions.
+	 */
+	public function test_rss_extension() {
+		add_filter(
+			'feed_block_feed_item',
+			function ( $item ) {
+				$item['_added'] = array( 'value' => 'Added' );
+				return $item;
+			}
+		);
+		$args = array(
+			'field' => '_added',
+			'path'  => array( 'value' ),
+		);
+		$html = $this->render_feed( $this->bound_block( 'paragraph', array( 'content' => $args ), '<p></p>' ) );
+
+		$this->assertStringContainsString( '>Added</p>', $html );
+	}
+
+	/**
+	 * Invalid extension fields are dropped with a notice.
+	 */
+	public function test_invalid_extension_field() {
+		$this->setExpectedIncorrectUsage( 'feed_block_extension_fields' );
+		add_filter(
+			'feed_block_extension_fields',
+			function ( $fields ) {
+				$fields[] = array(
+					'source' => 'item',
+					'field'  => 'no_underscore',
+					'label'  => 'Invalid',
+				);
+				return $fields;
+			}
+		);
+
+		$this->assertSame( array(), \FeedBlock\Bindings\get_extension_fields() );
+	}
+
+	/**
+	 * Registered extension fields are passed to the editor without callbacks.
+	 */
+	public function test_extension_fields_localized() {
+		add_filter(
+			'feed_block_extension_fields',
+			function ( $fields ) {
+				$fields[] = array(
+					'source'   => 'feed',
+					'field'    => '_example',
+					'label'    => 'Example',
+					'callback' => '__return_empty_string',
+				);
+				return $fields;
+			}
+		);
+
+		\FeedBlock\Enqueue\localize_scripts();
+		$data = wp_scripts()->get_data( 'feed-block-feed-editor-script', 'data' );
+
+		$this->assertStringContainsString( '"extensionFields":[{"source":"feed","field":"_example","label":"Example","path":[]}]', $data );
+	}
 }

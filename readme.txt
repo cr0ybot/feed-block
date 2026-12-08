@@ -78,6 +78,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Feature: Transforms between Feed Item Summary and Content blocks
 * Feature: Feed Item Image blocks can use a custom tag's attribute as the image URL
 * Feature: Custom tag attributes in the Feed Item block bindings source
+* Feature: JSON Feed extensions in the Feed and Feed Item block bindings sources, with labels and formatting registered by the `feed_block_extension_fields` filter
 * Feature: Image enclosures and media:thumbnail tags are checked for the default feed item image
 * Feature: Feed Item Title, Summary and Content blocks render nothing for items without that text
 * Feature: Block previews in the inserter
