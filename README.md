@@ -122,6 +122,14 @@ Fields of `feed-block/settings` (from the Feed Loop block's attributes):
 
 Which blocks and attributes can be bound depends on the WordPress version. For example, the Paragraph, Heading, Image, and Button blocks can be bound in all supported versions, and the Date block from 6.9.
 
+## Caching
+
+Parsed feeds are cached in a transient for as long as WordPress caches feeds, 12 hours unless changed with the `wp_feed_cache_transient_lifetime` filter. To cache them for a different time, use the `feed_block_cache_lifetime` filter:
+
+```php
+add_filter( 'feed_block_cache_lifetime', fn() => HOUR_IN_SECONDS );
+```
+
 ## Development
 
 Requires [Node.js](https://nodejs.org/), [Composer](https://getcomposer.org/), and [Docker](https://www.docker.com/) for the local environment.

@@ -84,7 +84,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Feature: Feed errors are shown in the editor instead of "No items found"
 * Fix: Feed Item Image blocks previewing the default image instead of the custom tag's image
 * Fix: Block styles being cached by browsers after plugin updates
-* Fix: Parsed feeds not being read from the object cache
+* Fix: Parsed feeds not being cached between page loads, they are now cached for as long as WordPress caches feeds (12 hours by default), adjustable with the `feed_block_cache_lifetime` filter
 * Fix: Feed Item Link rel and target values rendering incorrectly
 * Fix: Linked Feed Item Title blocks not using custom tag content
 * Fix: Encoded markup and entities like &#039; showing in titles and summaries

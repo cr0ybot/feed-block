@@ -7,6 +7,8 @@
 
 namespace FeedBlock\Tests\Integration;
 
+use FeedBlock\Feed_Reader;
+
 use function FeedBlock\Feed\get_feed;
 
 /**
@@ -42,6 +44,60 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 	 */
 	public function test_missing_feed_returns_error() {
 		$this->assertWPError( get_feed( 'https://example.com/missing.xml' ) );
+	}
+
+	/**
+	 * Parsed feeds are cached in a transient, with the feed cache lifetime as
+	 * the default.
+	 */
+	public function test_feed_is_cached() {
+		add_filter(
+			'wp_feed_cache_transient_lifetime',
+			function () {
+				return HOUR_IN_SECONDS;
+			}
+		);
+
+		$feed = get_feed( self::URL );
+		$key  = Feed_Reader::get_cache_key( self::URL );
+
+		$this->assertSame( $feed, get_transient( $key ) );
+		$this->assertEqualsWithDelta( time() + HOUR_IN_SECONDS, get_option( "_transient_timeout_{$key}" ), 5 );
+
+		$requests = count( $this->requests );
+		$this->assertSame( $feed, get_feed( self::URL ) );
+		$this->assertCount( $requests, $this->requests );
+	}
+
+	/**
+	 * The cache lifetime can be filtered.
+	 */
+	public function test_cache_lifetime_filter() {
+		add_filter(
+			'feed_block_cache_lifetime',
+			function ( $lifetime, $url ) {
+				$this->assertSame( 12 * HOUR_IN_SECONDS, $lifetime );
+				$this->assertSame( self::URL, $url );
+				return MINUTE_IN_SECONDS;
+			},
+			10,
+			2
+		);
+
+		get_feed( self::URL );
+		$key = Feed_Reader::get_cache_key( self::URL );
+
+		$this->assertEqualsWithDelta( time() + MINUTE_IN_SECONDS, get_option( "_transient_timeout_{$key}" ), 5 );
+	}
+
+	/**
+	 * Errors are not cached.
+	 */
+	public function test_error_is_not_cached() {
+		$url = 'https://example.com/missing.xml';
+		get_feed( $url );
+
+		$this->assertFalse( get_transient( Feed_Reader::get_cache_key( $url ) ) );
 	}
 
 	/**

@@ -18,6 +18,9 @@ class_exists( 'SimplePie' );
 
 WP_Mock::bootstrap();
 
+// WordPress time constants, used for cache lifetimes.
+define( 'HOUR_IN_SECONDS', 3600 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
+
 // Load the plugin code under test. WP_Mock records the hooks these files add.
 require_once dirname( __DIR__, 2 ) . '/includes/util.php';
 require_once dirname( __DIR__, 2 ) . '/includes/feed.php';

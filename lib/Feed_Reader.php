@@ -19,7 +19,18 @@ use function FeedBlock\Util\is_site_url;
 class Feed_Reader {
 
 	// Change when the feed array's shape changes, so old cached feeds aren't used.
-	const CACHE_GROUP = 'feed-block-2';
+	const CACHE_VERSION = 2;
+
+	/**
+	 * Gets the transient name for a feed.
+	 *
+	 * @param string $url Feed URL.
+	 *
+	 * @return string
+	 */
+	public static function get_cache_key( $url ) {
+		return 'feed_block_' . self::CACHE_VERSION . '_' . md5( $url );
+	}
 
 	/**
 	 * Gets a feed.
@@ -45,7 +56,8 @@ class Feed_Reader {
 			return new \WP_Error( 'feed_block_site_url', __( 'Adding a feed from this site\'s home page is not supported.', 'feed-block' ) );
 		}
 
-		$cached = wp_cache_get( $url, self::CACHE_GROUP );
+		$cache_key = self::get_cache_key( $url );
+		$cached    = get_transient( $cache_key );
 		if ( false !== $cached ) {
 			return $cached;
 		}
@@ -55,8 +67,31 @@ class Feed_Reader {
 			return $feed;
 		}
 
-		wp_cache_set( $url, $feed, self::CACHE_GROUP );
+		set_transient( $cache_key, $feed, $this->get_cache_lifetime( $url ) );
 
 		return $feed;
+	}
+
+	/**
+	 * Gets how long a parsed feed is cached.
+	 *
+	 * @param string $url Feed URL.
+	 *
+	 * @return int Lifetime in seconds.
+	 */
+	protected function get_cache_lifetime( $url ) {
+		// Core filter, see wp-includes/class-wp-feed-cache-transient.php.
+		$lifetime = apply_filters( 'wp_feed_cache_transient_lifetime', 12 * HOUR_IN_SECONDS, $url ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+
+		/**
+		 * Filters how long a parsed feed is cached.
+		 *
+		 * @since NEXT_VERSION
+		 *
+		 * @param int    $lifetime Lifetime in seconds. Defaults to the lifetime of
+		 *                         WordPress' own feed cache, 12 hours.
+		 * @param string $url      The feed URL.
+		 */
+		return (int) apply_filters( 'feed_block_cache_lifetime', $lifetime, $url );
 	}
 }
