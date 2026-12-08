@@ -12,6 +12,9 @@ use function FeedBlock\Util\is_site_url;
 use function FeedBlock\Util\load_html_fragment;
 use function FeedBlock\Util\save_html_fragment;
 
+// Change when the feed array's shape changes, so old cached feeds aren't used.
+const CACHE_GROUP = 'feed-block-2';
+
 /**
  * Fetches an Feed Loop contents and returns a JSONFeed-compatible array.
  *
@@ -36,7 +39,7 @@ function get_feed( $url ) {
 	}
 
 	// Use object cache if available.
-	$cached_json = wp_cache_get( $url, 'feed-block' );
+	$cached_json = wp_cache_get( $url, CACHE_GROUP );
 	if ( false !== $cached_json ) {
 		return $cached_json;
 	}
@@ -57,8 +60,8 @@ function get_feed( $url ) {
 		'version'       => 'https://jsonfeed.org/version/1.1',
 		'title'         => $feed->get_title(),
 		'description'   => $feed->get_description(),
-		'feed_url'      => $feed->get_permalink(),
-		'home_page_url' => $feed->get_base(),
+		'feed_url'      => $url,
+		'home_page_url' => $feed->get_permalink(),
 		'icon'          => $feed->get_image_url(),
 		'authors'       => array(),
 		'language'      => $feed->get_language(),
@@ -78,7 +81,8 @@ function get_feed( $url ) {
 	}
 
 	// Populate items.
-	$items = $feed->get_items();
+	$items          = $feed->get_items();
+	$has_custom_key = false;
 	if ( ! empty( $items ) ) {
 		foreach ( $items as $feed_item ) {
 			// SimplePie returns null for missing elements.
@@ -87,20 +91,20 @@ function get_feed( $url ) {
 			$description = (string) $feed_item->get_description();
 
 			$item = array(
-				'id'                 => $feed_item->get_id(),
-				'url'                => $feed_item->get_permalink(),
+				'id'                  => $feed_item->get_id(),
+				'url'                 => $feed_item->get_permalink(),
 				// JSON Feed external_url is omitted since RSS has no equivalent.
-				'title'              => get_plain_text( $title ),
-				'content_html'       => $content,
-				'content_html_noimg' => $content,
-				'content_text'       => get_plain_text( $content ),
-				'summary'            => get_plain_text( $description ),
-				'image'              => '',
-				'date_published'     => $feed_item->get_date( 'c' ),
-				'date_modified'      => $feed_item->get_updated_date( 'c' ),
-				'authors'            => array(),
-				'tags'               => array(),
-				'custom'             => array(), // For custom namespaced elements.
+				'title'               => get_plain_text( $title ),
+				'content_html'        => $content,
+				'_content_html_noimg' => $content,
+				'content_text'        => get_plain_text( $content ),
+				'summary'             => get_plain_text( $description ),
+				'image'               => '',
+				'date_published'      => $feed_item->get_date( 'c' ),
+				'date_modified'       => $feed_item->get_updated_date( 'c' ),
+				'authors'             => array(),
+				'tags'                => array(),
+				'_xml_elements'       => array(),
 			);
 
 			// Populate authors.
@@ -123,20 +127,18 @@ function get_feed( $url ) {
 				}
 			}
 
-			// Populate custom namespaced elements.
-			// NOTE: These are keyed by the namespace URL, not the namespace prefix.
+			// Populate namespaced elements, keyed by namespace URL rather than prefix.
+			// Only the first of each element is kept, with its attributes that
+			// have no namespace.
 			if ( ! empty( $feed_item->data['child'] ) && count( $feed_item->data['child'] ) > 1 ) {
-				$custom = array_slice( $feed_item->data['child'], 1 );
-				foreach ( $custom as $namespace => $namespace_items ) {
-					$item['custom'][ $namespace ] = array_map(
-						function ( $namespace_item ) {
-							if ( ! empty( $namespace_item[0] ) && isset( $namespace_item[0]['data'] ) ) {
-								return $namespace_item[0]['data'];
-							}
-							return '';
-						},
-						$namespace_items
-					);
+				$namespaces = array_slice( $feed_item->data['child'], 1 );
+				foreach ( $namespaces as $namespace => $elements ) {
+					foreach ( $elements as $tag => $element ) {
+						$item['_xml_elements'][ $namespace ][ $tag ] = array(
+							'content'    => (string) ( $element[0]['data'] ?? '' ),
+							'attributes' => $element[0]['attribs'][''] ?? array(),
+						);
+					}
 				}
 			}
 
@@ -158,7 +160,7 @@ function get_feed( $url ) {
 				}
 
 				// Add noimg value.
-				$item['content_html_noimg'] = save_html_fragment( $dom );
+				$item['_content_html_noimg'] = save_html_fragment( $dom );
 			}
 
 			// Save found img URL.
@@ -175,7 +177,19 @@ function get_feed( $url ) {
 			 * @param \SimplePie_Item $feed_item The feed item object.
 			 * @return array
 			 */
-			$json['items'][] = apply_filters( 'feed_block_feed_item', $item, $feed_item );
+			$item = apply_filters( 'feed_block_feed_item', $item, $feed_item );
+
+			$has_custom_key = $has_custom_key || isset( $item['custom'] );
+
+			$json['items'][] = $item;
+		}
+
+		if ( $has_custom_key ) {
+			_doing_it_wrong(
+				'feed_block_feed_item',
+				esc_html__( 'The custom key of feed items is no longer used. Namespaced elements are in the _xml_elements key.', 'feed-block' ),
+				'NEXT_VERSION'
+			);
 		}
 	}
 
@@ -191,7 +205,7 @@ function get_feed( $url ) {
 	$json = apply_filters( 'feed_block_feed', $json, $feed );
 
 	// Cache the feed.
-	wp_cache_set( $url, $json, 'feed-block' );
+	wp_cache_set( $url, $json, CACHE_GROUP );
 
 	return $json;
 }

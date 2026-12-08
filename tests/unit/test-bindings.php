@@ -9,7 +9,9 @@ namespace FeedBlock\Tests\Unit;
 
 use WP_Mock;
 
-use function FeedBlock\Bindings\get_field;
+use function FeedBlock\Bindings\get_feed_field;
+use function FeedBlock\Bindings\get_item_field;
+use function FeedBlock\Bindings\get_settings_field;
 
 /**
  * Block bindings field tests.
@@ -22,7 +24,7 @@ class Test_Bindings extends Test_Case {
 	 * @var array
 	 */
 	protected $context = array(
-		'feed-block/item'           => array(
+		'feed-block/item' => array(
 			'title'          => 'Title',
 			'summary'        => 'Summary',
 			'content_text'   => 'Content',
@@ -30,62 +32,82 @@ class Test_Bindings extends Test_Case {
 			'image'          => 'https://example.com/image.jpg',
 			'date_published' => '2026-12-04T12:00:00+00:00',
 			'date_modified'  => null,
-			'authors'        => array( array( 'name' => 'Author' ) ),
-			'custom'         => array( 'https://example.com/ns' => array( 'tag' => '<b>Custom</b> &amp; more' ) ),
+			'authors'        => array( array( 'name' => 'Author' ), array( 'name' => 'Second' ) ),
+			'_xml_elements'  => array(
+				'https://example.com/ns' => array(
+					'tag' => array(
+						'content'    => '<b>Custom</b> &amp; more',
+						'attributes' => array( 'url' => 'https://example.com/a.jpg' ),
+					),
+				),
+			),
 		),
-		'feed-block/itemLinkRel'    => 'nofollow',
-		'feed-block/itemLinkTarget' => '_blank',
 	);
 
 	/**
-	 * Data for test_get_field.
+	 * Data for test_get_item_field.
 	 *
 	 * @return array
 	 */
-	public function data_get_field() {
+	public function data_get_item_field() {
+		$element = array(
+			'field'     => '_xml_elements',
+			'namespace' => 'https://example.com/ns',
+			'tag'       => 'tag',
+		);
+
 		return array(
-			'title'                 => array( array( 'field' => 'title' ), 'Title' ),
-			'summary'               => array( array( 'field' => 'summary' ), 'Summary' ),
-			'content as plain text' => array( array( 'field' => 'content' ), 'Content' ),
-			'url'                   => array( array( 'field' => 'url' ), 'https://example.com/item' ),
-			'image'                 => array( array( 'field' => 'image' ), 'https://example.com/image.jpg' ),
-			'published date'        => array( array( 'field' => 'date_published' ), '2026-12-04T12:00:00+00:00' ),
-			'missing modified date' => array( array( 'field' => 'date_modified' ), '' ),
-			'first author'          => array( array( 'field' => 'author' ), 'Author' ),
-			'link rel'              => array( array( 'field' => 'link_rel' ), 'nofollow' ),
-			'link target'           => array( array( 'field' => 'link_target' ), '_blank' ),
-			'custom tag'            => array(
-				array(
-					'field'     => 'custom',
-					'namespace' => 'https://example.com/ns',
-					'tag'       => 'tag',
-				),
-				'Custom & more',
-			),
-			'missing custom tag'    => array(
-				array(
-					'field'     => 'custom',
-					'namespace' => 'https://example.com/ns',
-					'tag'       => 'missing',
-				),
-				'',
-			),
-			'custom without tag'    => array( array( 'field' => 'custom' ), null ),
-			'unknown field'         => array( array( 'field' => 'nope' ), null ),
-			'no field'              => array( array(), null ),
+			'title'                     => array( array( 'field' => 'title' ), 'Title' ),
+			'summary'                   => array( array( 'field' => 'summary' ), 'Summary' ),
+			'content_text'              => array( array( 'field' => 'content_text' ), 'Content' ),
+			'url'                       => array( array( 'field' => 'url' ), 'https://example.com/item' ),
+			'image'                     => array( array( 'field' => 'image' ), 'https://example.com/image.jpg' ),
+			'published date'            => array( array( 'field' => 'date_published' ), '2026-12-04T12:00:00+00:00' ),
+			'missing modified date'     => array( array( 'field' => 'date_modified' ), '' ),
+			'first author'              => array( array( 'field' => 'author' ), 'Author' ),
+			'all authors'               => array( array( 'field' => 'authors' ), 'Author, Second' ),
+			'xml element content'       => array( $element, 'Custom & more' ),
+			'xml element attribute'     => array( $element + array( 'attribute' => 'url' ), 'https://example.com/a.jpg' ),
+			'missing xml element'       => array( array( 'tag' => 'missing' ) + $element, '' ),
+			'missing attribute'         => array( $element + array( 'attribute' => 'missing' ), '' ),
+			'xml element without a tag' => array( array( 'field' => '_xml_elements' ), null ),
+			'unknown field'             => array( array( 'field' => 'nope' ), null ),
+			'no field'                  => array( array(), null ),
 		);
 	}
 
 	/**
 	 * Fields are read from the feed item context as strings.
 	 *
-	 * @dataProvider data_get_field
+	 * @dataProvider data_get_item_field
 	 *
 	 * @param array       $args     Binding arguments.
 	 * @param string|null $expected Expected value.
 	 */
-	public function test_get_field( $args, $expected ) {
-		$this->assertSame( $expected, get_field( $args, $this->context ) );
+	public function test_get_item_field( $args, $expected ) {
+		$this->assertSame( $expected, get_item_field( $args, $this->context ) );
+	}
+
+	/**
+	 * The JSON Feed 1.0 author object is preferred for the first author.
+	 */
+	public function test_get_item_field_author_object() {
+		$context = array(
+			'feed-block/item' => array(
+				'author'  => array( 'name' => 'Old' ),
+				'authors' => array( array( 'name' => 'New' ) ),
+			),
+		);
+
+		$this->assertSame( 'Old', get_item_field( array( 'field' => 'author' ), $context ) );
+		$this->assertSame( 'New', get_item_field( array( 'field' => 'authors' ), $context ) );
+	}
+
+	/**
+	 * Fields are null outside of a feed item.
+	 */
+	public function test_get_item_field_without_item() {
+		$this->assertNull( get_item_field( array( 'field' => 'title' ), array() ) );
 	}
 
 	/**
@@ -95,11 +117,14 @@ class Test_Bindings extends Test_Case {
 	 */
 	public function data_get_feed_field() {
 		return array(
-			'title as plain text'       => array( 'feed_title', 'Ben & Jerry\'s' ),
-			'description as plain text' => array( 'feed_description', 'News' ),
-			'website link'              => array( 'feed_link', 'https://example.com/' ),
-			'icon'                      => array( 'feed_icon', 'https://example.com/icon.png' ),
-			'unknown field'             => array( 'feed_nope', null ),
+			'title as plain text'       => array( 'title', 'Ben & Jerry\'s' ),
+			'description as plain text' => array( 'description', 'News' ),
+			'home page url'             => array( 'home_page_url', 'https://example.com/' ),
+			'feed url'                  => array( 'feed_url', 'https://example.com/feed.xml' ),
+			'icon'                      => array( 'icon', 'https://example.com/icon.png' ),
+			'first author'              => array( 'author', 'Author' ),
+			'all authors'               => array( 'authors', 'Author, Second' ),
+			'unknown field'             => array( 'nope', null ),
 		);
 	}
 
@@ -113,30 +138,40 @@ class Test_Bindings extends Test_Case {
 	 */
 	public function test_get_feed_field( $field, $expected ) {
 		$feed = array(
-			'title'       => 'Ben &amp; Jerry&#039;s',
-			'description' => '<p>News</p>',
-			'feed_url'    => 'https://example.com/',
-			'icon'        => 'https://example.com/icon.png',
+			'title'         => 'Ben &amp; Jerry&#039;s',
+			'description'   => '<p>News</p>',
+			'home_page_url' => 'https://example.com/',
+			'feed_url'      => 'https://example.com/feed.xml',
+			'icon'          => 'https://example.com/icon.png',
+			'authors'       => array( array( 'name' => 'Author' ), array( 'name' => 'Second' ) ),
 		);
 		WP_Mock::userFunction( 'home_url' )->andReturn( 'https://site.test' );
 		WP_Mock::userFunction( 'site_url' )->andReturn( 'https://site.test' );
-		WP_Mock::userFunction( 'wp_cache_get' )->with( 'https://example.com/feed.xml', 'feed-block' )->andReturn( $feed );
+		WP_Mock::userFunction( 'wp_cache_get' )->with( 'https://example.com/feed.xml', \FeedBlock\Feed\CACHE_GROUP )->andReturn( $feed );
 		WP_Mock::userFunction( 'is_wp_error' )->andReturn( false );
 
-		$this->assertSame( $expected, get_field( array( 'field' => $field ), array( 'feed-block/feedURL' => 'https://example.com/feed.xml' ) ) );
+		$this->assertSame( $expected, get_feed_field( array( 'field' => $field ), array( 'feed-block/feedURL' => 'https://example.com/feed.xml' ) ) );
 	}
 
 	/**
 	 * Feed fields are null outside of a Feed Loop block.
 	 */
 	public function test_get_feed_field_without_feed() {
-		$this->assertNull( get_field( array( 'field' => 'feed_title' ), array() ) );
+		$this->assertNull( get_feed_field( array( 'field' => 'title' ), array() ) );
 	}
 
 	/**
-	 * Fields are null outside of a feed item.
+	 * Settings fields are read from the Feed Loop block's attributes.
 	 */
-	public function test_get_field_without_item() {
-		$this->assertNull( get_field( array( 'field' => 'title' ), array() ) );
+	public function test_get_settings_field() {
+		$context = array(
+			'feed-block/itemLinkRel'    => 'nofollow',
+			'feed-block/itemLinkTarget' => '',
+		);
+
+		$this->assertSame( 'nofollow', get_settings_field( array( 'field' => 'itemLinkRel' ), $context ) );
+		$this->assertSame( '', get_settings_field( array( 'field' => 'itemLinkTarget' ), $context ) );
+		$this->assertNull( get_settings_field( array( 'field' => 'feedURL' ), array( 'feed-block/feedURL' => 'https://example.com/' ) ) );
+		$this->assertNull( get_settings_field( array( 'field' => 'itemLinkRel' ), array() ) );
 	}
 }

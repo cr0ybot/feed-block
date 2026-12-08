@@ -28,7 +28,7 @@ if ( is_wp_error( $feed ) || empty( $feed['icon'] ) ) {
 	return;
 }
 
-$is_link  = ! empty( $attributes['isLink'] ) && ! empty( $feed['feed_url'] );
+$is_link  = ! empty( $attributes['isLink'] ) && ! empty( $feed['home_page_url'] );
 $img_atts = get_block_border_attributes( $attributes );
 
 // A linked image needs alt text to describe where the link goes.
@@ -44,7 +44,7 @@ $image = sprintf( '<img src="%1$s"%2$s />', esc_url( $feed['icon'] ), get_html_a
 if ( $is_link ) {
 	$image = sprintf(
 		'<a href="%1$s"%2$s>%3$s</a>',
-		esc_url( $feed['feed_url'] ),
+		esc_url( $feed['home_page_url'] ),
 		get_html_attributes( get_item_link_attributes( $block->context ) ),
 		$image
 	);

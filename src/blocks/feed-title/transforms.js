@@ -18,9 +18,12 @@ const transforms = {
 				createBlock( 'core/heading', {
 					level: level || 2,
 					...getTextAlignAttributes( 'core/heading', textAlign ),
-					...getBindingAttributes( {
-						content: { field: 'feed_title' },
-					} ),
+					...getBindingAttributes(
+						{
+							content: { field: 'title' },
+						},
+						'feed-block/feed'
+					),
 				} ),
 		},
 		{
@@ -29,9 +32,12 @@ const transforms = {
 			transform: ( { textAlign } ) =>
 				createBlock( 'core/paragraph', {
 					...getTextAlignAttributes( 'core/paragraph', textAlign ),
-					...getBindingAttributes( {
-						content: { field: 'feed_title' },
-					} ),
+					...getBindingAttributes(
+						{
+							content: { field: 'title' },
+						},
+						'feed-block/feed'
+					),
 				} ),
 		},
 	],

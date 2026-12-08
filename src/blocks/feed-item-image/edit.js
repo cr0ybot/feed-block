@@ -56,13 +56,12 @@ export default function Edit( {
 	attributes,
 	setAttributes,
 	context: {
-		'feed-block/item/custom': custom,
+		'feed-block/item/_xml_elements': xmlElements,
 		'feed-block/item/image': image,
 	},
 } ) {
 	const {
 		customTag,
-		urlFromContent,
 		isLink,
 		aspectRatio,
 		height,
@@ -74,7 +73,7 @@ export default function Edit( {
 
 	// Set up block props.
 	const atts = {};
-	const customTagname = customTag.length === 2 ? customTag[ 1 ] : false;
+	const customTagname = customTag.length >= 2 ? customTag[ 1 ] : false;
 	if ( customTagname ) {
 		atts[ 'data-feed-tag' ] = customTagname;
 	}
@@ -89,13 +88,15 @@ export default function Edit( {
 	const borderProps = useBorderProps( attributes );
 
 	// Determine content (URL).
-	const customContent =
-		customTag.length === 2
-			? custom[ customTag[ 0 ] ][ customTag[ 1 ] ]
-			: false;
+	const [ namespace, tag, attribute ] = customTag;
+	const element = xmlElements?.[ namespace ]?.[ tag ];
+	const customURL = attribute ? element?.attributes?.[ attribute ] : false;
+	const customContent = customTag.length === 2 ? element?.content : false;
 	let content = image;
-	if ( customContent ) {
-		content = urlFromContent ? customContent : getImgURL( customContent );
+	if ( customURL ) {
+		content = customURL;
+	} else if ( customContent ) {
+		content = getImgURL( customContent );
 	}
 	const imgURL = isURL( content ) ? content : '';
 
@@ -148,31 +149,13 @@ export default function Edit( {
 			<InspectorControls>
 				<PanelBody title={ __( 'Content Settings', 'feed-block' ) }>
 					<CustomTagSelect
-						custom={ custom }
+						elements={ xmlElements }
+						withAttributes
 						onChange={ ( newCustomTag ) =>
 							setAttributes( { customTag: newCustomTag } )
 						}
 						selected={ customTag }
 					/>
-					{ /*
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __(
-							'Use tag contents as image URL',
-							'feed-block'
-						) }
-						description={ __(
-							'If checked, the full text within the tag will be used as the image URL.',
-							'feed-block'
-						) }
-						checked={ urlFromContent }
-						onChange={ ( nextUrlFromContent ) => {
-							setAttributes( {
-								urlFromContent: nextUrlFromContent,
-							} );
-						} }
-					/>
-					*/ }
 				</PanelBody>
 				<PanelBody title={ __( 'Link Settings', 'feed-block' ) }>
 					<ToggleControl
@@ -322,7 +305,7 @@ export default function Edit( {
 			<figure { ...blockProps }>
 				<img
 					className={ borderProps.className }
-					src={ image }
+					src={ imgURL }
 					alt=""
 					style={ imageStyles }
 				/>

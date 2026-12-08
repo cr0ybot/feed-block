@@ -53,7 +53,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		displayFormat: providedDisplayFormat,
 		dateType,
 	} = attributes;
-	const { 'feed-block/item/custom': custom } = context;
+	const { 'feed-block/item/_xml_elements': xmlElements } = context;
 
 	const [ siteDateFormat ] = useEntityProp( 'root', 'site', 'date_format' );
 	const [ siteTimeFormat ] = useEntityProp( 'root', 'site', 'time_format' );
@@ -65,7 +65,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		: false;
 	const content =
 		customTag.length === 2
-			? custom[ customTag[ 0 ] ][ customTag[ 1 ] ]
+			? xmlElements?.[ customTag[ 0 ] ]?.[ customTag[ 1 ] ]?.content
 			: context?.[
 					`feed-block/item/${ customTagname || 'date_published' }`
 				];
@@ -147,7 +147,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 			<InspectorControls>
 				<PanelBody title={ __( 'Content Settings', 'feed-block' ) }>
 					<CustomTagSelect
-						custom={ custom }
+						elements={ xmlElements }
 						additional={ [ 'date_published', 'date_modified' ] }
 						noOption={ false }
 						onChange={ ( newCustomTag ) =>

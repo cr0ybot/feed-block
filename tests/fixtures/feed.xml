@@ -24,6 +24,7 @@
 			<itunes:image href="https://example.com/itunes.jpg"/>
 			<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg" length="1000"/>
 			<custom:subtitle>Custom subtitle</custom:subtitle>
+			<custom:thumbnail url="https://example.com/custom-thumbnail.jpg" width="100"/>
 			<custom:published>2026-12-04 08:30:00</custom:published>
 			<custom:body><![CDATA[<p>Hi <IMG src="https://example.com/upper.jpg"> there<img src="https://example.com/lower.jpg"/></p>]]></custom:body>
 		</item>

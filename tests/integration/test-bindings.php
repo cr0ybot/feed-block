@@ -23,19 +23,24 @@ class Test_Bindings extends Feed_Test_Case {
 	}
 
 	/**
-	 * Serialize a block bound to a feed item field.
+	 * Serialize a block bound to feed or feed item fields.
 	 *
 	 * @param string $name     Block name, without the core namespace.
-	 * @param array  $bindings Field binding arguments keyed by attribute name.
+	 * @param array  $bindings Field binding arguments keyed by attribute name, or
+	 *                         full bindings with their own source.
 	 * @param string $html     Block HTML.
+	 * @param string $source   Block bindings source name.
 	 *
 	 * @return string
 	 */
-	protected function bound_block( $name, $bindings, $html ) {
+	protected function bound_block( $name, $bindings, $html, $source = 'feed-block/item' ) {
 		$bindings = array_map(
-			function ( $args ) {
+			function ( $args ) use ( $source ) {
+				if ( isset( $args['source'] ) ) {
+					return $args;
+				}
 				return array(
-					'source' => 'feed-block/item',
+					'source' => $source,
 					'args'   => $args,
 				);
 			},
@@ -95,7 +100,7 @@ class Test_Bindings extends Feed_Test_Case {
 	 */
 	public function test_paragraph_custom_tag() {
 		$args = array(
-			'field'     => 'custom',
+			'field'     => '_xml_elements',
 			'namespace' => 'https://example.com/custom',
 			'tag'       => 'subtitle',
 		);
@@ -123,21 +128,51 @@ class Test_Bindings extends Feed_Test_Case {
 	}
 
 	/**
-	 * Buttons can link to the item with the feed's link target.
+	 * Image URLs can be bound to a custom tag attribute.
+	 */
+	public function test_image_custom_tag_attribute() {
+		$args  = array(
+			'field'     => '_xml_elements',
+			'namespace' => 'https://example.com/custom',
+			'tag'       => 'thumbnail',
+			'attribute' => 'url',
+		);
+		$block = $this->bound_block( 'image', array( 'url' => $args ), '<figure class="wp-block-image"><img alt=""/></figure>' );
+
+		$this->assertStringContainsString( 'src="https://example.com/custom-thumbnail.jpg"', $this->render_feed( $block ) );
+	}
+
+	/**
+	 * Buttons can link to the item with the Feed Loop's link settings.
 	 */
 	public function test_button() {
 		$block = $this->bound_block(
 			'button',
 			array(
 				'url'        => array( 'field' => 'url' ),
-				'linkTarget' => array( 'field' => 'link_target' ),
+				'linkTarget' => array(
+					'source' => 'feed-block/settings',
+					'args'   => array( 'field' => 'itemLinkTarget' ),
+				),
+				'rel'        => array(
+					'source' => 'feed-block/settings',
+					'args'   => array( 'field' => 'itemLinkRel' ),
+				),
 			),
 			'<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Read</a></div>'
 		);
-		$html  = $this->render_feed( $block, 1, array( 'itemLinkTarget' => '_blank' ) );
+		$html  = $this->render_feed(
+			$block,
+			1,
+			array(
+				'itemLinkTarget' => '_blank',
+				'itemLinkRel'    => 'nofollow',
+			)
+		);
 
 		$this->assertStringContainsString( 'href="https://example.com/itunes"', $html );
 		$this->assertStringContainsString( 'target="_blank"', $html );
+		$this->assertStringContainsString( 'rel="nofollow"', $html );
 	}
 
 	/**
@@ -147,7 +182,7 @@ class Test_Bindings extends Feed_Test_Case {
 		$atts = wp_json_encode( array( 'feedURL' => self::URL ) );
 		$html = do_blocks(
 			"<!-- wp:feed-block/feed {$atts} --><div class=\"wp-block-feed-block-feed\">"
-			. $this->bound_block( 'heading', array( 'content' => array( 'field' => 'feed_title' ) ), '<h2 class="wp-block-heading"></h2>' )
+			. $this->bound_block( 'heading', array( 'content' => array( 'field' => 'title' ) ), '<h2 class="wp-block-heading"></h2>', 'feed-block/feed' )
 			. '</div><!-- /wp:feed-block/feed -->'
 		);
 

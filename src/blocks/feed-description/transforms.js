@@ -17,9 +17,12 @@ const transforms = {
 			transform: ( { textAlign } ) =>
 				createBlock( 'core/paragraph', {
 					...getTextAlignAttributes( 'core/paragraph', textAlign ),
-					...getBindingAttributes( {
-						content: { field: 'feed_description' },
-					} ),
+					...getBindingAttributes(
+						{
+							content: { field: 'description' },
+						},
+						'feed-block/feed'
+					),
 				} ),
 		},
 	],

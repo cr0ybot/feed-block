@@ -7,6 +7,7 @@
 
 use function FeedBlock\Util\get_block_border_attributes;
 use function FeedBlock\Util\get_block_feed_item_image_overlay_element_markup;
+use function FeedBlock\Util\get_custom_tag_attribute;
 use function FeedBlock\Util\get_custom_tag_content;
 use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_img_url;
@@ -20,17 +21,18 @@ use function FeedBlock\Util\get_item_link_attributes;
  * @var \WP_Block $block      Block instance.
  */
 
-$custom_tag     = is_array( $attributes['customTag'] ) && count( $attributes['customTag'] ) === 2 ? $attributes['customTag'] : false;
+// A third value selects one of the tag's attributes instead of its content.
+$custom_tag     = is_array( $attributes['customTag'] ) && in_array( count( $attributes['customTag'] ), array( 2, 3 ), true ) ? $attributes['customTag'] : false;
 $custom_tagname = $custom_tag ? $custom_tag[1] : false;
-$custom_content = $custom_tag ? get_custom_tag_content( $block->context, $custom_tag ) : false;
+$is_attribute   = $custom_tag && 3 === count( $custom_tag );
+$custom_content = $custom_tag && ! $is_attribute ? get_custom_tag_content( $block->context, $custom_tag ) : false;
+$custom_url     = $is_attribute ? get_custom_tag_attribute( $block->context, $custom_tag ) : false;
 
 $img_url = '';
-if ( $custom_content ) {
-	if ( $attributes['urlFromContent'] ) {
-		$img_url = $custom_content;
-	} else {
-		$img_url = get_img_url( $custom_content );
-	}
+if ( $custom_url ) {
+	$img_url = $custom_url;
+} elseif ( $custom_content ) {
+	$img_url = get_img_url( $custom_content );
 } else {
 	$img_url = $block->context['feed-block/item/image'];
 }

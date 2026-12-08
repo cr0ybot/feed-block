@@ -30,7 +30,7 @@ const transforms = {
 				createBlock( 'core/paragraph', {
 					...getTextAlignAttributes( 'core/paragraph', textAlign ),
 					...getBindingAttributes( {
-						content: getFieldArgs( 'content', customTag ),
+						content: getFieldArgs( 'content_text', customTag ),
 					} ),
 				} ),
 		},

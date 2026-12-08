@@ -193,6 +193,17 @@ class Test_Render extends Feed_Test_Case {
 	}
 
 	/**
+	 * Images can come from a custom tag attribute, falling back to the default
+	 * image for items without it.
+	 */
+	public function test_image_custom_tag_attribute() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-image {"customTag":["https://example.com/custom","thumbnail","url"]} /-->', array( 'itemsToShow' => 2 ) );
+
+		$this->assertStringContainsString( 'src="https://example.com/custom-thumbnail.jpg"', $html );
+		$this->assertStringContainsString( 'src="https://example.com/enclosure.jpg"', $html );
+	}
+
+	/**
 	 * Summaries are escaped and can be trimmed with a read more link.
 	 */
 	public function test_summary() {

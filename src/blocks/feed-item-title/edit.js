@@ -23,7 +23,7 @@ export default function Edit( {
 	attributes: { customTag, level, textAlign, isLink },
 	setAttributes,
 	context: {
-		'feed-block/item/custom': custom,
+		'feed-block/item/_xml_elements': xmlElements,
 		'feed-block/item/title': title,
 		'feed-block/item/url': url,
 		'feed-block/itemLinkRel': rel,
@@ -47,7 +47,7 @@ export default function Edit( {
 	// Set up title content.
 	const customContent =
 		customTag.length === 2
-			? custom[ customTag[ 0 ] ][ customTag[ 1 ] ]
+			? xmlElements?.[ customTag[ 0 ] ]?.[ customTag[ 1 ] ]?.content
 			: title;
 	const content =
 		customContent && customContent !== ''
@@ -92,7 +92,7 @@ export default function Edit( {
 			<InspectorControls>
 				<PanelBody title={ __( 'Content Settings', 'feed-block' ) }>
 					<CustomTagSelect
-						custom={ custom }
+						elements={ xmlElements }
 						onChange={ ( newCustomTag ) =>
 							setAttributes( { customTag: newCustomTag } )
 						}

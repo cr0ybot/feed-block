@@ -1,5 +1,6 @@
 /**
- * Block bindings source for showing feed and feed item data in core blocks.
+ * Block bindings sources for showing feed and feed item data in core blocks.
+ * Field names follow the JSON Feed keys of the feed data.
  */
 
 import { registerBlockBindingsSource } from '@wordpress/blocks';
@@ -8,70 +9,64 @@ import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../store';
 import { getPlainText } from '../utils/get-plain-text';
 
-const FEED_FIELDS = [
-	{ field: 'feed_title', label: __( 'Feed title', 'feed-block' ) },
-	{
-		field: 'feed_description',
-		label: __( 'Feed description', 'feed-block' ),
-	},
-	{ field: 'feed_link', label: __( 'Feed website URL', 'feed-block' ) },
-	{ field: 'feed_icon', label: __( 'Feed image URL', 'feed-block' ) },
-];
-
-const FIELDS = [
+const ITEM_FIELDS = [
 	{ field: 'title', label: __( 'Title', 'feed-block' ) },
 	{ field: 'summary', label: __( 'Summary', 'feed-block' ) },
-	{ field: 'content', label: __( 'Content (plain text)', 'feed-block' ) },
+	{
+		field: 'content_text',
+		label: __( 'Content (plain text)', 'feed-block' ),
+	},
 	{ field: 'url', label: __( 'Link URL', 'feed-block' ) },
 	{ field: 'image', label: __( 'Image URL', 'feed-block' ) },
 	{ field: 'author', label: __( 'Author', 'feed-block' ) },
+	{ field: 'authors', label: __( 'Authors', 'feed-block' ) },
 	{ field: 'date_published', label: __( 'Published date', 'feed-block' ) },
 	{ field: 'date_modified', label: __( 'Modified date', 'feed-block' ) },
-	{ field: 'link_rel', label: __( 'Link rel', 'feed-block' ) },
-	{ field: 'link_target', label: __( 'Link target', 'feed-block' ) },
+];
+
+const FEED_FIELDS = [
+	{ field: 'title', label: __( 'Title', 'feed-block' ) },
+	{ field: 'description', label: __( 'Description', 'feed-block' ) },
+	{ field: 'home_page_url', label: __( 'Website URL', 'feed-block' ) },
+	{ field: 'feed_url', label: __( 'Feed URL', 'feed-block' ) },
+	{ field: 'icon', label: __( 'Image URL', 'feed-block' ) },
+	{ field: 'author', label: __( 'Author', 'feed-block' ) },
+	{ field: 'authors', label: __( 'Authors', 'feed-block' ) },
+];
+
+const SETTINGS_FIELDS = [
+	{ field: 'itemLinkRel', label: __( 'Item link rel', 'feed-block' ) },
+	{ field: 'itemLinkTarget', label: __( 'Item link target', 'feed-block' ) },
 ];
 
 /**
- * Gets a feed-level field value, mirroring FeedBlock\Bindings\get_feed_field().
+ * Gets author names, mirroring FeedBlock\Bindings\get_author_names().
  *
- * @param {string}  field Field name without the `feed_` prefix.
- * @param {?Object} feed  Feed JSON.
+ * @param {Object}  data  Feed or feed item data.
+ * @param {boolean} first Whether to get only the first author, preferring the
+ *                        JSON Feed 1.0 `author` object if there is one.
  *
- * @return {string|null} Field value, or null if the feed isn't loaded or the
- *                        field is unknown.
+ * @return {string} Author names separated by commas.
  */
-function getFeedField( field, feed ) {
-	if ( ! feed ) {
-		return null;
+function getAuthorNames( data, first = false ) {
+	if ( first && data.author?.name ) {
+		return String( data.author.name );
 	}
-
-	switch ( field ) {
-		case 'title':
-		case 'description':
-			return getPlainText( feed[ field ] );
-		case 'link':
-			return String( feed.feed_url ?? '' );
-		case 'icon':
-			return String( feed.icon ?? '' );
-	}
-
-	return null;
+	const names = ( data.authors ?? [] )
+		.map( ( author ) => author?.name )
+		.filter( Boolean );
+	return first ? String( names[ 0 ] ?? '' ) : names.join( ', ' );
 }
 
 /**
- * Gets a field value, mirroring FeedBlock\Bindings\get_field().
+ * Gets a feed item field value, mirroring FeedBlock\Bindings\get_item_field().
  *
- * @param {Object}  args    Binding arguments.
- * @param {Object}  context Block context.
- * @param {?Object} feed    Feed JSON, for feed-level fields.
+ * @param {Object} args    Binding arguments.
+ * @param {Object} context Block context.
  *
  * @return {string|null} Field value, or null if the item or field is missing.
  */
-export function getField( args, context, feed = null ) {
-	if ( args?.field?.startsWith( 'feed_' ) ) {
-		return getFeedField( args.field.slice( 5 ), feed );
-	}
-
+export function getItemField( args, context ) {
 	const item = context?.[ 'feed-block/item' ];
 	if ( ! item ) {
 		return null;
@@ -84,103 +79,209 @@ export function getField( args, context, feed = null ) {
 		case 'image':
 		case 'date_published':
 		case 'date_modified':
+		case 'content_text':
 			return String( item[ args.field ] ?? '' );
-		case 'content':
-			return String( item.content_text ?? '' );
 		case 'author':
-			return String( item.authors?.[ 0 ]?.name ?? '' );
-		case 'link_rel':
-			return String( context[ 'feed-block/itemLinkRel' ] ?? '' );
-		case 'link_target':
-			return String( context[ 'feed-block/itemLinkTarget' ] ?? '' );
-		case 'custom':
+			return getAuthorNames( item, true );
+		case 'authors':
+			return getAuthorNames( item );
+		case '_xml_elements': {
 			if ( ! args.namespace || ! args.tag ) {
 				return null;
 			}
-			return getPlainText(
-				item.custom?.[ args.namespace ]?.[ args.tag ]
-			);
+			const element =
+				item._xml_elements?.[ args.namespace ]?.[ args.tag ];
+			if ( args.attribute ) {
+				return String( element?.attributes?.[ args.attribute ] ?? '' );
+			}
+			return getPlainText( element?.content );
+		}
 	}
 
 	return null;
 }
 
 /**
- * Gets the label for a binding, shown when there is no feed item to preview.
+ * Gets a feed field value, mirroring FeedBlock\Bindings\get_feed_field().
  *
- * @param {Object} args Binding arguments.
+ * @param {Object}  args Binding arguments.
+ * @param {?Object} feed Feed data.
+ *
+ * @return {string|null} Field value, or null if the feed isn't loaded or the
+ *                        field is unknown.
+ */
+export function getFeedField( args, feed ) {
+	if ( ! feed ) {
+		return null;
+	}
+
+	switch ( args?.field ) {
+		case 'title':
+		case 'description':
+			return getPlainText( feed[ args.field ] );
+		case 'home_page_url':
+		case 'feed_url':
+		case 'icon':
+			return String( feed[ args.field ] ?? '' );
+		case 'author':
+			return getAuthorNames( feed, true );
+		case 'authors':
+			return getAuthorNames( feed );
+	}
+
+	return null;
+}
+
+/**
+ * Gets a Feed Loop setting, mirroring FeedBlock\Bindings\get_settings_field().
+ *
+ * @param {Object} args    Binding arguments.
+ * @param {Object} context Block context.
+ *
+ * @return {string|null} Setting value, or null outside of a Feed Loop or for an
+ *                        unknown field.
+ */
+export function getSettingsField( args, context ) {
+	if ( ! SETTINGS_FIELDS.some( ( { field } ) => field === args?.field ) ) {
+		return null;
+	}
+	const value = context?.[ `feed-block/${ args.field }` ];
+	return value === undefined || value === null ? null : String( value );
+}
+
+/**
+ * Gets the label for a binding, shown when there is no data to preview.
+ *
+ * @param {Object[]} fields Fields of the binding's source.
+ * @param {Object}   args   Binding arguments.
  *
  * @return {string} Label.
  */
-function getLabel( args ) {
-	if ( args?.field === 'custom' ) {
+function getLabel( fields, args ) {
+	if ( args?.field === '_xml_elements' ) {
+		if ( args.tag && args.attribute ) {
+			return `${ args.tag } › ${ args.attribute }`;
+		}
 		return args.tag || __( 'Custom tag', 'feed-block' );
 	}
 	return (
-		[ ...FIELDS, ...FEED_FIELDS ].find(
-			( { field } ) => field === args?.field
-		)?.label || __( 'Feed Item', 'feed-block' )
+		fields.find( ( { field } ) => field === args?.field )?.label ||
+		__( 'Feed', 'feed-block' )
 	);
 }
 
-const source = {
+/**
+ * Gets values for a source's bindings, using labels as placeholders.
+ *
+ * @param {Object}                    bindings Bindings keyed by attribute.
+ * @param {Object[]}                  fields   Fields of the source.
+ * @param {(args: Object) => ?string} getValue Gets a binding's value.
+ *
+ * @return {Object} Values keyed by attribute name.
+ */
+function getValues( bindings, fields, getValue ) {
+	return Object.fromEntries(
+		Object.entries( bindings ).map( ( [ attributeName, { args } ] ) => [
+			attributeName,
+			getValue( args ) ?? `<${ getLabel( fields, args ) }>`,
+		] )
+	);
+}
+
+const toField = ( { field, label } ) => ( {
+	label,
+	type: 'string',
+	args: { field },
+} );
+
+const itemSource = {
 	name: 'feed-block/item',
 	label: __( 'Feed Item', 'feed-block' ),
-	usesContext: [
-		'feed-block/feedURL',
-		'feed-block/item',
-		'feed-block/itemLinkRel',
-		'feed-block/itemLinkTarget',
-	],
-	getValues( { select, context, bindings } ) {
+	usesContext: [ 'feed-block/item' ],
+	getValues: ( { context, bindings } ) =>
+		getValues( bindings, ITEM_FIELDS, ( args ) =>
+			getItemField( args, context )
+		),
+};
+
+const feedSource = {
+	name: 'feed-block/feed',
+	label: __( 'Feed', 'feed-block' ),
+	usesContext: [ 'feed-block/feedURL' ],
+	getValues: ( { select, context, bindings } ) => {
 		const feedURL = context?.[ 'feed-block/feedURL' ];
 		const feed = feedURL ? select( STORE_NAME ).getFeed( feedURL ) : null;
-		const values = {};
-		for ( const [ attributeName, { args } ] of Object.entries(
-			bindings
-		) ) {
-			values[ attributeName ] =
-				getField( args, context, feed ) ?? `<${ getLabel( args ) }>`;
-		}
-		return values;
+		return getValues( bindings, FEED_FIELDS, ( args ) =>
+			getFeedField( args, feed )
+		);
 	},
+};
+
+const settingsSource = {
+	name: 'feed-block/settings',
+	label: __( 'Feed Loop Settings', 'feed-block' ),
+	usesContext: [ 'feed-block/itemLinkRel', 'feed-block/itemLinkTarget' ],
+	getValues: ( { context, bindings } ) =>
+		getValues( bindings, SETTINGS_FIELDS, ( args ) =>
+			getSettingsField( args, context )
+		),
 };
 
 // The field list format changed in WordPress 6.9, so older versions can only
 // bind through the code editor.
 if ( window.feedBlock?.hasBindingsFieldsList ) {
-	source.getFieldsList = ( { context } ) => {
-		const toField = ( { field, label } ) => ( {
-			label,
-			type: 'string',
-			args: { field },
-		} );
-
-		// Feed fields are available anywhere in a Feed Loop, item fields only in
-		// the Feed Item Template.
-		const fields = context?.[ 'feed-block/feedURL' ]
-			? FEED_FIELDS.map( toField )
-			: [];
-
+	itemSource.getFieldsList = ( { context } ) => {
 		const item = context?.[ 'feed-block/item' ];
 		if ( ! item ) {
-			return fields;
+			return [];
 		}
 
-		const custom = Object.entries( item.custom ?? {} ).flatMap(
+		const elements = Object.entries( item._xml_elements ?? {} ).flatMap(
 			( [ namespace, tags ] ) =>
-				Object.keys( tags ).map( ( tag ) => ( {
-					/* translators: %s: Custom feed tag name. */
-					label: sprintf( __( 'Custom tag: %s', 'feed-block' ), tag ),
-					type: 'string',
-					args: { field: 'custom', namespace, tag },
-				} ) )
+				Object.entries( tags ).flatMap( ( [ tag, element ] ) => [
+					{
+						label: sprintf(
+							/* translators: %s: Custom feed tag name. */
+							__( 'Custom tag: %s', 'feed-block' ),
+							tag
+						),
+						type: 'string',
+						args: { field: '_xml_elements', namespace, tag },
+					},
+					...Object.keys( element.attributes ?? {} ).map(
+						( attribute ) => ( {
+							label: sprintf(
+								/* translators: 1: Custom feed tag name, 2: Attribute name. */
+								__( 'Custom tag: %1$s › %2$s', 'feed-block' ),
+								tag,
+								attribute
+							),
+							type: 'string',
+							args: {
+								field: '_xml_elements',
+								namespace,
+								tag,
+								attribute,
+							},
+						} )
+					),
+				] )
 		);
 
-		return [ ...FIELDS.map( toField ), ...custom, ...fields ];
+		return [ ...ITEM_FIELDS.map( toField ), ...elements ];
 	};
+
+	feedSource.getFieldsList = ( { context } ) =>
+		context?.[ 'feed-block/feedURL' ] ? FEED_FIELDS.map( toField ) : [];
+
+	settingsSource.getFieldsList = ( { context } ) =>
+		context?.[ 'feed-block/itemLinkRel' ] !== undefined
+			? SETTINGS_FIELDS.map( toField )
+			: [];
 }
 
 if ( registerBlockBindingsSource ) {
-	registerBlockBindingsSource( source );
+	registerBlockBindingsSource( itemSource );
+	registerBlockBindingsSource( feedSource );
+	registerBlockBindingsSource( settingsSource );
 }

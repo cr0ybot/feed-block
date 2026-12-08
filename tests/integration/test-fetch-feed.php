@@ -33,7 +33,7 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 
 		$this->assertSame( 'Fixture Feed', $feed['title'] );
 		$this->assertSame( 'https://example.com/itunes.jpg', $items['iTunes image']['image'] );
-		$this->assertSame( '<figure><figcaption>Café ☕</figcaption></figure><p>Text </p>', $items['Content image']['content_html_noimg'] );
+		$this->assertSame( '<figure><figcaption>Café ☕</figcaption></figure><p>Text </p>', $items['Content image']['_content_html_noimg'] );
 		$this->assertArrayHasKey( "Ben & Jerry's Café", $items );
 	}
 
@@ -57,6 +57,22 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 
 		add_filter( 'feed_block_allow_site_url', '__return_true' );
 		$this->assertSame( 'Fixture Feed', get_feed( $url )['title'] );
+	}
+
+	/**
+	 * Filtered items with the old custom key trigger a notice.
+	 */
+	public function test_custom_key_doing_it_wrong() {
+		$this->setExpectedIncorrectUsage( 'feed_block_feed_item' );
+		add_filter(
+			'feed_block_feed_item',
+			function ( $item ) {
+				$item['custom'] = array();
+				return $item;
+			}
+		);
+
+		get_feed( self::URL );
 	}
 
 	/**

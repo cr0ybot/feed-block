@@ -46,7 +46,7 @@ The summary can be limited to a certain number of words, and can optionally incl
 
 The Feed Item Image block is used to display the primary image of a feed item. It is similar to the Post Featured Image block.
 
-The image can come from an `itunes:image` tag (in the case of a podcast feed), an image enclosure or `media:content` tag, a `media:thumbnail` tag, or the first HTML `img` tag in the primary content, in that order. You can also choose a different tag that includes an HTML `img` tag, though tags with `src` or `href` attributes are not yet supported.
+The image can come from an `itunes:image` tag (in the case of a podcast feed), an image enclosure or `media:content` tag, a `media:thumbnail` tag, or the first HTML `img` tag in the primary content, in that order. You can also choose a different tag that includes an HTML `img` tag, or one of a tag's attributes, like a `url` attribute.
 
 The image can optionally link to the feed item's URL, and includes other settings such as an optional overlay, aspect ratio, and border options.
 
@@ -88,7 +88,13 @@ The image can optionally link to the feed's website, and includes width and bord
 
 ## Block Bindings
 
-Core blocks inside the Feed Item Template can show feed item data, and core blocks anywhere in the Feed Loop can show data about the feed itself, with the `feed-block/item` [block bindings](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-bindings/) source. In WordPress 6.9 and later, connect a block attribute to a feed item field from the Attributes panel in the block settings. In earlier versions, add the binding in the code editor:
+Core blocks can show feed data with three [block bindings](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-bindings/) sources:
+
+* `feed-block/item` shows feed item data in blocks inside the Feed Item Template.
+* `feed-block/feed` shows data about the feed itself in blocks anywhere in the Feed Loop.
+* `feed-block/settings` shows the Feed Loop block's settings in blocks anywhere in the Feed Loop.
+
+In WordPress 6.9 and later, connect a block attribute to a field from the Attributes panel in the block settings. In earlier versions, add the binding in the code editor:
 
 ```html
 <!-- wp:heading {"metadata":{"bindings":{"content":{"source":"feed-block/item","args":{"field":"title"}}}}} -->
@@ -96,14 +102,23 @@ Core blocks inside the Feed Item Template can show feed item data, and core bloc
 <!-- /wp:heading -->
 ```
 
-Available fields:
+Fields of `feed-block/item` (names follow the [JSON Feed](https://www.jsonfeed.org/version/1.1/) keys):
 
-* `title`, `summary`, `content` (plain text), and `author`
+* `title`, `summary`, and `content_text`
 * `url` and `image`
 * `date_published` and `date_modified`, in ISO 8601 format for the Date block
-* `link_rel` and `link_target`, the Feed Loop block's link settings for the Button block
-* `custom`, the plain text content of a custom tag, with `namespace` (the namespace URL) and `tag` arguments
-* `feed_title`, `feed_description`, `feed_link` (the feed's website), and `feed_icon` (the feed's image), which work anywhere in the Feed Loop block
+* `author`, the first author's name, and `authors`, all authors' names separated by commas
+* `_xml_elements`, the plain text content of a namespaced RSS or Atom tag, with `namespace` (the namespace URL) and `tag` arguments, plus an optional `attribute` argument to use one of the tag's attributes instead
+
+Fields of `feed-block/feed`:
+
+* `title` and `description`
+* `home_page_url` (the feed's website), `feed_url`, and `icon` (the feed's image)
+* `author` and `authors`, like the item fields
+
+Fields of `feed-block/settings` (from the Feed Loop block's attributes):
+
+* `itemLinkRel` and `itemLinkTarget`, the item link settings, for the Button block's `rel` and `linkTarget`
 
 Which blocks and attributes can be bound depends on the WordPress version. For example, the Paragraph, Heading, Image, and Button blocks can be bound in all supported versions, and the Date block from 6.9.
 
@@ -146,5 +161,4 @@ npm run test:integration    # integration tests
 
 ## To Do
 
-* [ ] Add support for getting the image source from tag attributes.
 * [ ] Add support for displaying enclosure media (audio/video).

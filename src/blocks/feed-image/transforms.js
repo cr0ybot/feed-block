@@ -14,10 +14,13 @@ const transforms = {
 			transform: ( { width } ) =>
 				createBlock( 'core/image', {
 					width,
-					...getBindingAttributes( {
-						url: { field: 'feed_icon' },
-						alt: { field: 'feed_title' },
-					} ),
+					...getBindingAttributes(
+						{
+							url: { field: 'icon' },
+							alt: { field: 'title' },
+						},
+						'feed-block/feed'
+					),
 				} ),
 		},
 	],
