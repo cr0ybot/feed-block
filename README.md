@@ -174,6 +174,19 @@ wp.hooks.addFilter(
 
 Which blocks and attributes can be bound depends on the WordPress version. For example, the Paragraph, Heading, Image, and Button blocks can be bound in all supported versions, and the Date block from 6.9.
 
+## Feed Data
+
+Every feed is converted to the shape of a [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/), which the blocks and block bindings read from. URLs ending in `.json` are read as a JSON Feed first, and other URLs as RSS or Atom first. If that fails, the other format is tried.
+
+JSON Feed content is sanitized like post content, and JSON Feed 1.0 `author` objects are converted to `authors` lists. Feed and item keys that start with an underscore (extensions) are kept as they are, see [Extensions](#extensions).
+
+The plugin adds a few keys of its own to feed items:
+
+* `_content_html_noimg`, the content with its images removed
+* `_xml_elements`, the namespaced tags of RSS and Atom items, keyed by namespace URL and tag name, each with its `content` and `attributes`
+
+The `feed_block_feed_item` and `feed_block_feed` filters change the item and feed arrays before they're cached. Their second argument is the SimplePie item or feed for RSS and Atom, or the decoded JSON Feed item or feed.
+
 ## Caching
 
 Parsed feeds are cached in a transient for as long as WordPress caches feeds, 12 hours unless changed with the `wp_feed_cache_transient_lifetime` filter. To cache them for a different time, use the `feed_block_cache_lifetime` filter:
