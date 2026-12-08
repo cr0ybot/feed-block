@@ -8,6 +8,15 @@
 	},
 	"license": "GPL-3.0-or-later",
 	"main": "build/index.js",
+	"files": [
+		"build",
+		"includes",
+		"lib",
+		"feed-block.php",
+		"readme.txt",
+		"README.md",
+		"LICENSE"
+	],
 	"scripts": {
 		"build": "wp-scripts build --webpack-copy-php",
 		"start": "wp-scripts start --webpack-copy-php",

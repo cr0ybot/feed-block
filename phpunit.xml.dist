@@ -15,6 +15,7 @@
 	<coverage>
 		<include>
 			<directory suffix=".php">./includes/</directory>
+			<directory suffix=".php">./lib/</directory>
 		</include>
 	</coverage>
 </phpunit>

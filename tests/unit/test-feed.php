@@ -125,7 +125,7 @@ class Test_Feed extends Test_Case {
 		$this->expect_fetch();
 		$feed = get_feed( self::URL );
 
-		$this->assertSame( $feed, $this->cache[ \FeedBlock\Feed\CACHE_GROUP ][ self::URL ] );
+		$this->assertSame( $feed, $this->cache[ \FeedBlock\Feed_Reader::CACHE_GROUP ][ self::URL ] );
 		$this->assertSame( $feed, get_feed( self::URL ) );
 	}
 

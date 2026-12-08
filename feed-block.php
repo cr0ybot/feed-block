@@ -20,6 +20,22 @@
 
 namespace FeedBlock;
 
+// Composer's autoloader isn't shipped, so classes in lib/ are loaded here
+// (PSR-4).
+spl_autoload_register(
+	function ( $class_name ) {
+		$prefix = __NAMESPACE__ . '\\';
+		if ( 0 !== strpos( $class_name, $prefix ) ) {
+			return;
+		}
+
+		$file = __DIR__ . '/lib/' . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
+		if ( is_readable( $file ) ) {
+			require $file;
+		}
+	}
+);
+
 // Import includes.
 require_once __DIR__ . '/includes/util.php';
 require_once __DIR__ . '/includes/feed.php';

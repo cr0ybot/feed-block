@@ -6,7 +6,7 @@
  * @package feed-block
  */
 
-// Composer loads WP_Mock and SimplePie.
+// Composer loads WP_Mock, SimplePie, and the plugin classes in lib/.
 require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
 
 // WordPress runs in UTC regardless of the server timezone.

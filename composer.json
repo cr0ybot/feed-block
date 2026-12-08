@@ -18,6 +18,11 @@
 	"require": {
 		"php": ">=7.4"
 	},
+	"autoload": {
+		"psr-4": {
+			"FeedBlock\\": "lib/"
+		}
+	},
 	"config": {
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true
