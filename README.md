@@ -2,7 +2,7 @@
 
 # Feed Loop Block
 
-Advanced RSS and Atom feed block with configurable child blocks for the WordPress Gutenberg editor, similar to the Query Loop block.
+Advanced feed block for RSS, Atom, and JSON Feed, with configurable child blocks for the WordPress Gutenberg editor, similar to the Query Loop block.
 
 This plugin supports [Git Updater](https://github.com/afragen/git-updater) for updating the plugin from [GitHub releases](https://github.com/cr0ybot/feed-block/releases). Branch switching is not currently supported, since there are assets that need to be built for each release.
 
@@ -10,7 +10,7 @@ This plugin supports [Git Updater](https://github.com/afragen/git-updater) for u
 
 ### Feed Loop
 
-The Feed Loop block is the main block that is used to display items from a feed. It is similar to the Query Loop block, but instead of querying posts from the WordPress database, it queries items from an RSS or Atom feed.
+The Feed Loop block is the main block that is used to display items from a feed. It is similar to the Query Loop block, but instead of querying posts from the WordPress database, it queries items from an RSS, Atom, or [JSON Feed](https://www.jsonfeed.org/).
 
 ### Feed Item Template
 

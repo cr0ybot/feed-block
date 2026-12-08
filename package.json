@@ -1,7 +1,7 @@
 {
 	"name": "feed-block",
 	"version": "0.5.0",
-	"description": "Advanced RSS and Atom feed block with configurable child blocks, similar to the Query Loop block.",
+	"description": "Advanced feed block for RSS, Atom, and JSON Feed, with configurable child blocks, similar to the Query Loop block.",
 	"author": {
 		"name": "Cory Hughart",
 		"url": "https://coryhughart.com"

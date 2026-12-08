@@ -40,7 +40,10 @@ export default function Edit( props ) {
 							__next40pxDefaultSize
 							__nextHasNoMarginBottom
 							className="wp-block-feed-block-feed__placeholder-input"
-							label={ __( 'Feed URL (RSS/Atom)', 'feed-block' ) }
+							label={ __(
+								'Feed URL (RSS, Atom, or JSON Feed)',
+								'feed-block'
+							) }
 							value={ feedURL }
 							onChange={ ( value ) =>
 								setAttributes( { feedURL: value } )

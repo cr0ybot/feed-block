@@ -8,7 +8,7 @@ Stable tag:        0.5.0
 License:           GPL-3.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-3.0.html
 
-Advanced RSS and Atom feed block with configurable child blocks, similar to the Query Loop block.
+Advanced feed block for RSS, Atom, and JSON Feed, with configurable child blocks, similar to the Query Loop block.
 
 
 == Description ==
