@@ -12,6 +12,11 @@
 			"type": "string",
 			"default": ""
 		},
+		"feedFormat": {
+			"type": "string",
+			"enum": [ "xml", "json" ],
+			"default": "xml"
+		},
 		"itemsToShow": {
 			"type": "number",
 			"default": 6
@@ -37,6 +42,7 @@
 	},
 	"providesContext": {
 		"feed-block/feedURL": "feedURL",
+		"feed-block/feedFormat": "feedFormat",
 		"feed-block/itemsToShow": "itemsToShow",
 		"feed-block/displayLayout": "displayLayout",
 		"feed-block/itemLinkRel": "itemLinkRel",

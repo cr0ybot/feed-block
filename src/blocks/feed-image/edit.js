@@ -22,10 +22,13 @@ import { useFeed } from '../../utils/use-feed';
 export default function Edit( {
 	attributes,
 	setAttributes,
-	context: { 'feed-block/feedURL': feedURL },
+	context: {
+		'feed-block/feedURL': feedURL,
+		'feed-block/feedFormat': feedFormat,
+	},
 } ) {
 	const { isLink, width } = attributes;
-	const { feed, isLoading } = useFeed( feedURL );
+	const { feed, isLoading } = useFeed( feedURL, feedFormat );
 	const blockProps = useBlockProps();
 	const borderProps = useBorderProps( attributes );
 

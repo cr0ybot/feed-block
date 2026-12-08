@@ -17,6 +17,9 @@ use function FeedBlock\Util\save_html_fragment;
  */
 abstract class Parser {
 
+	// Underscore keys the plugin adds to feed items, which aren't extensions.
+	const RESERVED_KEYS = array( '_xml_elements', '_content_html_noimg' );
+
 	/**
 	 * Loads the feed.
 	 *

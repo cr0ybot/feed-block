@@ -68,6 +68,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Breaking Change: The editor fetches feeds from the `feed-block/v1/feed` REST route, replacing the `feed_block_get_feed` AJAX action
 * Breaking Change: In the feed array, `feed_url` is now the feed's URL and `home_page_url` its website, as in JSON Feed
 * Breaking Change: In feed items, namespaced elements moved from `custom` to `_xml_elements` with their content and attributes, and `content_html_noimg` is now `_content_html_noimg`
+* Feature: JSON Feed support, for versions 1.0 and 1.1
 * Feature: Git Updater support for updating from GitHub releases
 * Feature: Feed Title, Feed Description, and Feed Image blocks for showing information about the feed
 * Feature: Feed block bindings source, for showing information about the feed in core blocks anywhere in the Feed Loop

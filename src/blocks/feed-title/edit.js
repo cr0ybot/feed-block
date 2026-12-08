@@ -22,11 +22,12 @@ export default function Edit( {
 	setAttributes,
 	context: {
 		'feed-block/feedURL': feedURL,
+		'feed-block/feedFormat': feedFormat,
 		'feed-block/itemLinkRel': rel,
 		'feed-block/itemLinkTarget': linkTarget,
 	},
 } ) {
-	const { feed } = useFeed( feedURL );
+	const { feed } = useFeed( feedURL, feedFormat );
 	const Tag = 0 === level ? 'p' : `h${ level }`;
 
 	const blockProps = useBlockProps( {

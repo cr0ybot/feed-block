@@ -7,7 +7,7 @@
 
 namespace FeedBlock\Blocks\FeedItemTemplate;
 
-use function FeedBlock\Feed\get_feed;
+use function FeedBlock\Feed\get_context_feed;
 
 /**
  * Variables provided by WordPress when rendering the block.
@@ -17,7 +17,7 @@ use function FeedBlock\Feed\get_feed;
  * @var \WP_Block $block      Block instance.
  */
 
-$feed = get_feed( $block->context['feed-block/feedURL'] );
+$feed = get_context_feed( $block->context );
 
 if ( is_wp_error( $feed ) ) {
 	if ( WP_DEBUG ) {
@@ -69,6 +69,7 @@ for ( $i = 0; $i < $block->context['feed-block/itemsToShow'] && $i < $item_count
 		array(
 			'feed-block/item'           => $feed['items'][ $i ],
 			'feed-block/feedURL'        => $block->context['feed-block/feedURL'],
+			'feed-block/feedFormat'     => $block->context['feed-block/feedFormat'] ?? 'xml',
 			'feed-block/itemLinkRel'    => $block->context['feed-block/itemLinkRel'],
 			'feed-block/itemLinkTarget' => $block->context['feed-block/itemLinkTarget'],
 		)

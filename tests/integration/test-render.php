@@ -82,6 +82,26 @@ class Test_Render extends Feed_Test_Case {
 	}
 
 	/**
+	 * JSON Feeds are rendered with the json format, in the item template and
+	 * in feed-level blocks.
+	 */
+	public function test_json_feed() {
+		$url = 'https://example.com/feed.json';
+		$this->add_feed( $url, 'feed-1.1.json' );
+
+		$html = $this->render_feed(
+			'<!-- wp:feed-block/feed-item-title /--><!-- wp:feed-block/feed-title /-->',
+			array(
+				'feedURL'    => $url,
+				'feedFormat' => 'json',
+			)
+		);
+
+		$this->assertStringContainsString( 'HTML content', $html );
+		$this->assertStringContainsString( 'JSON Fixture Feed', $html );
+	}
+
+	/**
 	 * Linked feed-level blocks link to the feed's website.
 	 */
 	public function test_linked_feed_blocks() {

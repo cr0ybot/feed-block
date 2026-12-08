@@ -8,6 +8,7 @@
 	"parent": [ "feed-block/feed" ],
 	"usesContext": [
 		"feed-block/feedURL",
+		"feed-block/feedFormat",
 		"feed-block/itemsToShow",
 		"feed-block/displayLayout",
 		"feed-block/itemLinkRel",

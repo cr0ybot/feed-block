@@ -8,7 +8,7 @@
 
 namespace FeedBlock\Bindings;
 
-use function FeedBlock\Feed\get_feed;
+use function FeedBlock\Feed\get_context_feed;
 use function FeedBlock\Util\get_plain_text;
 
 /**
@@ -29,7 +29,7 @@ function register_sources() {
 		array(
 			'label'              => _x( 'Feed', 'block bindings source', 'feed-block' ),
 			'get_value_callback' => __NAMESPACE__ . '\\get_feed_value',
-			'uses_context'       => array( 'feed-block/feedURL' ),
+			'uses_context'       => array( 'feed-block/feedURL', 'feed-block/feedFormat' ),
 		)
 	);
 	register_block_bindings_source(
@@ -128,12 +128,8 @@ function get_item_field( $source_args, $context ) {
  *                     field is unknown.
  */
 function get_feed_field( $source_args, $context ) {
-	if ( empty( $context['feed-block/feedURL'] ) ) {
-		return null;
-	}
-
-	$feed = get_feed( $context['feed-block/feedURL'] );
-	if ( is_wp_error( $feed ) ) {
+	$feed = get_context_feed( $context );
+	if ( ! $feed || is_wp_error( $feed ) ) {
 		return null;
 	}
 

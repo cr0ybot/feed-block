@@ -1,0 +1,21 @@
+{
+	"version": "https://jsonfeed.org/version/1",
+	"title": "JSON 1.0 Fixture Feed",
+	"home_page_url": "https://example.com/",
+	"icon": "https://example.com/icon.png",
+	"author": {
+		"name": "Old Author",
+		"url": "https://example.com/old"
+	},
+	"items": [
+		{
+			"id": "1",
+			"url": "https://example.com/old-item",
+			"title": "Old item",
+			"content_text": "Text",
+			"author": {
+				"name": "Old Item Author"
+			}
+		}
+	]
+}

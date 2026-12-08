@@ -21,13 +21,19 @@ function register_routes() {
 			'callback'            => __NAMESPACE__ . '\\get_feed_response',
 			'permission_callback' => __NAMESPACE__ . '\\can_get_feed',
 			'args'                => array(
-				'url' => array(
+				'url'    => array(
 					'description'       => __( 'Feed URL.', 'feed-block' ),
 					'type'              => 'string',
 					'format'            => 'uri',
 					'required'          => true,
 					// The uri format only sanitizes, so check it's a web URL.
 					'validate_callback' => __NAMESPACE__ . '\\is_web_url',
+				),
+				'format' => array(
+					'description' => __( 'Feed format, xml for RSS and Atom, or json for JSON Feed.', 'feed-block' ),
+					'type'        => 'string',
+					'enum'        => array( 'xml', 'json' ),
+					'default'     => 'xml',
 				),
 			),
 		)
@@ -67,7 +73,7 @@ function can_get_feed() {
  * @return array|\WP_Error Feed JSON, or an error with an HTTP status.
  */
 function get_feed_response( $request ) {
-	$feed = get_feed( $request['url'] );
+	$feed = get_feed( $request['url'], $request['format'] );
 
 	if ( is_wp_error( $feed ) ) {
 		// Refused URLs are valid but unprocessable, anything else is the feed's fault.

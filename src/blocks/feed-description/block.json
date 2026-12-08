@@ -6,7 +6,7 @@
 	"category": "widgets",
 	"description": "Displays the description of the feed, similar to the Site Tagline block.",
 	"ancestor": [ "feed-block/feed" ],
-	"usesContext": [ "feed-block/feedURL" ],
+	"usesContext": [ "feed-block/feedURL", "feed-block/feedFormat" ],
 	"attributes": {
 		"textAlign": {
 			"type": "string"

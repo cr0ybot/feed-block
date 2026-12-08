@@ -207,10 +207,15 @@ const itemSource = {
 const feedSource = {
 	name: 'feed-block/feed',
 	label: __( 'Feed', 'feed-block' ),
-	usesContext: [ 'feed-block/feedURL' ],
+	usesContext: [ 'feed-block/feedURL', 'feed-block/feedFormat' ],
 	getValues: ( { select, context, bindings } ) => {
 		const feedURL = context?.[ 'feed-block/feedURL' ];
-		const feed = feedURL ? select( STORE_NAME ).getFeed( feedURL ) : null;
+		const feed = feedURL
+			? select( STORE_NAME ).getFeed(
+					feedURL,
+					context[ 'feed-block/feedFormat' ] ?? 'xml'
+				)
+			: null;
 		return getValues( bindings, FEED_FIELDS, ( args ) =>
 			getFeedField( args, feed )
 		);

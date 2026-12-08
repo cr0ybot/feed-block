@@ -82,6 +82,7 @@ const MemoizedFeedItemTemplateBlockPreview = memo(
 export default function Edit( { clientId, context } ) {
 	const {
 		'feed-block/feedURL': feedURL,
+		'feed-block/feedFormat': feedFormat = 'xml',
 		'feed-block/itemsToShow': itemsToShow,
 		'feed-block/displayLayout': {
 			type: layoutType = 'flex',
@@ -106,12 +107,15 @@ export default function Edit( { clientId, context } ) {
 			const { getFeed, getFeedError, hasFinishedResolution } =
 				select( 'feed-block' );
 			return {
-				feed: getFeed( feedURL ),
-				error: getFeedError( feedURL ),
-				isLoading: ! hasFinishedResolution( 'getFeed', [ feedURL ] ),
+				feed: getFeed( feedURL, feedFormat ),
+				error: getFeedError( feedURL, feedFormat ),
+				isLoading: ! hasFinishedResolution( 'getFeed', [
+					feedURL,
+					feedFormat,
+				] ),
 			};
 		},
-		[ feedURL ]
+		[ feedURL, feedFormat ]
 	);
 
 	const itemContexts = useMemo( () => {

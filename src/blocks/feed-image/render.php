@@ -5,7 +5,7 @@
  * @package feed-block
  */
 
-use function FeedBlock\Feed\get_feed;
+use function FeedBlock\Feed\get_context_feed;
 use function FeedBlock\Util\get_block_border_attributes;
 use function FeedBlock\Util\get_html_attributes;
 use function FeedBlock\Util\get_item_link_attributes;
@@ -23,7 +23,7 @@ if ( empty( $block->context['feed-block/feedURL'] ) ) {
 	return;
 }
 
-$feed = get_feed( $block->context['feed-block/feedURL'] );
+$feed = get_context_feed( $block->context );
 if ( is_wp_error( $feed ) || empty( $feed['icon'] ) ) {
 	return;
 }

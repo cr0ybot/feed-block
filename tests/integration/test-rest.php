@@ -25,14 +25,18 @@ class Test_REST extends Feed_Test_Case {
 	/**
 	 * Request a feed from the route.
 	 *
-	 * @param string|null $url Feed URL, or null to leave it out.
+	 * @param string|null $url    Feed URL, or null to leave it out.
+	 * @param string|null $format Feed format, or null to leave it out.
 	 *
 	 * @return \WP_REST_Response
 	 */
-	protected function get_feed( $url ) {
+	protected function get_feed( $url, $format = null ) {
 		$request = new \WP_REST_Request( 'GET', '/feed-block/v1/feed' );
 		if ( null !== $url ) {
 			$request->set_param( 'url', $url );
+		}
+		if ( null !== $format ) {
+			$request->set_param( 'format', $format );
 		}
 		return rest_do_request( $request );
 	}
@@ -55,6 +59,18 @@ class Test_REST extends Feed_Test_Case {
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'Fixture Feed', $response->get_data()['title'] );
+	}
+
+	/**
+	 * JSON Feeds are read with the json format, which must be xml or json.
+	 */
+	public function test_format() {
+		$this->log_in( 'author' );
+		$this->add_feed( 'https://example.com/feed.json', 'feed-1.1.json' );
+
+		$this->assertSame( 'JSON Fixture Feed', $this->get_feed( 'https://example.com/feed.json', 'json' )->get_data()['title'] );
+		$this->assertSame( 502, $this->get_feed( 'https://example.com/feed.json' )->get_status() );
+		$this->assertSame( 400, $this->get_feed( self::URL, 'atom' )->get_status() );
 	}
 
 	/**

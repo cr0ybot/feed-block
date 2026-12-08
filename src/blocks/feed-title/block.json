@@ -8,6 +8,7 @@
 	"ancestor": [ "feed-block/feed" ],
 	"usesContext": [
 		"feed-block/feedURL",
+		"feed-block/feedFormat",
 		"feed-block/itemLinkRel",
 		"feed-block/itemLinkTarget"
 	],

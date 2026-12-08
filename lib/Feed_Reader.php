@@ -7,6 +7,7 @@
 
 namespace FeedBlock;
 
+use FeedBlock\Parser\JSON_Feed_Parser;
 use FeedBlock\Parser\SimplePie_Parser;
 
 use function FeedBlock\Util\is_site_url;
@@ -24,22 +25,27 @@ class Feed_Reader {
 	/**
 	 * Gets the transient name for a feed.
 	 *
-	 * @param string $url Feed URL.
+	 * @param string $url    Feed URL.
+	 * @param string $format Feed format, 'xml' or 'json'.
 	 *
 	 * @return string
 	 */
-	public static function get_cache_key( $url ) {
-		return 'feed_block_' . self::CACHE_VERSION . '_' . md5( $url );
+	public static function get_cache_key( $url, $format = 'xml' ) {
+		return 'feed_block_' . self::CACHE_VERSION . '_' . md5( "{$format}|{$url}" );
 	}
 
 	/**
 	 * Gets a feed.
 	 *
-	 * @param string $url Feed URL.
+	 * @param string $url    Feed URL.
+	 * @param string $format Feed format, 'xml' for RSS and Atom, or 'json' for
+	 *                       JSON Feed.
 	 *
 	 * @return array|\WP_Error
 	 */
-	public function get( $url ) {
+	public function get( $url, $format = 'xml' ) {
+		$format = 'json' === $format ? 'json' : 'xml';
+
 		/**
 		 * Filters whether feeds from this site's home or WordPress address are
 		 * allowed.
@@ -56,13 +62,14 @@ class Feed_Reader {
 			return new \WP_Error( 'feed_block_site_url', __( 'Adding a feed from this site\'s home page is not supported.', 'feed-block' ) );
 		}
 
-		$cache_key = self::get_cache_key( $url );
+		$cache_key = self::get_cache_key( $url, $format );
 		$cached    = get_transient( $cache_key );
 		if ( false !== $cached ) {
 			return $cached;
 		}
 
-		$feed = ( new SimplePie_Parser() )->parse( $url );
+		$parser = 'json' === $format ? new JSON_Feed_Parser() : new SimplePie_Parser();
+		$feed   = $parser->parse( $url );
 		if ( is_wp_error( $feed ) ) {
 			return $feed;
 		}

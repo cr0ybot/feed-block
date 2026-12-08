@@ -9,7 +9,7 @@
 
 namespace FeedBlock\Blocks\FeedNoResults;
 
-use function FeedBlock\Feed\get_feed;
+use function FeedBlock\Feed\get_context_feed;
 
 /**
  * Variables provided by WordPress when rendering the block.
@@ -19,7 +19,7 @@ use function FeedBlock\Feed\get_feed;
  * @var \WP_Block $block      Block instance.
  */
 
-$feed = get_feed( $block->context['feed-block/feedURL'] );
+$feed = get_context_feed( $block->context );
 
 // If there are feed items, do not render this block.
 if ( ( ! is_wp_error( $feed ) && ! empty( $feed['items'] ) ) ) {

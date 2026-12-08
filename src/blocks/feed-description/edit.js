@@ -17,9 +17,12 @@ import { useFeed } from '../../utils/use-feed';
 export default function Edit( {
 	attributes: { textAlign },
 	setAttributes,
-	context: { 'feed-block/feedURL': feedURL },
+	context: {
+		'feed-block/feedURL': feedURL,
+		'feed-block/feedFormat': feedFormat,
+	},
 } ) {
-	const { feed } = useFeed( feedURL );
+	const { feed } = useFeed( feedURL, feedFormat );
 
 	const blockProps = useBlockProps( {
 		className: classnames( {
