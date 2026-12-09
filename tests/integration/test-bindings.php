@@ -92,7 +92,8 @@ class Test_Bindings extends Feed_Test_Case {
 		$html = $this->render_feed( $this->bound_block( 'heading', array( 'content' => array( 'field' => 'title' ) ), '<h2 class="wp-block-heading"></h2>' ), 8 );
 
 		$this->assertStringContainsString( '<h2 class="wp-block-heading">iTunes image</h2>', $html );
-		$this->assertStringContainsString( '>Ben &amp; Jerry&#039;s Café</h2>', $html );
+		// Newer WordPress versions write the apostrophe as &#39;.
+		$this->assertMatchesRegularExpression( '/>Ben &amp; Jerry&#0?39;s Café<\/h2>/', $html );
 	}
 
 	/**
