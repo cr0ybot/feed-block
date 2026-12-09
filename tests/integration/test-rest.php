@@ -108,6 +108,19 @@ class Test_REST extends Feed_Test_Case {
 	}
 
 	/**
+	 * The editor fetches feeds again instead of getting a cached error.
+	 */
+	public function test_feed_errors_retried() {
+		$this->log_in( 'author' );
+		$url = 'https://example.com/missing.xml';
+
+		$this->assertSame( 502, $this->get_feed( $url )->get_status() );
+
+		$this->add_feed( $url, 'feed.xml' );
+		$this->assertSame( 200, $this->get_feed( $url )->get_status() );
+	}
+
+	/**
 	 * Request a feed's type from the detect route.
 	 *
 	 * @param string $url Feed URL.

@@ -65,13 +65,15 @@ class Feed_Reader {
 	/**
 	 * Gets a feed.
 	 *
-	 * @param string $url    Feed URL.
-	 * @param string $format Feed format, 'xml' for RSS and Atom, or 'json' for
-	 *                       JSON Feed.
+	 * @param string $url          Feed URL.
+	 * @param string $format       Feed format, 'xml' for RSS and Atom, or 'json'
+	 *                             for JSON Feed.
+	 * @param bool   $retry_errors Whether to fetch the feed again if it failed
+	 *                             recently, instead of returning the cached error.
 	 *
 	 * @return array|\WP_Error
 	 */
-	public function get( $url, $format = 'xml' ) {
+	public function get( $url, $format = 'xml', $retry_errors = false ) {
 		$format  = 'json' === $format ? 'json' : 'xml';
 		$allowed = self::check_url( $url );
 		if ( is_wp_error( $allowed ) ) {
@@ -80,17 +82,18 @@ class Feed_Reader {
 
 		$cache_key = self::get_cache_key( $url, $format );
 		$cached    = get_transient( $cache_key );
-		if ( false !== $cached ) {
+		if ( false !== $cached && ! ( $retry_errors && is_wp_error( $cached ) ) ) {
 			return $cached;
 		}
 
 		$parser = 'json' === $format ? new JSON_Feed_Parser() : new SimplePie_Parser();
 		$feed   = $parser->parse( $url );
-		if ( is_wp_error( $feed ) ) {
-			return $feed;
-		}
 
-		set_transient( $cache_key, $feed, $this->get_cache_lifetime( $url ) );
+		// Errors are cached too, so a failing feed isn't fetched on every page view.
+		$lifetime = is_wp_error( $feed ) ? $this->get_error_cache_lifetime( $url ) : $this->get_cache_lifetime( $url );
+		if ( $lifetime > 0 ) {
+			set_transient( $cache_key, $feed, $lifetime );
+		}
 
 		return $feed;
 	}
@@ -116,5 +119,26 @@ class Feed_Reader {
 		 * @param string $url      The feed URL.
 		 */
 		return (int) apply_filters( 'feed_block_cache_lifetime', $lifetime, $url );
+	}
+
+	/**
+	 * Gets how long a feed error is cached.
+	 *
+	 * @param string $url Feed URL.
+	 *
+	 * @return int Lifetime in seconds.
+	 */
+	protected function get_error_cache_lifetime( $url ) {
+		/**
+		 * Filters how long a feed error is cached before the feed is fetched
+		 * again. Editors fetching a feed in the block editor always retry.
+		 *
+		 * @since NEXT_VERSION
+		 *
+		 * @param int    $lifetime Lifetime in seconds, 0 to not cache errors.
+		 *                         Defaults to 10 minutes.
+		 * @param string $url      The feed URL.
+		 */
+		return (int) apply_filters( 'feed_block_error_cache_lifetime', 10 * MINUTE_IN_SECONDS, $url );
 	}
 }

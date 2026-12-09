@@ -91,9 +91,32 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 	}
 
 	/**
-	 * Errors are not cached.
+	 * Errors are cached briefly, so failing feeds aren't fetched on every page
+	 * view, unless retrying.
 	 */
-	public function test_error_is_not_cached() {
+	public function test_error_is_cached() {
+		$url = 'https://example.com/missing.xml';
+		$key = Feed_Reader::get_cache_key( $url );
+
+		$this->assertWPError( get_feed( $url ) );
+		$this->assertWPError( get_transient( $key ) );
+		$this->assertEqualsWithDelta( time() + 10 * MINUTE_IN_SECONDS, get_option( "_transient_timeout_{$key}" ), 5 );
+
+		$requests = count( $this->requests );
+		$this->assertWPError( get_feed( $url ) );
+		$this->assertCount( $requests, $this->requests );
+
+		$this->add_feed( $url, 'feed.xml' );
+		$this->assertSame( 'Fixture Feed', get_feed( $url, 'xml', true )['title'] );
+		$this->assertSame( 'Fixture Feed', get_feed( $url )['title'] );
+	}
+
+	/**
+	 * Caching errors can be turned off with a filter.
+	 */
+	public function test_error_cache_lifetime_filter() {
+		add_filter( 'feed_block_error_cache_lifetime', '__return_zero' );
+
 		$url = 'https://example.com/missing.xml';
 		get_feed( $url );
 
