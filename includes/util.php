@@ -240,6 +240,176 @@ function get_img_url( $html ) {
 }
 
 /**
+ * Gets the HTML allowed in feed content.
+ *
+ * Stricter than post content: no forms, embeds, or `class`, `id`, and `style`
+ * attributes, which third-party content could use to imitate or restyle the
+ * site.
+ *
+ * @return array[] Allowed tags and their attributes, in wp_kses() format.
+ */
+function get_allowed_html() {
+	$global = array(
+		'dir'   => true,
+		'lang'  => true,
+		'title' => true,
+	);
+	$cite   = array( 'cite' => true );
+	$edit   = array(
+		'cite'     => true,
+		'datetime' => true,
+	);
+	$cell   = array(
+		'colspan' => true,
+		'rowspan' => true,
+	);
+	$media  = array(
+		'controls' => true,
+		'loop'     => true,
+		'muted'    => true,
+		'preload'  => true,
+		'src'      => true,
+	);
+
+	$tags = array(
+		'a'          => array(
+			'href'     => true,
+			'hreflang' => true,
+			'rel'      => true,
+		),
+		'abbr'       => array(),
+		'address'    => array(),
+		'audio'      => $media,
+		'b'          => array(),
+		'bdi'        => array(),
+		'bdo'        => array(),
+		'blockquote' => $cite,
+		'br'         => array(),
+		'caption'    => array(),
+		'cite'       => array(),
+		'code'       => array(),
+		'col'        => array( 'span' => true ),
+		'colgroup'   => array( 'span' => true ),
+		'data'       => array( 'value' => true ),
+		'dd'         => array(),
+		'del'        => $edit,
+		'details'    => array( 'open' => true ),
+		'dfn'        => array(),
+		'div'        => array(),
+		'dl'         => array(),
+		'dt'         => array(),
+		'em'         => array(),
+		'figcaption' => array(),
+		'figure'     => array(),
+		'h1'         => array(),
+		'h2'         => array(),
+		'h3'         => array(),
+		'h4'         => array(),
+		'h5'         => array(),
+		'h6'         => array(),
+		'hr'         => array(),
+		'i'          => array(),
+		'img'        => array(
+			'alt'      => true,
+			'decoding' => true,
+			'height'   => true,
+			'loading'  => true,
+			'sizes'    => true,
+			'src'      => true,
+			'srcset'   => true,
+			'width'    => true,
+		),
+		'ins'        => $edit,
+		'kbd'        => array(),
+		'li'         => array( 'value' => true ),
+		'mark'       => array(),
+		'ol'         => array(
+			'reversed' => true,
+			'start'    => true,
+			'type'     => true,
+		),
+		'p'          => array(),
+		'picture'    => array(),
+		'pre'        => array(),
+		'q'          => $cite,
+		's'          => array(),
+		'samp'       => array(),
+		'small'      => array(),
+		'source'     => array(
+			'media'  => true,
+			'sizes'  => true,
+			'src'    => true,
+			'srcset' => true,
+			'type'   => true,
+		),
+		'span'       => array(),
+		'strong'     => array(),
+		'sub'        => array(),
+		'summary'    => array(),
+		'sup'        => array(),
+		'table'      => array(),
+		'tbody'      => array(),
+		'td'         => $cell,
+		'tfoot'      => array(),
+		'th'         => array_merge( $cell, array( 'scope' => true ) ),
+		'thead'      => array(),
+		'time'       => array( 'datetime' => true ),
+		'tr'         => array(),
+		'track'      => array(
+			'default' => true,
+			'kind'    => true,
+			'label'   => true,
+			'src'     => true,
+			'srclang' => true,
+		),
+		'u'          => array(),
+		'ul'         => array(),
+		'var'        => array(),
+		'video'      => array_merge(
+			$media,
+			array(
+				'height'      => true,
+				'playsinline' => true,
+				'poster'      => true,
+				'width'       => true,
+			)
+		),
+		'wbr'        => array(),
+	);
+
+	foreach ( $tags as $tag => $attributes ) {
+		$tags[ $tag ] = array_merge( $global, $attributes );
+	}
+
+	/**
+	 * Filters the HTML allowed in feed content.
+	 *
+	 * Applies when feeds are parsed, so cached feeds keep the HTML allowed when
+	 * they were fetched, and again when content is shown.
+	 *
+	 * @since NEXT_VERSION
+	 *
+	 * @param array[] $tags Allowed tags and their attributes, in the format of
+	 *                      wp_kses().
+	 */
+	return (array) apply_filters( 'feed_block_allowed_html', $tags );
+}
+
+/**
+ * Sanitizes feed HTML with the tags from get_allowed_html().
+ *
+ * @param string $html HTML from a feed.
+ *
+ * @return string
+ */
+function sanitize_html( $html ) {
+	// KSES keeps the text of script and style elements.
+	$html = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $html );
+
+	return wp_kses( $html, get_allowed_html() );
+}
+
+/**
  * Convert feed HTML to plain text, decoding all entities so encoded markup is
  * stripped too.
  *

@@ -8,6 +8,7 @@
 namespace FeedBlock\Parser;
 
 use function FeedBlock\Util\get_plain_text;
+use function FeedBlock\Util\sanitize_html;
 
 /**
  * Parses JSON Feed 1.0 and 1.1 feeds.
@@ -115,12 +116,11 @@ class JSON_Feed_Parser extends Parser {
 	 * @return array
 	 */
 	protected function get_item( $feed_item ) {
-		// Content isn't sanitized like SimplePie's, and may only be plain text.
+		// Content may only be plain text.
 		$html = $this->get_string( $feed_item, 'content_html' );
 		$text = $this->get_string( $feed_item, 'content_text' );
 		if ( '' !== $html ) {
-			// KSES keeps the text of script and style elements, as SimplePie doesn't.
-			$html = wp_kses_post( preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', $html ) );
+			$html = sanitize_html( $html );
 		} else {
 			$html = wpautop( esc_html( $text ) );
 		}

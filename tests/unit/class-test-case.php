@@ -28,6 +28,13 @@ abstract class Test_Case extends WP_Mock\Tools\TestCase {
 			}
 		);
 
+		// Sanitizing is covered by integration tests with the real wp_kses().
+		WP_Mock::userFunction( 'wp_kses' )->andReturnUsing(
+			function ( $html ) {
+				return $html;
+			}
+		);
+
 		WP_Mock::userFunction( 'esc_attr' )->andReturnUsing(
 			function ( $text ) {
 				return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
