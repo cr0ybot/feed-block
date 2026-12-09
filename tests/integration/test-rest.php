@@ -131,6 +131,7 @@ class Test_REST extends Feed_Test_Case {
 			array(
 				'type'   => 'rss',
 				'format' => 'xml',
+				'feeds'  => array(),
 			),
 			$this->detect( self::URL )->get_data()
 		);
@@ -138,10 +139,34 @@ class Test_REST extends Feed_Test_Case {
 			array(
 				'type'   => 'json',
 				'format' => 'json',
+				'feeds'  => array(),
 			),
 			$this->detect( 'https://example.com/feed.json' )->get_data()
 		);
 		$this->assertSame( array( self::URL, 'https://example.com/feed.json' ), $this->requests );
+	}
+
+	/**
+	 * Web pages are detected with the feeds they link to.
+	 */
+	public function test_detect_page() {
+		$this->log_in( 'author' );
+		$this->add_feed( 'https://example.com/blog/', 'page.html' );
+
+		$data = $this->detect( 'https://example.com/blog/' )->get_data();
+		$this->assertSame( 'html', $data['type'] );
+		$this->assertSame( 'xml', $data['format'] );
+		$this->assertSame(
+			array(
+				'https://example.com/feed/',
+				'https://example.com/comments/feed/',
+				'https://example.com/blog/atom.xml',
+				'https://example.com/blog/feed.json',
+				'https://example.com/feed-1.0.json',
+			),
+			wp_list_pluck( $data['feeds'], 'url' )
+		);
+		$this->assertSame( array( 'https://example.com/blog/' ), $this->requests );
 	}
 
 	/**

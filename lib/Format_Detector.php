@@ -9,7 +9,8 @@ namespace FeedBlock;
 
 /**
  * Detects whether a URL is an RSS, Atom, or JSON Feed from the start of its
- * response, for the editor to set the Feed Loop block's format.
+ * response, or which feeds a web page links to, for the editor to set the Feed
+ * Loop block's URL and format.
  *
  * @since NEXT_VERSION
  */
@@ -30,6 +31,8 @@ class Format_Detector {
 	 *                               that may link to a feed, or null if
 	 *                               unrecognized.
 	 *     @type string|null $format Feed format for the type, 'xml' or 'json'.
+	 *     @type array[]     $feeds  Feeds linked from a web page, see
+	 *                               get_links().
 	 * }
 	 */
 	public function detect( $url ) {
@@ -58,7 +61,8 @@ class Format_Detector {
 			);
 		}
 
-		$type    = self::get_type( wp_remote_retrieve_body( $response ), wp_remote_retrieve_header( $response, 'content-type' ) );
+		$body    = wp_remote_retrieve_body( $response );
+		$type    = self::get_type( $body, wp_remote_retrieve_header( $response, 'content-type' ) );
 		$formats = array(
 			'rss'  => 'xml',
 			'atom' => 'xml',
@@ -70,7 +74,71 @@ class Format_Detector {
 		return array(
 			'type'   => $type,
 			'format' => $formats[ $type ] ?? null,
+			'feeds'  => 'html' === $type ? self::get_links( $body, $url ) : array(),
 		);
+	}
+
+	/**
+	 * Gets the feeds a web page links to with `<link rel="alternate">` tags.
+	 *
+	 * Most JSON Feeds are still linked as `application/json`, which WordPress
+	 * also uses to link every page to the REST API, so REST API links are
+	 * skipped.
+	 *
+	 * @link https://www.jsonfeed.org/version/1.1/#discovery-a-name-discovery-a
+	 *
+	 * @param string $html     Web page, or its start.
+	 * @param string $base_url URL of the page, for resolving relative links.
+	 *
+	 * @return array[] {
+	 *     Linked feeds, in page order and without duplicates.
+	 *
+	 *     @type string      $url    Feed URL.
+	 *     @type string      $type   'rss', 'atom', or 'json'.
+	 *     @type string      $format Feed format for the type, 'xml' or 'json'.
+	 *     @type string|null $title  Link title, if any.
+	 * }
+	 */
+	public static function get_links( $html, $base_url ) {
+		$types = array(
+			'application/rss+xml'   => 'rss',
+			'application/atom+xml'  => 'atom',
+			'application/feed+json' => 'json',
+			'application/json'      => 'json',
+		);
+
+		$feeds     = array();
+		$processor = new \WP_HTML_Tag_Processor( (string) $html );
+		while ( $processor->next_tag( 'link' ) ) {
+			$rel = strtolower( (string) $processor->get_attribute( 'rel' ) );
+			if ( ! in_array( 'alternate', preg_split( '/\s+/', $rel ), true ) ) {
+				continue;
+			}
+
+			// Drops parameters like charset.
+			$mime = strtolower( trim( strtok( (string) $processor->get_attribute( 'type' ), ';' ) ) );
+			$href = trim( (string) $processor->get_attribute( 'href' ) );
+			if ( ! isset( $types[ $mime ] ) || '' === $href ) {
+				continue;
+			}
+
+			$url     = esc_url_raw( \WP_Http::make_absolute_url( $href, $base_url ), array( 'http', 'https' ) );
+			$is_rest = 'json' === $types[ $mime ] && preg_match( '#/wp-json/|[?&]rest_route=#', $url );
+			if ( '' === $url || $is_rest || isset( $feeds[ $url ] ) ) {
+				continue;
+			}
+
+			$title = trim( (string) $processor->get_attribute( 'title' ) );
+
+			$feeds[ $url ] = array(
+				'url'    => $url,
+				'type'   => $types[ $mime ],
+				'format' => 'json' === $types[ $mime ] ? 'json' : 'xml',
+				'title'  => '' === $title ? null : $title,
+			);
+		}
+
+		return array_values( $feeds );
 	}
 
 	/**

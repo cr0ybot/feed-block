@@ -71,7 +71,11 @@ abstract class Feed_Test_Case extends \WP_UnitTestCase {
 			);
 		}
 
-		$type = '.json' === substr( $this->feeds[ $url ], -5 ) ? 'application/feed+json' : 'application/rss+xml';
+		$types = array(
+			'json' => 'application/feed+json',
+			'html' => 'text/html',
+		);
+		$type  = $types[ pathinfo( $this->feeds[ $url ], PATHINFO_EXTENSION ) ] ?? 'application/rss+xml';
 
 		return array(
 			'headers'  => array( 'content-type' => "{$type}; charset=UTF-8" ),

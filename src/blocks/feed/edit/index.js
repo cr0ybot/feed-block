@@ -3,7 +3,7 @@
  */
 
 import apiFetch from '@wordpress/api-fetch';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { useBlockProps } from '@wordpress/block-editor';
 import {
 	Button,
@@ -25,15 +25,22 @@ const STATUS_ICONS = {
 	error: errorIcon,
 };
 
+const TYPE_LABELS = {
+	rss: __( 'RSS', 'feed-block' ),
+	atom: __( 'Atom', 'feed-block' ),
+	json: __( 'JSON Feed', 'feed-block' ),
+};
+
 /**
  * Gets the message shown for a detected feed type.
  *
- * @param {?string} type Detected type: rss, atom, json, html, or null.
+ * @param {?string} type     Detected type: rss, atom, json, html, or null.
+ * @param {boolean} hasFeeds Whether a web page links to feeds.
  *
  * @return {{status: string, text: string}} Message and its status: success,
  *                                          warning, or error.
  */
-function getDetectedMessage( type ) {
+function getDetectedMessage( type, hasFeeds = false ) {
 	switch ( type ) {
 		case 'rss':
 			return {
@@ -51,6 +58,15 @@ function getDetectedMessage( type ) {
 				text: __( 'This looks like a JSON Feed.', 'feed-block' ),
 			};
 		case 'html':
+			if ( hasFeeds ) {
+				return {
+					status: 'success',
+					text: __(
+						'This looks like a web page that links to these feeds:',
+						'feed-block'
+					),
+				};
+			}
 			return {
 				status: 'warning',
 				text: __(
@@ -90,13 +106,20 @@ export default function Edit( props ) {
 
 		let nextMessage;
 		try {
-			const { type, format } = await apiFetch( {
+			const {
+				type,
+				format,
+				feeds = [],
+			} = await apiFetch( {
 				path: addQueryArgs( '/feed-block/v1/detect', { url } ),
 			} );
 			if ( format && detectedURL.current === url ) {
 				setAttributes( { feedFormat: format } );
 			}
-			nextMessage = getDetectedMessage( type );
+			nextMessage = {
+				...getDetectedMessage( type, feeds.length > 0 ),
+				feeds,
+			};
 		} catch ( error ) {
 			nextMessage = { status: 'error', text: error.message };
 		}
@@ -105,6 +128,12 @@ export default function Edit( props ) {
 			setMessage( nextMessage );
 			setIsDetecting( false );
 		}
+	};
+
+	const onSelectFeed = ( feed ) => {
+		setAttributes( { feedURL: feed.url, feedFormat: feed.format } );
+		setMessage( getDetectedMessage( feed.type ) );
+		detectedURL.current = '';
 	};
 
 	const onSubmitFeedURL = ( event ) => {
@@ -159,6 +188,31 @@ export default function Edit( props ) {
 								/>
 								{ message.text }
 							</p>
+						) }
+						{ message?.feeds?.length > 0 && (
+							<ul className="wp-block-feed-block-feed__placeholder-feeds">
+								{ message.feeds.map( ( feed ) => (
+									<li key={ feed.url }>
+										<Button
+											size="compact"
+											variant="secondary"
+											onClick={ () =>
+												onSelectFeed( feed )
+											}
+										>
+											{ sprintf(
+												/* translators: 1: Feed title or URL, 2: Feed type, such as RSS. */
+												__(
+													'%1$s (%2$s)',
+													'feed-block'
+												),
+												feed.title || feed.url,
+												TYPE_LABELS[ feed.type ]
+											) }
+										</Button>
+									</li>
+								) ) }
+							</ul>
 						) }
 						<RadioControl
 							label={ __( 'Feed format', 'feed-block' ) }
