@@ -182,7 +182,7 @@ Every feed is converted to the shape of a [JSON Feed 1.1](https://www.jsonfeed.o
 
 The Feed Loop block's `feedFormat` attribute sets how the feed is read: `xml` for RSS and Atom (the default), or `json` for JSON Feed. When adding a feed URL, the **Detect** button checks the start of the URL's response and selects the matching format, which can still be changed by hand. If the URL is a web page, it lists the RSS, Atom, and JSON feeds linked from the page's `<link rel="alternate">` tags, and choosing one sets both the URL and the format. JSON links to the WordPress REST API are left out.
 
-JSON Feed content is sanitized like post content, and JSON Feed 1.0 `author` objects are converted to `authors` lists. Feed and item keys that start with an underscore (extensions) are kept as they are, see [Extensions](#extensions).
+JSON Feed 1.0 `author` objects are converted to `authors` lists. Feed and item keys that start with an underscore (extensions) are kept as they are, see [Extensions](#extensions).
 
 The plugin adds a few keys of its own to feed items:
 
@@ -190,6 +190,26 @@ The plugin adds a few keys of its own to feed items:
 * `_xml_elements`, the namespaced tags of RSS and Atom items, keyed by namespace URL and tag name, each with its `content` and `attributes`
 
 The `feed_block_feed_item` and `feed_block_feed` filters change the item and feed arrays before they're cached. Their second argument is the SimplePie item or feed for RSS and Atom, or the decoded JSON Feed item or feed.
+
+### Allowed HTML
+
+Feed content, including the content of namespaced elements, is sanitized with a list of allowed tags that's stricter than post content's. It has text formatting, links, lists, headings, quotes, code, tables, images, audio, and video, but no forms, embeds, or `class`, `id`, and `style` attributes. It's applied when feeds are parsed and again when Feed Item Content blocks are shown, in the editor too.
+
+To change it, use the `feed_block_allowed_html` filter, which takes an array in the format of [`wp_kses()`](https://developer.wordpress.org/reference/functions/wp_kses/):
+
+```php
+add_filter(
+	'feed_block_allowed_html',
+	function ( $tags ) {
+		// Keep classes on images, and remove videos.
+		$tags['img']['class'] = true;
+		unset( $tags['video'] );
+		return $tags;
+	}
+);
+```
+
+Cached feeds keep the HTML allowed when they were fetched, until the cache expires. The editor allows each attribute on any allowed tag, since DOMPurify can't allow attributes per tag, but feeds are sanitized on the server first.
 
 ## Caching
 

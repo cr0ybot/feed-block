@@ -68,6 +68,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Breaking Change: The editor fetches feeds from the `feed-block/v1/feed` REST route, replacing the `feed_block_get_feed` AJAX action
 * Breaking Change: In the feed array, `feed_url` is now the feed's URL and `home_page_url` its website, as in JSON Feed
 * Breaking Change: In feed items, namespaced elements moved from `custom` to `_xml_elements` with their content and attributes, and `content_html_noimg` is now `_content_html_noimg`
+* Breaking Change: Feed HTML is sanitized with a stricter list of allowed tags than post content, without forms, embeds, or `class`, `id`, and `style` attributes, adjustable with the `feed_block_allowed_html` filter
 * Feature: JSON Feed support, for versions 1.0 and 1.1
 * Feature: Detect whether a feed URL is an RSS, Atom, or JSON Feed when adding it to the Feed Loop block, or list the feeds a web page links to
 * Feature: Git Updater support for updating from GitHub releases
@@ -92,6 +93,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Fix: Linked Feed Item Title blocks not using custom tag content
 * Fix: Encoded markup and entities like &#039; showing in titles and summaries
 * Fix: Unescaped output in Feed Item Title and Summary blocks
+* Fix: Unsanitized custom tag HTML in the Feed Item Content block, in the editor and on the site
 * Fix: Feed Item Content blank after images were removed
 * Fix: Linked images ignoring the aspect ratio setting
 * Fix: No Results block never rendering on the front-end
