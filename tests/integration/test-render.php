@@ -321,6 +321,25 @@ class Test_Render extends Feed_Test_Case {
 	}
 
 	/**
+	 * Content is sanitized again when shown, in case filters added HTML.
+	 */
+	public function test_content_sanitized_on_render() {
+		add_filter(
+			'feed_block_feed_item',
+			function ( $item ) {
+				$item['content_html'] .= '<form action="https://example.com/phish"><button>Go</button></form>';
+				return $item;
+			}
+		);
+
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-content {"contentType":"html"} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( 'Go', $html );
+		$this->assertStringNotContainsString( '<form', $html );
+		$this->assertStringNotContainsString( '<button', $html );
+	}
+
+	/**
 	 * Items without the custom tag fall back to their default title.
 	 */
 	public function test_custom_tag_missing_from_item() {
