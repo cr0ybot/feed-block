@@ -12,6 +12,8 @@ This plugin supports [Git Updater](https://github.com/afragen/git-updater) for u
 
 The Feed Loop block is the main block that is used to display items from a feed. It is similar to the Query Loop block, but instead of querying posts from the WordPress database, it queries items from an RSS, Atom, or [JSON Feed](https://www.jsonfeed.org/).
 
+When adding a feed URL, choose whether it's an RSS/Atom feed or a JSON Feed, or click **Detect** to check.
+
 ### Feed Item Template
 
 The Feed Item Template block is used to display the layout of a single feed item. It is similar to the Post Template block, but instead of displaying a post, it displays a feed item.
@@ -176,7 +178,9 @@ Which blocks and attributes can be bound depends on the WordPress version. For e
 
 ## Feed Data
 
-Every feed is converted to the shape of a [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/), which the blocks and block bindings read from. URLs ending in `.json` are read as a JSON Feed first, and other URLs as RSS or Atom first. If that fails, the other format is tried.
+Every feed is converted to the shape of a [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/), which the blocks and block bindings read from.
+
+The Feed Loop block's `feedFormat` attribute sets how the feed is read: `xml` for RSS and Atom (the default), or `json` for JSON Feed. When adding a feed URL, the **Detect** button checks the start of the URL's response and selects the matching format, which can still be changed by hand.
 
 JSON Feed content is sanitized like post content, and JSON Feed 1.0 `author` objects are converted to `authors` lists. Feed and item keys that start with an underscore (extensions) are kept as they are, see [Extensions](#extensions).
 

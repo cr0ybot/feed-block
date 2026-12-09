@@ -7,12 +7,23 @@
 
 namespace FeedBlock\REST;
 
+use FeedBlock\Format_Detector;
+
 use function FeedBlock\Feed\get_feed;
 
 /**
- * Registers the feed-block/v1/feed route.
+ * Registers the feed-block/v1/feed and feed-block/v1/detect routes.
  */
 function register_routes() {
+	$url_arg = array(
+		'description'       => __( 'Feed URL.', 'feed-block' ),
+		'type'              => 'string',
+		'format'            => 'uri',
+		'required'          => true,
+		// The uri format only sanitizes, so check it's a web URL.
+		'validate_callback' => __NAMESPACE__ . '\\is_web_url',
+	);
+
 	register_rest_route(
 		'feed-block/v1',
 		'/feed',
@@ -21,20 +32,25 @@ function register_routes() {
 			'callback'            => __NAMESPACE__ . '\\get_feed_response',
 			'permission_callback' => __NAMESPACE__ . '\\can_get_feed',
 			'args'                => array(
-				'url'    => array(
-					'description'       => __( 'Feed URL.', 'feed-block' ),
-					'type'              => 'string',
-					'format'            => 'uri',
-					'required'          => true,
-					// The uri format only sanitizes, so check it's a web URL.
-					'validate_callback' => __NAMESPACE__ . '\\is_web_url',
-				),
+				'url'    => $url_arg,
 				'format' => array(
 					'description' => __( 'Feed format, xml for RSS and Atom, or json for JSON Feed.', 'feed-block' ),
 					'type'        => 'string',
 					'enum'        => array( 'xml', 'json' ),
 					'default'     => 'xml',
 				),
+			),
+		)
+	);
+	register_rest_route(
+		'feed-block/v1',
+		'/detect',
+		array(
+			'methods'             => \WP_REST_Server::READABLE,
+			'callback'            => __NAMESPACE__ . '\\get_detect_response',
+			'permission_callback' => __NAMESPACE__ . '\\can_get_feed',
+			'args'                => array(
+				'url' => $url_arg,
 			),
 		)
 	);
@@ -73,17 +89,38 @@ function can_get_feed() {
  * @return array|\WP_Error Feed JSON, or an error with an HTTP status.
  */
 function get_feed_response( $request ) {
-	$feed = get_feed( $request['url'], $request['format'] );
+	return with_status( get_feed( $request['url'], $request['format'] ) );
+}
 
-	if ( is_wp_error( $feed ) ) {
-		// Refused URLs are valid but unprocessable, anything else is the feed's fault.
-		$status = 'feed_block_site_url' === $feed->get_error_code() ? 422 : 502;
-		return new \WP_Error(
-			$feed->get_error_code(),
-			$feed->get_error_message(),
-			array( 'status' => $status )
-		);
+/**
+ * Detects the type and format of a feed URL.
+ *
+ * @param \WP_REST_Request $request Request.
+ *
+ * @return array|\WP_Error Type and format, see Format_Detector::detect(), or
+ *                         an error with an HTTP status.
+ */
+function get_detect_response( $request ) {
+	return with_status( ( new Format_Detector() )->detect( $request['url'] ) );
+}
+
+/**
+ * Adds an HTTP status to feed errors.
+ *
+ * @param mixed $result Feed or detection result, or an error.
+ *
+ * @return mixed
+ */
+function with_status( $result ) {
+	if ( ! is_wp_error( $result ) ) {
+		return $result;
 	}
 
-	return $feed;
+	// Refused URLs are valid but unprocessable, anything else is the feed's fault.
+	$status = 'feed_block_site_url' === $result->get_error_code() ? 422 : 502;
+	return new \WP_Error(
+		$result->get_error_code(),
+		$result->get_error_message(),
+		array( 'status' => $status )
+	);
 }

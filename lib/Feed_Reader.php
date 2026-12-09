@@ -35,17 +35,13 @@ class Feed_Reader {
 	}
 
 	/**
-	 * Gets a feed.
+	 * Checks whether a feed URL may be fetched.
 	 *
-	 * @param string $url    Feed URL.
-	 * @param string $format Feed format, 'xml' for RSS and Atom, or 'json' for
-	 *                       JSON Feed.
+	 * @param string $url Feed URL.
 	 *
-	 * @return array|\WP_Error
+	 * @return true|\WP_Error
 	 */
-	public function get( $url, $format = 'xml' ) {
-		$format = 'json' === $format ? 'json' : 'xml';
-
+	public static function check_url( $url ) {
 		/**
 		 * Filters whether feeds from this site's home or WordPress address are
 		 * allowed.
@@ -60,6 +56,25 @@ class Feed_Reader {
 		 */
 		if ( is_site_url( $url ) && ! apply_filters( 'feed_block_allow_site_url', false, $url ) ) {
 			return new \WP_Error( 'feed_block_site_url', __( 'Adding a feed from this site\'s home page is not supported.', 'feed-block' ) );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Gets a feed.
+	 *
+	 * @param string $url    Feed URL.
+	 * @param string $format Feed format, 'xml' for RSS and Atom, or 'json' for
+	 *                       JSON Feed.
+	 *
+	 * @return array|\WP_Error
+	 */
+	public function get( $url, $format = 'xml' ) {
+		$format  = 'json' === $format ? 'json' : 'xml';
+		$allowed = self::check_url( $url );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
 		}
 
 		$cache_key = self::get_cache_key( $url, $format );

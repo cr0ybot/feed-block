@@ -10,9 +10,48 @@
 	form#{$self}__placeholder-form {
 		display: flex;
 		flex-direction: column;
+		gap: 16px;
+		width: 100%;
 
-		button {
+		> button {
 			align-self: flex-start;
+		}
+	}
+
+	#{$self}__placeholder-url {
+		display: flex;
+		align-items: flex-end;
+		gap: 8px;
+	}
+
+	#{$self}__placeholder-input {
+		flex-grow: 1;
+	}
+
+	// Colors of core notices, dark enough for text.
+	#{$self}__placeholder-message {
+		display: flex;
+		align-items: flex-start;
+		gap: 4px;
+		margin: 0;
+		// Matches the icon size, so the first line is centered on the icon.
+		line-height: 20px;
+
+		svg {
+			flex-shrink: 0;
+			fill: currentcolor;
+		}
+
+		&.is-success {
+			color: #007017;
+		}
+
+		&.is-warning {
+			color: #996800;
+		}
+
+		&.is-error {
+			color: #cc1818;
 		}
 	}
 }
