@@ -7,6 +7,8 @@
 
 namespace FeedBlock\Parser;
 
+use FeedBlock\Feed_Reader;
+
 use function FeedBlock\Util\get_plain_text;
 use function FeedBlock\Util\sanitize_html;
 
@@ -44,6 +46,7 @@ class JSON_Feed_Parser extends Parser {
 			array(
 				'timeout'             => 10,
 				'limit_response_size' => self::MAX_RESPONSE_SIZE,
+				'headers'             => Feed_Reader::get_request_headers( $url ),
 			)
 		);
 		if ( is_wp_error( $response ) ) {
