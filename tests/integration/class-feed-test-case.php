@@ -71,8 +71,14 @@ abstract class Feed_Test_Case extends \WP_UnitTestCase {
 			);
 		}
 
+		$types = array(
+			'json' => 'application/feed+json',
+			'html' => 'text/html',
+		);
+		$type  = $types[ pathinfo( $this->feeds[ $url ], PATHINFO_EXTENSION ) ] ?? 'application/rss+xml';
+
 		return array(
-			'headers'  => array( 'content-type' => 'application/rss+xml; charset=UTF-8' ),
+			'headers'  => array( 'content-type' => "{$type}; charset=UTF-8" ),
 			'body'     => file_get_contents( $this->feeds[ $url ] ), // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			'response' => array(
 				'code'    => 200,

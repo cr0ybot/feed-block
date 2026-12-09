@@ -25,15 +25,15 @@ class Test_Bindings extends Test_Case {
 	 */
 	protected $context = array(
 		'feed-block/item' => array(
-			'title'          => 'Title',
-			'summary'        => 'Summary',
-			'content_text'   => 'Content',
-			'url'            => 'https://example.com/item',
-			'image'          => 'https://example.com/image.jpg',
-			'date_published' => '2026-12-04T12:00:00+00:00',
-			'date_modified'  => null,
-			'authors'        => array( array( 'name' => 'Author' ), array( 'name' => 'Second' ) ),
-			'_xml_elements'  => array(
+			'title'               => 'Title',
+			'summary'             => 'Summary',
+			'content_text'        => 'Content',
+			'url'                 => 'https://example.com/item',
+			'image'               => 'https://example.com/image.jpg',
+			'date_published'      => '2026-12-04T12:00:00+00:00',
+			'date_modified'       => null,
+			'authors'             => array( array( 'name' => 'Author' ), array( 'name' => 'Second' ) ),
+			'_xml_elements'       => array(
 				'https://example.com/ns' => array(
 					'tag' => array(
 						'content'    => '<b>Custom</b> &amp; more',
@@ -41,6 +41,19 @@ class Test_Bindings extends Test_Case {
 					),
 				),
 			),
+			'_content_html_noimg' => '<p>Content</p>',
+			'_podcast'            => array(
+				'explicit' => false,
+				'episode'  => array(
+					'number' => 3,
+					'title'  => 'Episode',
+				),
+				'keywords' => array( 'one', null, 'two' ),
+				'hosts'    => array(
+					array( 'name' => 'Host' ),
+				),
+			),
+			'_rating'             => 4.5,
 		),
 	);
 
@@ -71,8 +84,34 @@ class Test_Bindings extends Test_Case {
 			'missing xml element'       => array( array( 'tag' => 'missing' ) + $element, '' ),
 			'missing attribute'         => array( $element + array( 'attribute' => 'missing' ), '' ),
 			'xml element without a tag' => array( array( 'field' => '_xml_elements' ), null ),
+			'extension scalar'          => array( array( 'field' => '_rating' ), '4.5' ),
+			'extension boolean'         => array( $this->extension( 'explicit' ), 'false' ),
+			'extension nested value'    => array( $this->extension( 'episode', 'title' ), 'Episode' ),
+			'extension number'          => array( $this->extension( 'episode', 'number' ), '3' ),
+			'extension scalar list'     => array( $this->extension( 'keywords' ), 'one, two' ),
+			'extension list index'      => array( $this->extension( 'hosts', 0, 'name' ), 'Host' ),
+			'extension object'          => array( $this->extension( 'episode' ), null ),
+			'extension object list'     => array( $this->extension( 'hosts' ), null ),
+			'missing extension path'    => array( $this->extension( 'episode', 'missing' ), '' ),
+			'path through a scalar'     => array( $this->extension( 'explicit', 'nope' ), '' ),
+			'missing extension'         => array( array( 'field' => '_missing' ), '' ),
+			'reserved key'              => array( array( 'field' => '_content_html_noimg' ), null ),
 			'unknown field'             => array( array( 'field' => 'nope' ), null ),
 			'no field'                  => array( array(), null ),
+		);
+	}
+
+	/**
+	 * Get binding arguments for a value of the _podcast extension.
+	 *
+	 * @param mixed ...$path Nested keys.
+	 *
+	 * @return array
+	 */
+	protected function extension( ...$path ) {
+		return array(
+			'field' => '_podcast',
+			'path'  => $path,
 		);
 	}
 
@@ -86,6 +125,37 @@ class Test_Bindings extends Test_Case {
 	 */
 	public function test_get_item_field( $args, $expected ) {
 		$this->assertSame( $expected, get_item_field( $args, $this->context ) );
+	}
+
+	/**
+	 * Registered extension fields format their value with a callback.
+	 */
+	public function test_extension_callback() {
+		WP_Mock::onFilter( 'feed_block_extension_fields' )->with( array() )->reply(
+			array(
+				array(
+					'source'   => 'item',
+					'field'    => '_podcast',
+					'path'     => array( 'hosts' ),
+					'label'    => 'Hosts',
+					'callback' => function ( $value, $item, $field ) {
+						return implode( ' & ', array_column( $value, 'name' ) ) . " ({$item['title']}, {$field['label']})";
+					},
+				),
+				array(
+					'source'   => 'feed',
+					'field'    => '_podcast',
+					'path'     => array( 'episode' ),
+					'label'    => 'Feed only',
+					'callback' => function () {
+						return 'Feed';
+					},
+				),
+			)
+		);
+
+		$this->assertSame( 'Host (Title, Hosts)', get_item_field( $this->extension( 'hosts' ), $this->context ) );
+		$this->assertNull( get_item_field( $this->extension( 'episode' ), $this->context ) );
 	}
 
 	/**
@@ -124,6 +194,7 @@ class Test_Bindings extends Test_Case {
 			'icon'                      => array( 'icon', 'https://example.com/icon.png' ),
 			'first author'              => array( 'author', 'Author' ),
 			'all authors'               => array( 'authors', 'Author, Second' ),
+			'extension'                 => array( '_example', 'Example' ),
 			'unknown field'             => array( 'nope', null ),
 		);
 	}
@@ -144,10 +215,11 @@ class Test_Bindings extends Test_Case {
 			'feed_url'      => 'https://example.com/feed.xml',
 			'icon'          => 'https://example.com/icon.png',
 			'authors'       => array( array( 'name' => 'Author' ), array( 'name' => 'Second' ) ),
+			'_example'      => 'Example',
 		);
 		WP_Mock::userFunction( 'home_url' )->andReturn( 'https://site.test' );
 		WP_Mock::userFunction( 'site_url' )->andReturn( 'https://site.test' );
-		WP_Mock::userFunction( 'wp_cache_get' )->with( 'https://example.com/feed.xml', \FeedBlock\Feed\CACHE_GROUP )->andReturn( $feed );
+		WP_Mock::userFunction( 'get_transient' )->with( \FeedBlock\Feed_Reader::get_cache_key( 'https://example.com/feed.xml' ) )->andReturn( $feed );
 		WP_Mock::userFunction( 'is_wp_error' )->andReturn( false );
 
 		$this->assertSame( $expected, get_feed_field( array( 'field' => $field ), array( 'feed-block/feedURL' => 'https://example.com/feed.xml' ) ) );

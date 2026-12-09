@@ -1,0 +1,166 @@
+{
+	"version": "https://jsonfeed.org/version/1.1",
+	"title": "JSON Fixture Feed",
+	"home_page_url": "https://example.com/",
+	"feed_url": "https://example.com/elsewhere.json",
+	"description": "A JSON feed for testing.",
+	"favicon": "https://example.com/favicon.png",
+	"language": "en-US",
+	"authors": [
+		{
+			"name": "Feed Author",
+			"url": "https://example.com/author",
+			"avatar": "https://example.com/avatar.png"
+		}
+	],
+	"_example": {
+		"about": "https://example.com/extension"
+	},
+	"items": [
+		{
+			"id": "1",
+			"url": "https://example.com/html",
+			"title": "HTML content",
+			"content_html": "<p>Hello <script>alert(1)</script><img src=\"https://example.com/content.jpg\" onerror=\"alert(1)\"> world</p>",
+			"summary": "Summary &amp; <b>more</b>",
+			"date_published": "2026-12-04T07:00:00-05:00",
+			"date_modified": "2026-12-05T12:00:00Z",
+			"authors": [
+				{
+					"name": "Item Author"
+				}
+			],
+			"tags": [
+				"one",
+				"two",
+				{
+					"not": "a tag"
+				}
+			],
+			"_xml_elements": {
+				"spoofed": true
+			},
+			"_example": {
+				"rating": 5
+			},
+			"_podcast": {
+				"episode": {
+					"number": 3,
+					"title": "Pilot"
+				},
+				"explicit": false,
+				"hosts": [
+					{
+						"name": "Ada",
+						"url": "https://example.com/ada"
+					},
+					{
+						"name": "Grace"
+					}
+				],
+				"keywords": [
+					"tech",
+					"news"
+				]
+			},
+			"_deep": {
+				"a": {
+					"b": {
+						"c": {
+							"d": {
+								"e": "Too deep"
+							}
+						},
+						"shallow": "Shallow"
+					}
+				}
+			},
+			"_large": {
+				"key1": 1,
+				"key2": 2,
+				"key3": 3,
+				"key4": 4,
+				"key5": 5,
+				"key6": 6,
+				"key7": 7,
+				"key8": 8,
+				"key9": 9,
+				"key10": 10,
+				"key11": 11,
+				"key12": 12,
+				"key13": 13,
+				"key14": 14,
+				"key15": 15,
+				"key16": 16,
+				"key17": 17,
+				"key18": 18,
+				"key19": 19,
+				"key20": 20,
+				"key21": 21,
+				"key22": 22,
+				"key23": 23,
+				"key24": 24,
+				"key25": 25,
+				"key26": 26,
+				"key27": 27,
+				"key28": 28,
+				"key29": 29,
+				"key30": 30,
+				"key31": 31,
+				"key32": 32,
+				"key33": 33,
+				"key34": 34,
+				"key35": 35,
+				"key36": 36,
+				"key37": 37,
+				"key38": 38,
+				"key39": 39,
+				"key40": 40,
+				"key41": 41,
+				"key42": 42,
+				"key43": 43,
+				"key44": 44,
+				"key45": 45,
+				"key46": 46,
+				"key47": 47,
+				"key48": 48,
+				"key49": 49,
+				"key50": 50,
+				"key51": 51,
+				"key52": 52,
+				"key53": 53,
+				"key54": 54,
+				"key55": 55,
+				"key56": 56,
+				"key57": 57,
+				"key58": 58,
+				"key59": 59,
+				"key60": 60
+			}
+		},
+		{
+			"id": 2,
+			"url": "/relative",
+			"title": "Text content",
+			"content_text": "Line one.\n\nLine two & more.",
+			"image": "https://example.com/image.jpg",
+			"banner_image": "https://example.com/banner.jpg"
+		},
+		{
+			"id": "3",
+			"url": "https://example.com/banner",
+			"external_url": "https://example.org/linked",
+			"title": "Banner image",
+			"content_html": "<p>Text</p>",
+			"banner_image": "https://example.com/banner.jpg",
+			"date_published": "not a date"
+		},
+		{
+			"id": "4",
+			"url": "javascript:alert(1)",
+			"title": "Unsafe URLs",
+			"image": "javascript:alert(2)"
+		},
+		"not an item"
+	]
+}

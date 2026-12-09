@@ -1,7 +1,7 @@
 {
 	"$schema": "https://getcomposer.org/schema.json",
 	"name": "cr0ybot/feed-block",
-	"description": "Advanced RSS and Atom feed block with configurable child blocks, similar to the Query Loop block.",
+	"description": "Advanced feed block for RSS, Atom, and JSON Feed, with configurable child blocks, similar to the Query Loop block.",
 	"type": "wordpress-plugin",
 	"license": "GPL-3.0-or-later",
 	"authors": [
@@ -17,6 +17,11 @@
 	},
 	"require": {
 		"php": ">=7.4"
+	},
+	"autoload": {
+		"psr-4": {
+			"FeedBlock\\": "lib/"
+		}
 	},
 	"config": {
 		"allow-plugins": {

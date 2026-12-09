@@ -7,6 +7,7 @@
 
 namespace FeedBlock\Tests\Unit;
 
+use FeedBlock\Feed_Reader;
 use Mockery;
 use SimplePie\SimplePie;
 use WP_Mock;
@@ -21,7 +22,7 @@ class Test_Feed extends Test_Case {
 	const URL = 'https://example.com/feed.xml';
 
 	/**
-	 * In-memory object cache.
+	 * In-memory transients, with their lifetimes.
 	 *
 	 * @var array
 	 */
@@ -34,14 +35,14 @@ class Test_Feed extends Test_Case {
 		parent::setUp();
 
 		$this->cache = array();
-		WP_Mock::userFunction( 'wp_cache_get' )->andReturnUsing(
-			function ( $key, $group ) {
-				return $this->cache[ $group ][ $key ] ?? false;
+		WP_Mock::userFunction( 'get_transient' )->andReturnUsing(
+			function ( $key ) {
+				return $this->cache[ $key ][0] ?? false;
 			}
 		);
-		WP_Mock::userFunction( 'wp_cache_set' )->andReturnUsing(
-			function ( $key, $data, $group ) {
-				$this->cache[ $group ][ $key ] = $data;
+		WP_Mock::userFunction( 'set_transient' )->andReturnUsing(
+			function ( $key, $data, $lifetime ) {
+				$this->cache[ $key ] = array( $data, $lifetime );
 				return true;
 			}
 		);
@@ -119,13 +120,13 @@ class Test_Feed extends Test_Case {
 	}
 
 	/**
-	 * Parsed feeds are cached and only fetched once.
+	 * Parsed feeds are cached for 12 hours and only fetched once.
 	 */
 	public function test_feed_is_cached() {
 		$this->expect_fetch();
 		$feed = get_feed( self::URL );
 
-		$this->assertSame( $feed, $this->cache[ \FeedBlock\Feed\CACHE_GROUP ][ self::URL ] );
+		$this->assertSame( array( $feed, 12 * HOUR_IN_SECONDS ), $this->cache[ Feed_Reader::get_cache_key( self::URL ) ] );
 		$this->assertSame( $feed, get_feed( self::URL ) );
 	}
 

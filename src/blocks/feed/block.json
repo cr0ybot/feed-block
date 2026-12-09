@@ -5,12 +5,17 @@
 	"title": "Feed Loop",
 	"category": "widgets",
 	"icon": "rss",
-	"description": "Advanced RSS & Atom feed block with configurable child blocks, similar to the Query Loop block.",
-	"keywords": [ "rss", "atom", "feed", "embed", "loop" ],
+	"description": "Advanced feed block for RSS, Atom, and JSON Feed, with configurable child blocks, similar to the Query Loop block.",
+	"keywords": [ "rss", "atom", "json", "feed", "embed", "loop" ],
 	"attributes": {
 		"feedURL": {
 			"type": "string",
 			"default": ""
+		},
+		"feedFormat": {
+			"type": "string",
+			"enum": [ "xml", "json" ],
+			"default": "xml"
 		},
 		"itemsToShow": {
 			"type": "number",
@@ -37,6 +42,7 @@
 	},
 	"providesContext": {
 		"feed-block/feedURL": "feedURL",
+		"feed-block/feedFormat": "feedFormat",
 		"feed-block/itemsToShow": "itemsToShow",
 		"feed-block/displayLayout": "displayLayout",
 		"feed-block/itemLinkRel": "itemLinkRel",

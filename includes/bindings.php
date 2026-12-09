@@ -8,7 +8,9 @@
 
 namespace FeedBlock\Bindings;
 
-use function FeedBlock\Feed\get_feed;
+use FeedBlock\Parser\Parser;
+
+use function FeedBlock\Feed\get_context_feed;
 use function FeedBlock\Util\get_plain_text;
 
 /**
@@ -29,7 +31,7 @@ function register_sources() {
 		array(
 			'label'              => _x( 'Feed', 'block bindings source', 'feed-block' ),
 			'get_value_callback' => __NAMESPACE__ . '\\get_feed_value',
-			'uses_context'       => array( 'feed-block/feedURL' ),
+			'uses_context'       => array( 'feed-block/feedURL', 'feed-block/feedFormat' ),
 		)
 	);
 	register_block_bindings_source(
@@ -71,7 +73,9 @@ function get_author_names( $data, $first = false ) {
  * @param array $source_args {
  *     Binding arguments.
  *
- *     @type string $field     Field name, listed in the editor's getFieldsList.
+ *     @type string $field     Field name, listed in the editor's getFieldsList,
+ *                             or an extension key.
+ *     @type array  $path      Optional keys of a nested extension value.
  *     @type string $namespace Namespace URL, for the `_xml_elements` field.
  *     @type string $tag       Tag name, for the `_xml_elements` field.
  *     @type string $attribute Optional attribute name, for the `_xml_elements`
@@ -111,7 +115,7 @@ function get_item_field( $source_args, $context ) {
 			return get_plain_text( $element['content'] ?? '' );
 	}
 
-	return null;
+	return is_extension_key( $source_args['field'] ?? '' ) ? get_extension_value( $item, $source_args, 'item' ) : null;
 }
 
 /**
@@ -120,7 +124,9 @@ function get_item_field( $source_args, $context ) {
  * @param array $source_args {
  *     Binding arguments.
  *
- *     @type string $field Field name, listed in the editor's getFieldsList.
+ *     @type string $field Field name, listed in the editor's getFieldsList, or
+ *                         an extension key.
+ *     @type array  $path  Optional keys of a nested extension value.
  * }
  * @param array $context     Block context.
  *
@@ -128,12 +134,8 @@ function get_item_field( $source_args, $context ) {
  *                     field is unknown.
  */
 function get_feed_field( $source_args, $context ) {
-	if ( empty( $context['feed-block/feedURL'] ) ) {
-		return null;
-	}
-
-	$feed = get_feed( $context['feed-block/feedURL'] );
-	if ( is_wp_error( $feed ) ) {
+	$feed = get_context_feed( $context );
+	if ( ! $feed || is_wp_error( $feed ) ) {
 		return null;
 	}
 
@@ -151,7 +153,170 @@ function get_feed_field( $source_args, $context ) {
 			return get_author_names( $feed );
 	}
 
-	return null;
+	return is_extension_key( $source_args['field'] ?? '' ) ? get_extension_value( $feed, $source_args, 'feed' ) : null;
+}
+
+/**
+ * Checks whether a key is a JSON Feed extension, which starts with an
+ * underscore, and isn't one of the keys the plugin adds to feed items.
+ *
+ * @param mixed $key Feed or feed item key.
+ *
+ * @return bool
+ */
+function is_extension_key( $key ) {
+	return is_string( $key ) && 0 === strpos( $key, '_' ) && ! in_array( $key, Parser::RESERVED_KEYS, true );
+}
+
+/**
+ * Gets the extension fields registered with the feed_block_extension_fields
+ * filter, without invalid ones.
+ *
+ * @return array[]
+ */
+function get_extension_fields() {
+	static $reported = array();
+
+	/**
+	 * Filters the registered binding fields of JSON Feed extensions.
+	 *
+	 * Extension values can be bound without being registered. Registering a
+	 * field gives it a label in the editor and can format its value.
+	 *
+	 * @since NEXT_VERSION
+	 *
+	 * @param array[] $fields {
+	 *     Extension fields.
+	 *
+	 *     @type string     $source   'item' or 'feed'.
+	 *     @type string     $field    Extension key, starting with an underscore.
+	 *     @type string     $label    Field label in the editor.
+	 *     @type array      $path     Optional keys of a nested value.
+	 *     @type callable   $callback Optional, formats the value. Receives the
+	 *                                value at the path, the feed or item array,
+	 *                                and the field, and returns a string or
+	 *                                null.
+	 * }
+	 */
+	$fields = apply_filters( 'feed_block_extension_fields', array() );
+
+	$valid = array();
+	foreach ( (array) $fields as $index => $field ) {
+		if ( is_valid_extension_field( $field ) ) {
+			$field['path'] = array_values( $field['path'] ?? array() );
+			$valid[]       = $field;
+			continue;
+		}
+
+		// Fields are read for every binding, so each is only reported once.
+		$name = is_array( $field ) && is_string( $field['field'] ?? null ) ? $field['field'] : (string) $index;
+		if ( ! isset( $reported[ $name ] ) ) {
+			$reported[ $name ] = true;
+			_doing_it_wrong(
+				'feed_block_extension_fields',
+				sprintf(
+					/* translators: %s: Extension field key or index. */
+					esc_html__( 'The extension field %s needs an item or feed source, an extension key starting with an underscore, and a label.', 'feed-block' ),
+					esc_html( $name )
+				),
+				'NEXT_VERSION'
+			);
+		}
+	}
+
+	return $valid;
+}
+
+/**
+ * Checks a registered extension field.
+ *
+ * @param mixed $field Extension field.
+ *
+ * @return bool
+ */
+function is_valid_extension_field( $field ) {
+	if ( ! is_array( $field ) ) {
+		return false;
+	}
+
+	$path = $field['path'] ?? array();
+	return in_array( $field['source'] ?? null, array( 'item', 'feed' ), true )
+		&& is_extension_key( $field['field'] ?? null )
+		&& is_string( $field['label'] ?? null ) && '' !== $field['label']
+		&& is_array( $path ) && count( array_filter( $path, 'is_scalar' ) ) === count( $path )
+		&& ( ! isset( $field['callback'] ) || is_callable( $field['callback'] ) );
+}
+
+/**
+ * Converts an extension value to a binding value.
+ *
+ * @param mixed $value Extension value.
+ *
+ * @return string|null Scalars as strings, lists of scalars separated by
+ *                     commas, or null for anything else.
+ */
+function get_extension_string( $value ) {
+	if ( null === $value ) {
+		return '';
+	}
+	if ( is_bool( $value ) ) {
+		return $value ? 'true' : 'false';
+	}
+	if ( is_scalar( $value ) ) {
+		return (string) $value;
+	}
+	if ( ! is_array( $value ) || array_values( $value ) !== $value ) {
+		return null;
+	}
+
+	$strings = array();
+	foreach ( $value as $entry ) {
+		if ( null !== $entry && ! is_scalar( $entry ) ) {
+			return null;
+		}
+		$strings[] = get_extension_string( $entry );
+	}
+	return implode( ', ', array_filter( $strings, 'strlen' ) );
+}
+
+/**
+ * Gets the unescaped value of an extension field.
+ *
+ * @param array  $data   Feed or feed item array.
+ * @param array  $args   {
+ *     Binding arguments.
+ *
+ *     @type string $field Extension key.
+ *     @type array  $path  Optional keys of a nested value.
+ * }
+ * @param string $source 'item' or 'feed'.
+ *
+ * @return string|null Field value, or null if it can't be shown as text.
+ */
+function get_extension_value( $data, $args, $source ) {
+	$path  = is_array( $args['path'] ?? null ) ? array_values( $args['path'] ) : array();
+	$value = $data[ $args['field'] ] ?? null;
+	foreach ( $path as $key ) {
+		if ( ! is_array( $value ) || ! is_scalar( $key ) || ! array_key_exists( $key, $value ) ) {
+			$value = null;
+			break;
+		}
+		$value = $value[ $key ];
+	}
+
+	foreach ( get_extension_fields() as $field ) {
+		if (
+			isset( $field['callback'] )
+			&& $source === $field['source']
+			&& $args['field'] === $field['field']
+			&& array_map( 'strval', $path ) === array_map( 'strval', $field['path'] )
+		) {
+			$result = call_user_func( $field['callback'], $value, $data, $field );
+			return null === $result ? null : (string) $result;
+		}
+	}
+
+	return get_extension_string( $value );
 }
 
 /**

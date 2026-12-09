@@ -42,7 +42,7 @@ for ( const [ file, pairs ] of Object.entries( replacements ) ) {
 
 const codeFiles = execFileSync(
 	'git',
-	[ 'ls-files', '--', 'feed-block.php', 'includes', 'src' ],
+	[ 'ls-files', '--', 'feed-block.php', 'includes', 'lib', 'src' ],
 	{ cwd: root, encoding: 'utf8' }
 )
 	.split( '\n' )

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Feed Loop Block
  * Plugin URI:        https://github.com/cr0ybot/feed-block
- * Description:       Advanced RSS & Atom feed block with configurable child blocks, similar to the Query Loop block.
+ * Description:       Advanced feed block for RSS, Atom, and JSON Feed, with configurable child blocks, similar to the Query Loop block.
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Version:           0.5.0
@@ -19,6 +19,22 @@
  */
 
 namespace FeedBlock;
+
+// Composer's autoloader isn't shipped, so classes in lib/ are loaded here
+// (PSR-4).
+spl_autoload_register(
+	function ( $class_name ) {
+		$prefix = __NAMESPACE__ . '\\';
+		if ( 0 !== strpos( $class_name, $prefix ) ) {
+			return;
+		}
+
+		$file = __DIR__ . '/lib/' . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
+		if ( is_readable( $file ) ) {
+			require $file;
+		}
+	}
+);
 
 // Import includes.
 require_once __DIR__ . '/includes/util.php';

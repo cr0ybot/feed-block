@@ -8,6 +8,12 @@ import { __, sprintf } from '@wordpress/i18n';
 
 import { STORE_NAME } from '../store';
 import { getPlainText } from '../utils/get-plain-text';
+import {
+	getExtensionFields,
+	getExtensionLabel,
+	getExtensionValue,
+	isExtensionKey,
+} from './extensions';
 
 const ITEM_FIELDS = [
 	{ field: 'title', label: __( 'Title', 'feed-block' ) },
@@ -98,7 +104,9 @@ export function getItemField( args, context ) {
 		}
 	}
 
-	return null;
+	return isExtensionKey( args?.field )
+		? getExtensionValue( item, args, 'item' )
+		: null;
 }
 
 /**
@@ -129,7 +137,9 @@ export function getFeedField( args, feed ) {
 			return getAuthorNames( feed );
 	}
 
-	return null;
+	return isExtensionKey( args?.field )
+		? getExtensionValue( feed, args, 'feed' )
+		: null;
 }
 
 /**
@@ -154,10 +164,14 @@ export function getSettingsField( args, context ) {
  *
  * @param {Object[]} fields Fields of the binding's source.
  * @param {Object}   args   Binding arguments.
+ * @param {string}   source Extension source, 'item' or 'feed'.
  *
  * @return {string} Label.
  */
-function getLabel( fields, args ) {
+function getLabel( fields, args, source ) {
+	if ( source && isExtensionKey( args?.field ) ) {
+		return getExtensionLabel( args, source );
+	}
 	if ( args?.field === '_xml_elements' ) {
 		if ( args.tag && args.attribute ) {
 			return `${ args.tag } › ${ args.attribute }`;
@@ -176,14 +190,16 @@ function getLabel( fields, args ) {
  * @param {Object}                    bindings Bindings keyed by attribute.
  * @param {Object[]}                  fields   Fields of the source.
  * @param {(args: Object) => ?string} getValue Gets a binding's value.
+ * @param {string}                    [source] Extension source, 'item' or
+ *                                             'feed'.
  *
  * @return {Object} Values keyed by attribute name.
  */
-function getValues( bindings, fields, getValue ) {
+function getValues( bindings, fields, getValue, source ) {
 	return Object.fromEntries(
 		Object.entries( bindings ).map( ( [ attributeName, { args } ] ) => [
 			attributeName,
-			getValue( args ) ?? `<${ getLabel( fields, args ) }>`,
+			getValue( args ) ?? `<${ getLabel( fields, args, source ) }>`,
 		] )
 	);
 }
@@ -199,20 +215,31 @@ const itemSource = {
 	label: __( 'Feed Item', 'feed-block' ),
 	usesContext: [ 'feed-block/item' ],
 	getValues: ( { context, bindings } ) =>
-		getValues( bindings, ITEM_FIELDS, ( args ) =>
-			getItemField( args, context )
+		getValues(
+			bindings,
+			ITEM_FIELDS,
+			( args ) => getItemField( args, context ),
+			'item'
 		),
 };
 
 const feedSource = {
 	name: 'feed-block/feed',
 	label: __( 'Feed', 'feed-block' ),
-	usesContext: [ 'feed-block/feedURL' ],
+	usesContext: [ 'feed-block/feedURL', 'feed-block/feedFormat' ],
 	getValues: ( { select, context, bindings } ) => {
 		const feedURL = context?.[ 'feed-block/feedURL' ];
-		const feed = feedURL ? select( STORE_NAME ).getFeed( feedURL ) : null;
-		return getValues( bindings, FEED_FIELDS, ( args ) =>
-			getFeedField( args, feed )
+		const feed = feedURL
+			? select( STORE_NAME ).getFeed(
+					feedURL,
+					context[ 'feed-block/feedFormat' ] ?? 'xml'
+				)
+			: null;
+		return getValues(
+			bindings,
+			FEED_FIELDS,
+			( args ) => getFeedField( args, feed ),
+			'feed'
 		);
 	},
 };
@@ -268,11 +295,29 @@ if ( window.feedBlock?.hasBindingsFieldsList ) {
 				] )
 		);
 
-		return [ ...ITEM_FIELDS.map( toField ), ...elements ];
+		return [
+			...ITEM_FIELDS.map( toField ),
+			...elements,
+			...getExtensionFields( item, 'item' ),
+		];
 	};
 
-	feedSource.getFieldsList = ( { context } ) =>
-		context?.[ 'feed-block/feedURL' ] ? FEED_FIELDS.map( toField ) : [];
+	feedSource.getFieldsList = ( { select, context } ) => {
+		const feedURL = context?.[ 'feed-block/feedURL' ];
+		if ( ! feedURL ) {
+			return [];
+		}
+		return [
+			...FEED_FIELDS.map( toField ),
+			...getExtensionFields(
+				select( STORE_NAME ).getFeed(
+					feedURL,
+					context[ 'feed-block/feedFormat' ] ?? 'xml'
+				),
+				'feed'
+			),
+		];
+	};
 
 	settingsSource.getFieldsList = ( { context } ) =>
 		context?.[ 'feed-block/itemLinkRel' ] !== undefined

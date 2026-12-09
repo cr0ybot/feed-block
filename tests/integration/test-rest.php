@@ -25,14 +25,18 @@ class Test_REST extends Feed_Test_Case {
 	/**
 	 * Request a feed from the route.
 	 *
-	 * @param string|null $url Feed URL, or null to leave it out.
+	 * @param string|null $url    Feed URL, or null to leave it out.
+	 * @param string|null $format Feed format, or null to leave it out.
 	 *
 	 * @return \WP_REST_Response
 	 */
-	protected function get_feed( $url ) {
+	protected function get_feed( $url, $format = null ) {
 		$request = new \WP_REST_Request( 'GET', '/feed-block/v1/feed' );
 		if ( null !== $url ) {
 			$request->set_param( 'url', $url );
+		}
+		if ( null !== $format ) {
+			$request->set_param( 'format', $format );
 		}
 		return rest_do_request( $request );
 	}
@@ -55,6 +59,18 @@ class Test_REST extends Feed_Test_Case {
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'Fixture Feed', $response->get_data()['title'] );
+	}
+
+	/**
+	 * JSON Feeds are read with the json format, which must be xml or json.
+	 */
+	public function test_format() {
+		$this->log_in( 'author' );
+		$this->add_feed( 'https://example.com/feed.json', 'feed-1.1.json' );
+
+		$this->assertSame( 'JSON Fixture Feed', $this->get_feed( 'https://example.com/feed.json', 'json' )->get_data()['title'] );
+		$this->assertSame( 502, $this->get_feed( 'https://example.com/feed.json' )->get_status() );
+		$this->assertSame( 400, $this->get_feed( self::URL, 'atom' )->get_status() );
 	}
 
 	/**
@@ -89,5 +105,82 @@ class Test_REST extends Feed_Test_Case {
 		$response = $this->get_feed( home_url( '/' ) );
 		$this->assertSame( 422, $response->get_status() );
 		$this->assertSame( 'feed_block_site_url', $response->get_data()['code'] );
+	}
+
+	/**
+	 * Request a feed's type from the detect route.
+	 *
+	 * @param string $url Feed URL.
+	 *
+	 * @return \WP_REST_Response
+	 */
+	protected function detect( $url ) {
+		$request = new \WP_REST_Request( 'GET', '/feed-block/v1/detect' );
+		$request->set_param( 'url', $url );
+		return rest_do_request( $request );
+	}
+
+	/**
+	 * Feed types are detected with a single request.
+	 */
+	public function test_detect() {
+		$this->log_in( 'author' );
+		$this->add_feed( 'https://example.com/feed.json', 'feed-1.1.json' );
+
+		$this->assertSame(
+			array(
+				'type'   => 'rss',
+				'format' => 'xml',
+				'feeds'  => array(),
+			),
+			$this->detect( self::URL )->get_data()
+		);
+		$this->assertSame(
+			array(
+				'type'   => 'json',
+				'format' => 'json',
+				'feeds'  => array(),
+			),
+			$this->detect( 'https://example.com/feed.json' )->get_data()
+		);
+		$this->assertSame( array( self::URL, 'https://example.com/feed.json' ), $this->requests );
+	}
+
+	/**
+	 * Web pages are detected with the feeds they link to.
+	 */
+	public function test_detect_page() {
+		$this->log_in( 'author' );
+		$this->add_feed( 'https://example.com/blog/', 'page.html' );
+
+		$data = $this->detect( 'https://example.com/blog/' )->get_data();
+		$this->assertSame( 'html', $data['type'] );
+		$this->assertSame( 'xml', $data['format'] );
+		$this->assertSame(
+			array(
+				'https://example.com/feed/',
+				'https://example.com/comments/feed/',
+				'https://example.com/blog/atom.xml',
+				'https://example.com/blog/feed.json',
+				'https://example.com/feed-1.0.json',
+			),
+			wp_list_pluck( $data['feeds'], 'url' )
+		);
+		$this->assertSame( array( 'https://example.com/blog/' ), $this->requests );
+	}
+
+	/**
+	 * Detection has the same permissions and errors as the feed route.
+	 */
+	public function test_detect_errors() {
+		$this->assertSame( 401, $this->detect( self::URL )->get_status() );
+
+		$this->log_in( 'author' );
+		$this->assertSame( 400, $this->detect( 'not a url' )->get_status() );
+		$this->assertSame( 422, $this->detect( home_url( '/' ) )->get_status() );
+
+		$response = $this->detect( 'https://example.com/missing.xml' );
+		$this->assertSame( 502, $response->get_status() );
+		$this->assertSame( 'feed_block_detect_http', $response->get_data()['code'] );
 	}
 }

@@ -5,7 +5,7 @@
  * @package feed-block
  */
 
-use function FeedBlock\Feed\get_feed;
+use function FeedBlock\Feed\get_context_feed;
 use function FeedBlock\Util\get_plain_text;
 
 /**
@@ -20,7 +20,7 @@ if ( empty( $block->context['feed-block/feedURL'] ) ) {
 	return;
 }
 
-$feed = get_feed( $block->context['feed-block/feedURL'] );
+$feed = get_context_feed( $block->context );
 if ( is_wp_error( $feed ) ) {
 	return;
 }

@@ -8,7 +8,7 @@ Stable tag:        0.5.0
 License:           GPL-3.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-3.0.html
 
-Advanced RSS and Atom feed block with configurable child blocks, similar to the Query Loop block.
+Advanced feed block for RSS, Atom, and JSON Feed, with configurable child blocks, similar to the Query Loop block.
 
 
 == Description ==
@@ -68,6 +68,8 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Breaking Change: The editor fetches feeds from the `feed-block/v1/feed` REST route, replacing the `feed_block_get_feed` AJAX action
 * Breaking Change: In the feed array, `feed_url` is now the feed's URL and `home_page_url` its website, as in JSON Feed
 * Breaking Change: In feed items, namespaced elements moved from `custom` to `_xml_elements` with their content and attributes, and `content_html_noimg` is now `_content_html_noimg`
+* Feature: JSON Feed support, for versions 1.0 and 1.1
+* Feature: Detect whether a feed URL is an RSS, Atom, or JSON Feed when adding it to the Feed Loop block, or list the feeds a web page links to
 * Feature: Git Updater support for updating from GitHub releases
 * Feature: Feed Title, Feed Description, and Feed Image blocks for showing information about the feed
 * Feature: Feed block bindings source, for showing information about the feed in core blocks anywhere in the Feed Loop
@@ -77,6 +79,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Feature: Transforms between Feed Item Summary and Content blocks
 * Feature: Feed Item Image blocks can use a custom tag's attribute as the image URL
 * Feature: Custom tag attributes in the Feed Item block bindings source
+* Feature: JSON Feed extensions in the Feed and Feed Item block bindings sources, with labels and formatting registered by the `feed_block_extension_fields` filter
 * Feature: Image enclosures and media:thumbnail tags are checked for the default feed item image
 * Feature: Feed Item Title, Summary and Content blocks render nothing for items without that text
 * Feature: Block previews in the inserter
@@ -84,7 +87,7 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Feature: Feed errors are shown in the editor instead of "No items found"
 * Fix: Feed Item Image blocks previewing the default image instead of the custom tag's image
 * Fix: Block styles being cached by browsers after plugin updates
-* Fix: Parsed feeds not being read from the object cache
+* Fix: Parsed feeds not being cached between page loads, they are now cached for as long as WordPress caches feeds (12 hours by default), adjustable with the `feed_block_cache_lifetime` filter
 * Fix: Feed Item Link rel and target values rendering incorrectly
 * Fix: Linked Feed Item Title blocks not using custom tag content
 * Fix: Encoded markup and entities like &#039; showing in titles and summaries

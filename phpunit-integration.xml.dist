@@ -16,6 +16,7 @@
 		<include>
 			<file>./feed-block.php</file>
 			<directory suffix=".php">./includes/</directory>
+			<directory suffix=".php">./lib/</directory>
 			<directory suffix="render.php">./build/blocks/</directory>
 		</include>
 	</coverage>

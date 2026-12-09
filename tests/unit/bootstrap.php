@@ -6,7 +6,7 @@
  * @package feed-block
  */
 
-// Composer loads WP_Mock and SimplePie.
+// Composer loads WP_Mock, SimplePie, and the plugin classes in lib/.
 require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
 
 // WordPress runs in UTC regardless of the server timezone.
@@ -17,6 +17,9 @@ date_default_timezone_set( 'UTC' ); // phpcs:ignore WordPress.DateTime.Restricte
 class_exists( 'SimplePie' );
 
 WP_Mock::bootstrap();
+
+// WordPress time constants, used for cache lifetimes.
+define( 'HOUR_IN_SECONDS', 3600 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
 
 // Load the plugin code under test. WP_Mock records the hooks these files add.
 require_once dirname( __DIR__, 2 ) . '/includes/util.php';

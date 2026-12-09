@@ -1,13 +1,22 @@
 {
 	"name": "feed-block",
 	"version": "0.5.0",
-	"description": "Advanced RSS and Atom feed block with configurable child blocks, similar to the Query Loop block.",
+	"description": "Advanced feed block for RSS, Atom, and JSON Feed, with configurable child blocks, similar to the Query Loop block.",
 	"author": {
 		"name": "Cory Hughart",
 		"url": "https://coryhughart.com"
 	},
 	"license": "GPL-3.0-or-later",
 	"main": "build/index.js",
+	"files": [
+		"build",
+		"includes",
+		"lib",
+		"feed-block.php",
+		"readme.txt",
+		"README.md",
+		"LICENSE"
+	],
 	"scripts": {
 		"build": "wp-scripts build --webpack-copy-php",
 		"start": "wp-scripts start --webpack-copy-php",
