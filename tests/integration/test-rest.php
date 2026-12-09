@@ -74,13 +74,20 @@ class Test_REST extends Feed_Test_Case {
 	}
 
 	/**
-	 * Users who can't edit posts are refused.
+	 * Users without the feed_block_fetch_feeds capability are refused, which
+	 * contributors don't have by default.
 	 */
-	public function test_requires_edit_posts() {
+	public function test_requires_fetch_feeds() {
 		$this->assertSame( 401, $this->get_feed( self::URL )->get_status() );
+		$this->assertSame( 401, $this->detect( self::URL )->get_status() );
 
-		$this->log_in( 'subscriber' );
-		$this->assertSame( 403, $this->get_feed( self::URL )->get_status() );
+		foreach ( array( 'subscriber', 'contributor' ) as $role ) {
+			$this->log_in( $role );
+			$this->assertSame( 403, $this->get_feed( self::URL )->get_status(), $role );
+			$this->assertSame( 403, $this->detect( self::URL )->get_status(), $role );
+		}
+
+		$this->assertSame( array(), $this->requests );
 	}
 
 	/**
