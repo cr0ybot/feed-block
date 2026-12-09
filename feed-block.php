@@ -38,6 +38,7 @@ spl_autoload_register(
 
 // Import includes.
 require_once __DIR__ . '/includes/util.php';
+require_once __DIR__ . '/includes/capabilities.php';
 require_once __DIR__ . '/includes/feed.php';
 require_once __DIR__ . '/includes/rest.php';
 require_once __DIR__ . '/includes/bindings.php';

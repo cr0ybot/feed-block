@@ -109,14 +109,25 @@ class Test_Feed extends Test_Case {
 	}
 
 	/**
-	 * Fetch errors are returned as is.
+	 * Fetch errors are returned as is, and cached for 10 minutes.
 	 */
 	public function test_fetch_error_is_returned() {
 		$error = Mockery::mock( 'WP_Error' );
 		WP_Mock::userFunction( 'fetch_feed' )->once()->andReturn( $error );
 
 		$this->assertSame( $error, get_feed( self::URL ) );
-		$this->assertEmpty( $this->cache );
+		$this->assertSame( array( $error, 10 * MINUTE_IN_SECONDS ), $this->cache[ Feed_Reader::get_cache_key( self::URL ) ] );
+		$this->assertSame( $error, get_feed( self::URL ) );
+	}
+
+	/**
+	 * Cached errors are fetched again when retrying.
+	 */
+	public function test_cached_error_retried() {
+		$this->cache[ Feed_Reader::get_cache_key( self::URL ) ] = array( Mockery::mock( 'WP_Error' ), 10 * MINUTE_IN_SECONDS );
+		$this->expect_fetch();
+
+		$this->assertSame( 'Fixture Feed', get_feed( self::URL, 'xml', true )['title'] );
 	}
 
 	/**

@@ -74,13 +74,20 @@ class Test_REST extends Feed_Test_Case {
 	}
 
 	/**
-	 * Users who can't edit posts are refused.
+	 * Users without the feed_block_fetch_feeds capability are refused, which
+	 * contributors don't have by default.
 	 */
-	public function test_requires_edit_posts() {
+	public function test_requires_fetch_feeds() {
 		$this->assertSame( 401, $this->get_feed( self::URL )->get_status() );
+		$this->assertSame( 401, $this->detect( self::URL )->get_status() );
 
-		$this->log_in( 'subscriber' );
-		$this->assertSame( 403, $this->get_feed( self::URL )->get_status() );
+		foreach ( array( 'subscriber', 'contributor' ) as $role ) {
+			$this->log_in( $role );
+			$this->assertSame( 403, $this->get_feed( self::URL )->get_status(), $role );
+			$this->assertSame( 403, $this->detect( self::URL )->get_status(), $role );
+		}
+
+		$this->assertSame( array(), $this->requests );
 	}
 
 	/**
@@ -105,6 +112,19 @@ class Test_REST extends Feed_Test_Case {
 		$response = $this->get_feed( home_url( '/' ) );
 		$this->assertSame( 422, $response->get_status() );
 		$this->assertSame( 'feed_block_site_url', $response->get_data()['code'] );
+	}
+
+	/**
+	 * The editor fetches feeds again instead of getting a cached error.
+	 */
+	public function test_feed_errors_retried() {
+		$this->log_in( 'author' );
+		$url = 'https://example.com/missing.xml';
+
+		$this->assertSame( 502, $this->get_feed( $url )->get_status() );
+
+		$this->add_feed( $url, 'feed.xml' );
+		$this->assertSame( 200, $this->get_feed( $url )->get_status() );
 	}
 
 	/**

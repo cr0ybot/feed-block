@@ -12,13 +12,15 @@ use FeedBlock\Feed_Reader;
 /**
  * Fetches a feed and returns a JSON Feed-compatible array.
  *
- * @param string $url    The feed URL.
- * @param string $format Feed format, 'xml' for RSS and Atom, or 'json' for JSON
- *                       Feed.
+ * @param string $url          The feed URL.
+ * @param string $format       Feed format, 'xml' for RSS and Atom, or 'json'
+ *                             for JSON Feed.
+ * @param bool   $retry_errors Whether to fetch the feed again if it failed
+ *                             recently, instead of returning the cached error.
  * @return array|\WP_Error
  */
-function get_feed( $url, $format = 'xml' ) {
-	return ( new Feed_Reader() )->get( $url, $format );
+function get_feed( $url, $format = 'xml', $retry_errors = false ) {
+	return ( new Feed_Reader() )->get( $url, $format, $retry_errors );
 }
 
 /**

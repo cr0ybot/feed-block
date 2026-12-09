@@ -17,6 +17,12 @@ import save from './save';
 
 registerBlockType( metadata, {
 	icon,
+	supports: {
+		...metadata.supports,
+		// Feeds can't be previewed without the feed_block_fetch_feeds capability.
+		// Localized booleans are strings, '1' or ''.
+		inserter: Boolean( window.feedBlock?.canFetchFeeds ),
+	},
 	/**
 	 * @see ./edit.js
 	 */

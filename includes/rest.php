@@ -11,6 +11,8 @@ use FeedBlock\Format_Detector;
 
 use function FeedBlock\Feed\get_feed;
 
+use const FeedBlock\Capabilities\FETCH_FEEDS;
+
 /**
  * Registers the feed-block/v1/feed and feed-block/v1/detect routes.
  */
@@ -73,12 +75,20 @@ function is_web_url( $value ) {
 }
 
 /**
- * Checks whether the current user can fetch feeds, which only editors need.
+ * Checks whether the current user can fetch feeds.
  *
- * @return bool
+ * @return true|\WP_Error
  */
 function can_get_feed() {
-	return current_user_can( 'edit_posts' );
+	if ( current_user_can( FETCH_FEEDS ) ) {
+		return true;
+	}
+
+	return new \WP_Error(
+		'rest_forbidden',
+		__( 'Sorry, you are not allowed to fetch feeds.', 'feed-block' ),
+		array( 'status' => rest_authorization_required_code() )
+	);
 }
 
 /**
@@ -89,7 +99,8 @@ function can_get_feed() {
  * @return array|\WP_Error Feed JSON, or an error with an HTTP status.
  */
 function get_feed_response( $request ) {
-	return with_status( get_feed( $request['url'], $request['format'] ) );
+	// Editors may be fixing the feed, so recent errors aren't reused.
+	return with_status( get_feed( $request['url'], $request['format'], true ) );
 }
 
 /**
