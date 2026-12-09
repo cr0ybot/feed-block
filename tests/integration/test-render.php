@@ -7,6 +7,8 @@
 
 namespace FeedBlock\Tests\Integration;
 
+use function FeedBlock\Feed\get_feed;
+
 /**
  * Block render tests.
  */
@@ -291,6 +293,50 @@ class Test_Render extends Feed_Test_Case {
 
 		$this->assertStringContainsString( '<p>Hi  there</p>', $html );
 		$this->assertStringNotContainsStringIgnoringCase( '<img', $html );
+	}
+
+	/**
+	 * Custom tag content is sanitized, since SimplePie leaves it as it is.
+	 */
+	public function test_custom_tag_content_sanitized() {
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-content {"customTag":["https://example.com/custom","body"],"contentType":"html"} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( '<img src="https://example.com/lower.jpg"', $html );
+		$this->assertStringNotContainsStringIgnoringCase( '<svg', $html );
+		$this->assertStringNotContainsString( 'onload', $html );
+		$this->assertStringNotContainsString( '<form', $html );
+		$this->assertStringNotContainsString( 'alert(2)', $html );
+	}
+
+	/**
+	 * Custom tag content is sanitized when the feed is parsed, for the editor.
+	 */
+	public function test_custom_tag_content_sanitized_in_feed() {
+		$feed = get_feed( self::URL );
+		$body = $feed['items'][0]['_xml_elements']['https://example.com/custom']['body']['content'];
+
+		$this->assertStringNotContainsStringIgnoringCase( '<svg', $body );
+		$this->assertStringNotContainsString( '<form', $body );
+		$this->assertStringNotContainsString( 'alert(2)', $body );
+	}
+
+	/**
+	 * Content is sanitized again when shown, in case filters added HTML.
+	 */
+	public function test_content_sanitized_on_render() {
+		add_filter(
+			'feed_block_feed_item',
+			function ( $item ) {
+				$item['content_html'] .= '<form action="https://example.com/phish"><button>Go</button></form>';
+				return $item;
+			}
+		);
+
+		$html = $this->render_feed( '<!-- wp:feed-block/feed-item-content {"contentType":"html"} /-->', array( 'itemsToShow' => 1 ) );
+
+		$this->assertStringContainsString( 'Go', $html );
+		$this->assertStringNotContainsString( '<form', $html );
+		$this->assertStringNotContainsString( '<button', $html );
 	}
 
 	/**

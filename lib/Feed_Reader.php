@@ -19,8 +19,9 @@ use function FeedBlock\Util\is_site_url;
  */
 class Feed_Reader {
 
-	// Change when the feed array's shape changes, so old cached feeds aren't used.
-	const CACHE_VERSION = 2;
+	// Change when the feed array's shape or sanitizing changes, so old cached
+	// feeds aren't used.
+	const CACHE_VERSION = 3;
 
 	/**
 	 * Gets the transient name for a feed.

@@ -8,6 +8,7 @@
 namespace FeedBlock\Parser;
 
 use function FeedBlock\Util\get_plain_text;
+use function FeedBlock\Util\sanitize_html;
 
 /**
  * Parses RSS and Atom feeds with WordPress' SimplePie.
@@ -71,9 +72,10 @@ class SimplePie_Parser extends Parser {
 	 * @return array
 	 */
 	protected function get_item( $feed_item ) {
-		// SimplePie returns null for missing elements.
+		// SimplePie returns null for missing elements, and its sanitizer allows
+		// the same HTML as post content.
 		$title       = (string) $feed_item->get_title();
-		$content     = (string) $feed_item->get_content();
+		$content     = sanitize_html( $feed_item->get_content() );
 		$description = (string) $feed_item->get_description();
 
 		$item = array(
@@ -124,7 +126,8 @@ class SimplePie_Parser extends Parser {
 	 * Gets namespaced elements, keyed by namespace URL rather than prefix.
 	 *
 	 * Only the first of each element is kept, with its attributes that have no
-	 * namespace.
+	 * namespace. SimplePie doesn't sanitize element data, so the content is
+	 * sanitized here.
 	 *
 	 * @param \SimplePie_Item $feed_item SimplePie item.
 	 *
@@ -139,7 +142,7 @@ class SimplePie_Parser extends Parser {
 		foreach ( array_slice( $feed_item->data['child'], 1 ) as $namespace => $tags ) {
 			foreach ( $tags as $tag => $element ) {
 				$elements[ $namespace ][ $tag ] = array(
-					'content'    => (string) ( $element[0]['data'] ?? '' ),
+					'content'    => sanitize_html( $element[0]['data'] ?? '' ),
 					'attributes' => $element[0]['attribs'][''] ?? array(),
 				);
 			}

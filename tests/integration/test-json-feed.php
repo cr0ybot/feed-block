@@ -72,6 +72,9 @@ class Test_JSON_Feed extends Feed_Test_Case {
 		$this->assertSame( 'https://example.com/html', $item['url'] );
 		$this->assertStringNotContainsString( 'alert(1)', $item['content_html'] );
 		$this->assertStringNotContainsString( 'onerror', $item['content_html'] );
+		$this->assertStringStartsWith( '<p>Hello ', $item['content_html'] );
+		$this->assertStringNotContainsString( '<form', $item['content_html'] );
+		$this->assertStringNotContainsString( '<button', $item['content_html'] );
 		$this->assertStringContainsString( '<img src="https://example.com/content.jpg"', $item['content_html'] );
 		$this->assertStringNotContainsString( '<img', $item['_content_html_noimg'] );
 		$this->assertStringContainsString( 'world', $item['content_text'] );
@@ -81,6 +84,25 @@ class Test_JSON_Feed extends Feed_Test_Case {
 		$this->assertSame( '2026-12-05T12:00:00+00:00', $item['date_modified'] );
 		$this->assertSame( 'Item Author', $item['authors'][0]['name'] );
 		$this->assertSame( array( 'one', 'two' ), $item['tags'] );
+	}
+
+	/**
+	 * The allowed HTML can be changed with a filter.
+	 */
+	public function test_allowed_html_filter() {
+		add_filter(
+			'feed_block_allowed_html',
+			function ( $tags ) {
+				$tags['p']['class'] = true;
+				unset( $tags['img'] );
+				return $tags;
+			}
+		);
+
+		$item = $this->get_items()['HTML content'];
+
+		$this->assertStringStartsWith( '<p class="alignfull">Hello ', $item['content_html'] );
+		$this->assertStringNotContainsString( '<img', $item['content_html'] );
 	}
 
 	/**
