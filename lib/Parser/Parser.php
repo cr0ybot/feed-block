@@ -8,6 +8,7 @@
 namespace FeedBlock\Parser;
 
 use function FeedBlock\Util\load_html_fragment;
+use function FeedBlock\Util\sanitize_html;
 use function FeedBlock\Util\save_html_fragment;
 
 /**
@@ -133,7 +134,8 @@ abstract class Parser {
 			$img->parentNode->removeChild( $img ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 		}
 
-		$item['_content_html_noimg'] = save_html_fragment( $dom );
+		// libxml's HTML4 serializer may not match how browsers parse its output.
+		$item['_content_html_noimg'] = sanitize_html( save_html_fragment( $dom ) );
 
 		return $item;
 	}
