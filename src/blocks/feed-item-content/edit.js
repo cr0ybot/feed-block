@@ -16,6 +16,7 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
 
 import CustomTagSelect from '../../components/custom-tag-select';
+import { sanitizeHTML } from '../../utils/sanitize-html';
 
 const contentTypeMap = {
 	html: 'content_html',
@@ -78,7 +79,9 @@ export default function Edit( {
 			contentElement = (
 				<div
 					{ ...blockProps }
-					dangerouslySetInnerHTML={ { __html: content } }
+					dangerouslySetInnerHTML={ {
+						__html: sanitizeHTML( content ),
+					} }
 				/>
 			);
 		}

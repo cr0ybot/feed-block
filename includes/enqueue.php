@@ -8,6 +8,7 @@
 namespace FeedBlock\Enqueue;
 
 use function FeedBlock\Bindings\get_extension_fields;
+use function FeedBlock\Util\get_allowed_html;
 
 /**
  * Block script localizations.
@@ -23,8 +24,33 @@ function localize_scripts() {
 			},
 			get_extension_fields()
 		),
+		'allowedHTML'           => get_editor_allowed_html(),
 	);
 
 	wp_localize_script( 'feed-block-feed-editor-script', 'feedBlock', $localize );
 }
 add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\\localize_scripts' );
+
+/**
+ * Gets the HTML allowed in feed content for DOMPurify in the editor, which
+ * doesn't support attributes per tag.
+ *
+ * @return array {
+ *     @type string[] $tags       Allowed tag names.
+ *     @type string[] $attributes Attribute names allowed on any of the tags.
+ * }
+ */
+function get_editor_allowed_html() {
+	$allowed    = get_allowed_html();
+	$attributes = array();
+	foreach ( $allowed as $tag_attributes ) {
+		if ( is_array( $tag_attributes ) ) {
+			$attributes = array_merge( $attributes, array_keys( $tag_attributes ) );
+		}
+	}
+
+	return array(
+		'tags'       => array_keys( $allowed ),
+		'attributes' => array_values( array_unique( $attributes ) ),
+	);
+}
