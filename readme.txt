@@ -46,9 +46,9 @@ Core blocks like Paragraph, Heading, Image, and Button can also show feed item d
 
 == Frequently Asked Questions ==
 
-= Why can't I use the HTML formatting option? =
+= Why can't I add a Feed Loop block? =
 
-Make sure your user account has the `unfiltered_html` capability, often reserved only for the admin role. This is a security feature to prevent users from accidentally adding malicious code to their posts.
+Adding feeds needs the `feed_block_fetch_feeds` capability, which users who can publish posts (Authors, Editors, and Administrators) have by default. Contributors don't, since adding a feed makes the site fetch it. To change who can add feeds, give or deny the capability to a role or user with a role editor plugin, or in code with `get_role( 'contributor' )->add_cap( 'feed_block_fetch_feeds' )`.
 
 
 == Screenshots ==
@@ -68,8 +68,10 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Breaking Change: The editor fetches feeds from the `feed-block/v1/feed` REST route, replacing the `feed_block_get_feed` AJAX action
 * Breaking Change: In the feed array, `feed_url` is now the feed's URL and `home_page_url` its website, as in JSON Feed
 * Breaking Change: In feed items, namespaced elements moved from `custom` to `_xml_elements` with their content and attributes, and `content_html_noimg` is now `_content_html_noimg`
+* Breaking Change: Adding Feed Loop blocks and fetching feeds in the editor needs the new `feed_block_fetch_feeds` capability, which users who can publish posts have by default
 * Breaking Change: Feed HTML is sanitized with a stricter list of allowed tags than post content, without forms, embeds, or `class`, `id`, and `style` attributes, adjustable with the `feed_block_allowed_html` filter
 * Feature: JSON Feed support, for versions 1.0 and 1.1
+* Feature: Feeds keep up to 50 items, adjustable with the `feed_block_max_items` filter
 * Feature: Detect whether a feed URL is an RSS, Atom, or JSON Feed when adding it to the Feed Loop block, or list the feeds a web page links to
 * Feature: Git Updater support for updating from GitHub releases
 * Feature: Feed Title, Feed Description, and Feed Image blocks for showing information about the feed
@@ -88,6 +90,8 @@ Make sure your user account has the `unfiltered_html` capability, often reserved
 * Feature: Feed errors are shown in the editor instead of "No items found"
 * Fix: Feed Item Image blocks previewing the default image instead of the custom tag's image
 * Fix: Block styles being cached by browsers after plugin updates
+* Fix: Failing feeds being fetched again on every page view, errors are now cached for 10 minutes, adjustable with the `feed_block_error_cache_lifetime` filter
+* Fix: Pages that are fetched as a feed by the same site fetching their own feeds, which could make a page fetch itself repeatedly
 * Fix: Parsed feeds not being cached between page loads, they are now cached for as long as WordPress caches feeds (12 hours by default), adjustable with the `feed_block_cache_lifetime` filter
 * Fix: Feed Item Link rel and target values rendering incorrectly
 * Fix: Linked Feed Item Title blocks not using custom tag content
