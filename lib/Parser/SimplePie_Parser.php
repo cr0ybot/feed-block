@@ -60,12 +60,13 @@ class SimplePie_Parser extends Parser {
 	 * Maps the feed items.
 	 *
 	 * @param \SimplePie $source SimplePie feed.
+	 * @param int        $max    Most items to map.
 	 *
 	 * @return array[] Pairs of the item array and its SimplePie item.
 	 */
-	protected function get_items( $source ) {
+	protected function get_items( $source, $max ) {
 		$items = array();
-		foreach ( $source->get_items() ?: array() as $feed_item ) {
+		foreach ( $source->get_items( 0, $max ) ?: array() as $feed_item ) {
 			$items[] = array( $this->get_item( $feed_item ), $feed_item );
 		}
 		return $items;

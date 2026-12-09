@@ -98,12 +98,16 @@ class JSON_Feed_Parser extends Parser {
 	 * Maps the feed items.
 	 *
 	 * @param array $source Decoded JSON Feed.
+	 * @param int   $max    Most items to map.
 	 *
 	 * @return array[] Pairs of the item array and the JSON Feed item.
 	 */
-	protected function get_items( $source ) {
+	protected function get_items( $source, $max ) {
 		$items = array();
 		foreach ( is_array( $source['items'] ?? null ) ? $source['items'] : array() as $feed_item ) {
+			if ( count( $items ) >= $max ) {
+				break;
+			}
 			if ( is_array( $feed_item ) ) {
 				$items[] = array( $this->get_item( $feed_item ), $feed_item );
 			}

@@ -124,6 +124,25 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 	}
 
 	/**
+	 * Feeds keep up to 50 items, which can be changed with a filter.
+	 */
+	public function test_max_items() {
+		$this->add_feed( 'https://example.com/feed.json', 'feed-1.1.json' );
+		add_filter(
+			'feed_block_max_items',
+			function ( $max, $url ) {
+				$this->assertSame( 50, $max );
+				return 'https://example.com/feed.json' === $url ? 3 : 2;
+			},
+			10,
+			2
+		);
+
+		$this->assertCount( 2, get_feed( self::URL )['items'] );
+		$this->assertCount( 3, get_feed( 'https://example.com/feed.json', 'json' )['items'] );
+	}
+
+	/**
 	 * Remove the nested request header.
 	 */
 	public function tear_down() {
