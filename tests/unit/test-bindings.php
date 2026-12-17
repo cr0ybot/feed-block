@@ -219,7 +219,12 @@ class Test_Bindings extends Test_Case {
 		);
 		WP_Mock::userFunction( 'home_url' )->andReturn( 'https://site.test' );
 		WP_Mock::userFunction( 'site_url' )->andReturn( 'https://site.test' );
-		WP_Mock::userFunction( 'get_transient' )->with( \FeedBlock\Feed_Reader::get_cache_key( 'https://example.com/feed.xml' ) )->andReturn( $feed );
+		WP_Mock::userFunction( 'get_transient' )->with( \FeedBlock\Feed_Reader::get_cache_key( 'https://example.com/feed.xml' ) )->andReturn(
+			array(
+				'feed'    => $feed,
+				'refresh' => time() + HOUR_IN_SECONDS,
+			)
+		);
 		WP_Mock::userFunction( 'is_wp_error' )->andReturn( false );
 
 		$this->assertSame( $expected, get_feed_field( array( 'field' => $field ), array( 'feed-block/feedURL' => 'https://example.com/feed.xml' ) ) );

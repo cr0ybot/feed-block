@@ -90,8 +90,9 @@ Adding feeds needs the `feed_block_fetch_feeds` capability, which users who can 
 * Feature: Feed errors are shown in the editor instead of "No items found"
 * Fix: Feed Item Image blocks previewing the default image instead of the custom tag's image
 * Fix: Block styles being cached by browsers after plugin updates
-* Fix: Failing feeds being fetched again on every page view, errors are now cached for 10 minutes, adjustable with the `feed_block_error_cache_lifetime` filter
-* Fix: Pages that are fetched as a feed by the same site fetching their own feeds, which could make a page fetch itself repeatedly
+* Fix: Failing feeds being fetched again on every page view, they are now tried again after 10 minutes, adjustable with the `feed_block_error_cache_lifetime` filter
+* Fix: Feeds disappearing while they're refreshed or when refreshing fails, stale feeds are now kept for a week and shown instead, adjustable with the `feed_block_stale_lifetime` filter
+* Fix: Pages that lead back to their own feed fetching themselves over and over, feeds are now locked while they're fetched
 * Fix: Parsed feeds not being cached between page loads, they are now cached for as long as WordPress caches feeds (12 hours by default), adjustable with the `feed_block_cache_lifetime` filter
 * Fix: Feed Item Link rel and target values rendering incorrectly
 * Fix: Linked Feed Item Title blocks not using custom tag content

@@ -46,6 +46,12 @@ class Test_Feed extends Test_Case {
 				return true;
 			}
 		);
+		WP_Mock::userFunction( 'delete_transient' )->andReturnUsing(
+			function ( $key ) {
+				unset( $this->cache[ $key ] );
+				return true;
+			}
+		);
 		WP_Mock::userFunction( 'home_url' )->andReturn( 'https://site.test' );
 		WP_Mock::userFunction( 'site_url' )->andReturn( 'https://site.test/wp' );
 		WP_Mock::userFunction( 'is_wp_error' )->andReturnUsing(
@@ -116,29 +122,90 @@ class Test_Feed extends Test_Case {
 		WP_Mock::userFunction( 'fetch_feed' )->once()->andReturn( $error );
 
 		$this->assertSame( $error, get_feed( self::URL ) );
-		$this->assertSame( array( $error, 10 * MINUTE_IN_SECONDS ), $this->cache[ Feed_Reader::get_cache_key( self::URL ) ] );
+		$this->assert_cached( $error, 10 * MINUTE_IN_SECONDS, 0 );
 		$this->assertSame( $error, get_feed( self::URL ) );
 	}
 
 	/**
-	 * Cached errors are fetched again when retrying.
+	 * Cached errors are fetched again when fetching fresh, as editors do.
 	 */
 	public function test_cached_error_retried() {
-		$this->cache[ Feed_Reader::get_cache_key( self::URL ) ] = array( Mockery::mock( 'WP_Error' ), 10 * MINUTE_IN_SECONDS );
+		$this->set_cached( Mockery::mock( 'WP_Error' ), 10 * MINUTE_IN_SECONDS );
 		$this->expect_fetch();
 
 		$this->assertSame( 'Fixture Feed', get_feed( self::URL, 'xml', true )['title'] );
 	}
 
 	/**
-	 * Parsed feeds are cached for 12 hours and only fetched once.
+	 * Parsed feeds are refreshed after 12 hours, kept for a week after that,
+	 * and only fetched once. The lock is released after fetching.
 	 */
 	public function test_feed_is_cached() {
 		$this->expect_fetch();
 		$feed = get_feed( self::URL );
 
-		$this->assertSame( array( $feed, 12 * HOUR_IN_SECONDS ), $this->cache[ Feed_Reader::get_cache_key( self::URL ) ] );
+		$this->assert_cached( $feed, 12 * HOUR_IN_SECONDS, WEEK_IN_SECONDS );
+		$this->assertArrayNotHasKey( Feed_Reader::get_cache_key( self::URL ) . '_lock', $this->cache );
 		$this->assertSame( $feed, get_feed( self::URL ) );
+	}
+
+	/**
+	 * Stale feeds are shown without fetching while the feed is locked.
+	 */
+	public function test_stale_feed_shown_while_locked() {
+		$stale = array( 'title' => 'Stale' );
+		$this->set_cached( $stale, -MINUTE_IN_SECONDS );
+		$this->cache[ Feed_Reader::get_cache_key( self::URL ) . '_lock' ] = array( 1, MINUTE_IN_SECONDS );
+		WP_Mock::userFunction( 'fetch_feed' )->never();
+
+		$this->assertSame( $stale, get_feed( self::URL ) );
+	}
+
+	/**
+	 * Stale feeds are shown if refreshing them fails, until the error cache
+	 * lifetime has passed.
+	 */
+	public function test_stale_feed_shown_after_error() {
+		$stale = array( 'title' => 'Stale' );
+		$error = Mockery::mock( 'WP_Error' );
+		$this->set_cached( $stale, -MINUTE_IN_SECONDS );
+		WP_Mock::userFunction( 'fetch_feed' )->once()->andReturn( $error );
+
+		$this->assertSame( $stale, get_feed( self::URL ) );
+		$this->assert_cached( $stale, 10 * MINUTE_IN_SECONDS, WEEK_IN_SECONDS );
+		$this->assertSame( $stale, get_feed( self::URL ) );
+	}
+
+	/**
+	 * Cache a feed or error.
+	 *
+	 * @param array|\WP_Error $feed    Feed or error.
+	 * @param int             $refresh Seconds until it's refreshed, negative
+	 *                                 for a stale feed.
+	 */
+	protected function set_cached( $feed, $refresh ) {
+		$this->cache[ Feed_Reader::get_cache_key( self::URL ) ] = array(
+			array(
+				'feed'    => $feed,
+				'refresh' => time() + $refresh,
+			),
+			WEEK_IN_SECONDS,
+		);
+	}
+
+	/**
+	 * Assert a feed or error is cached.
+	 *
+	 * @param array|\WP_Error $feed     Feed or error.
+	 * @param int             $lifetime Seconds until it's refreshed.
+	 * @param int             $stale    Seconds it's kept after that.
+	 */
+	protected function assert_cached( $feed, $lifetime, $stale ) {
+		list( $entry, $expires ) = $this->cache[ Feed_Reader::get_cache_key( self::URL ) ];
+
+		$this->assertSame( $feed, $entry['feed'] );
+		$this->assertEqualsWithDelta( time() + $lifetime, $entry['refresh'], 5 );
+		$this->assertSame( $lifetime + $stale, $expires );
 	}
 
 	/**

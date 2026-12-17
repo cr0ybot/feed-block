@@ -58,11 +58,14 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 			}
 		);
 
-		$feed = get_feed( self::URL );
-		$key  = Feed_Reader::get_cache_key( self::URL );
+		$feed  = get_feed( self::URL );
+		$key   = Feed_Reader::get_cache_key( self::URL );
+		$entry = get_transient( $key );
 
-		$this->assertSame( $feed, get_transient( $key ) );
-		$this->assertEqualsWithDelta( time() + HOUR_IN_SECONDS, get_option( "_transient_timeout_{$key}" ), 5 );
+		$this->assertSame( $feed, $entry['feed'] );
+		$this->assertEqualsWithDelta( time() + HOUR_IN_SECONDS, $entry['refresh'], 5 );
+		$this->assertEqualsWithDelta( time() + HOUR_IN_SECONDS + WEEK_IN_SECONDS, get_option( "_transient_timeout_{$key}" ), 5 );
+		$this->assertFalse( get_transient( "{$key}_lock" ) );
 
 		$requests = count( $this->requests );
 		$this->assertSame( $feed, get_feed( self::URL ) );
@@ -87,19 +90,143 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 		get_feed( self::URL );
 		$key = Feed_Reader::get_cache_key( self::URL );
 
-		$this->assertEqualsWithDelta( time() + MINUTE_IN_SECONDS, get_option( "_transient_timeout_{$key}" ), 5 );
+		$this->assertEqualsWithDelta( time() + MINUTE_IN_SECONDS, get_transient( $key )['refresh'], 5 );
+		$this->assertEqualsWithDelta( time() + MINUTE_IN_SECONDS + WEEK_IN_SECONDS, get_option( "_transient_timeout_{$key}" ), 5 );
+	}
+
+	/**
+	 * How long stale feeds are kept can be filtered.
+	 */
+	public function test_stale_lifetime_filter() {
+		add_filter( 'feed_block_stale_lifetime', fn() => DAY_IN_SECONDS );
+
+		get_feed( self::URL );
+		$key = Feed_Reader::get_cache_key( self::URL );
+
+		$this->assertEqualsWithDelta( time() + 12 * HOUR_IN_SECONDS + DAY_IN_SECONDS, get_option( "_transient_timeout_{$key}" ), 5 );
+	}
+
+	/**
+	 * Make the cached feed stale, including SimplePie's own cache, which
+	 * expires with it.
+	 *
+	 * @param string $url Feed URL.
+	 */
+	protected function expire( $url = self::URL ) {
+		$key   = Feed_Reader::get_cache_key( $url );
+		$entry = get_transient( $key );
+
+		$entry['refresh'] = time() - 1;
+		set_transient( $key, $entry, WEEK_IN_SECONDS );
+
+		// WordPress before 6.9 caches feeds in regular transients.
+		foreach ( array( 'feed_', 'feed_mod_' ) as $prefix ) {
+			delete_transient( $prefix . md5( $url ) );
+			delete_site_transient( $prefix . md5( $url ) );
+		}
+	}
+
+	/**
+	 * Stale feeds are refreshed.
+	 */
+	public function test_stale_feed_refreshed() {
+		get_feed( self::URL );
+		$this->expire();
+
+		$requests = count( $this->requests );
+		get_feed( self::URL );
+
+		$this->assertGreaterThan( $requests, count( $this->requests ) );
+		$this->assertGreaterThan( time(), get_transient( Feed_Reader::get_cache_key( self::URL ) )['refresh'] );
+	}
+
+	/**
+	 * While a feed is being fetched, other requests show the stale feed
+	 * without fetching it, but editors still fetch it.
+	 */
+	public function test_stale_feed_shown_while_locked() {
+		$feed = get_feed( self::URL );
+		$this->expire();
+		set_transient( Feed_Reader::get_cache_key( self::URL ) . '_lock', 1, MINUTE_IN_SECONDS );
+
+		$requests = count( $this->requests );
+		$this->assertSame( $feed, get_feed( self::URL ) );
+		$this->assertCount( $requests, $this->requests );
+
+		$this->assertSame( 'Fixture Feed', get_feed( self::URL, 'xml', true )['title'] );
+		$this->assertGreaterThan( $requests, count( $this->requests ) );
+	}
+
+	/**
+	 * A feed that's being fetched with no stale copy returns an error, and
+	 * keeps the page out of page caches.
+	 */
+	public function test_locked_without_stale_feed() {
+		set_transient( Feed_Reader::get_cache_key( self::URL ) . '_lock', 1, MINUTE_IN_SECONDS );
+
+		$error = get_feed( self::URL );
+
+		$this->assertWPError( $error );
+		$this->assertSame( 'feed_block_locked', $error->get_error_code() );
+		$this->assertSame( array(), $this->requests );
+		$this->assertTrue( defined( 'DONOTCACHEPAGE' ) );
+	}
+
+	/**
+	 * A feed that leads back to itself, like a page fetching itself, is only
+	 * fetched once.
+	 */
+	public function test_recursive_fetch() {
+		$nested = null;
+		add_filter(
+			'pre_http_request',
+			function ( $response, $args, $url ) use ( &$nested ) {
+				if ( self::URL === $url && null === $nested ) {
+					// Rendering the fetched page would get the same feed.
+					$nested = get_feed( self::URL );
+				}
+				return $response;
+			},
+			5,
+			3
+		);
+
+		$this->assertSame( 'Fixture Feed', get_feed( self::URL )['title'] );
+		$this->assertSame( 'feed_block_locked', $nested->get_error_code() );
+		$this->assertSame( array( self::URL ), $this->requests );
+	}
+
+	/**
+	 * Stale feeds are shown when refreshing them fails, until the error cache
+	 * lifetime has passed. Editors get the error.
+	 */
+	public function test_stale_feed_shown_after_error() {
+		$url = 'https://example.com/flaky.xml';
+		$this->add_feed( $url, 'feed.xml' );
+		$feed = get_feed( $url );
+		$this->expire( $url );
+		$this->feeds = array();
+
+		$this->assertSame( $feed, get_feed( $url ) );
+		$entry = get_transient( Feed_Reader::get_cache_key( $url ) );
+		$this->assertSame( $feed, $entry['feed'] );
+		$this->assertEqualsWithDelta( time() + 10 * MINUTE_IN_SECONDS, $entry['refresh'], 5 );
+
+		$this->expire( $url );
+		$this->assertWPError( get_feed( $url, 'xml', true ) );
+		$this->assertSame( $feed, get_transient( Feed_Reader::get_cache_key( $url ) )['feed'] );
 	}
 
 	/**
 	 * Errors are cached briefly, so failing feeds aren't fetched on every page
-	 * view, unless retrying.
+	 * view, except by editors.
 	 */
 	public function test_error_is_cached() {
 		$url = 'https://example.com/missing.xml';
 		$key = Feed_Reader::get_cache_key( $url );
 
 		$this->assertWPError( get_feed( $url ) );
-		$this->assertWPError( get_transient( $key ) );
+		$this->assertWPError( get_transient( $key )['feed'] );
 		$this->assertEqualsWithDelta( time() + 10 * MINUTE_IN_SECONDS, get_option( "_transient_timeout_{$key}" ), 5 );
 
 		$requests = count( $this->requests );
@@ -140,64 +267,6 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 
 		$this->assertCount( 2, get_feed( self::URL )['items'] );
 		$this->assertCount( 3, get_feed( 'https://example.com/feed.json', 'json' )['items'] );
-	}
-
-	/**
-	 * Remove the nested request header.
-	 */
-	public function tear_down() {
-		unset( $_SERVER['HTTP_X_FEED_BLOCK_FETCH'] );
-		parent::tear_down();
-	}
-
-	/**
-	 * Requests to this site are marked, but not requests to other sites.
-	 */
-	public function test_request_header() {
-		$site_url = home_url( '/?feed=rss2' );
-		$this->add_feed( $site_url, 'feed.xml' );
-		$this->add_feed( 'https://example.com/feed.json', 'feed-1.1.json' );
-		$this->add_feed( home_url( '/feed.json' ), 'feed-1.1.json' );
-
-		get_feed( $site_url );
-		get_feed( self::URL );
-		get_feed( home_url( '/feed.json' ), 'json' );
-		get_feed( 'https://example.com/feed.json', 'json' );
-
-		$token = wp_hash( 'feed_block_fetch' );
-		$this->assertSame( $token, $this->request_headers[ $site_url ]['X-Feed-Block-Fetch'] ?? null );
-		$this->assertSame( $token, $this->request_headers[ home_url( '/feed.json' ) ]['X-Feed-Block-Fetch'] ?? null );
-		$this->assertArrayNotHasKey( 'X-Feed-Block-Fetch', $this->request_headers[ self::URL ] );
-		$this->assertArrayNotHasKey( 'X-Feed-Block-Fetch', $this->request_headers['https://example.com/feed.json'] );
-	}
-
-	/**
-	 * Pages fetched by this site as feeds don't fetch feeds themselves, but
-	 * cached feeds are still shown.
-	 */
-	public function test_nested_request() {
-		$cached = get_feed( self::URL );
-
-		$_SERVER['HTTP_X_FEED_BLOCK_FETCH'] = wp_hash( 'feed_block_fetch' );
-
-		$url   = 'https://example.com/other.xml';
-		$error = get_feed( $url );
-		$this->assertWPError( $error );
-		$this->assertSame( 'feed_block_nested_request', $error->get_error_code() );
-		$this->assertNotContains( $url, $this->requests );
-		$this->assertFalse( get_transient( Feed_Reader::get_cache_key( $url ) ) );
-		$this->assertTrue( defined( 'DONOTCACHEPAGE' ) );
-
-		$this->assertSame( $cached, get_feed( self::URL ) );
-	}
-
-	/**
-	 * A header without this site's token is ignored.
-	 */
-	public function test_nested_request_needs_token() {
-		$_SERVER['HTTP_X_FEED_BLOCK_FETCH'] = 'guess';
-
-		$this->assertSame( 'Fixture Feed', get_feed( self::URL )['title'] );
 	}
 
 	/**
