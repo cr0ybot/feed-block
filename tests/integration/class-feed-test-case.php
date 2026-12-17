@@ -27,20 +27,12 @@ abstract class Feed_Test_Case extends \WP_UnitTestCase {
 	protected $requests = array();
 
 	/**
-	 * Headers of the remote requests made during the test, keyed by URL.
-	 *
-	 * @var array[]
-	 */
-	protected $request_headers = array();
-
-	/**
 	 * Intercept remote requests.
 	 */
 	public function set_up() {
 		parent::set_up();
-		$this->feeds           = array();
-		$this->requests        = array();
-		$this->request_headers = array();
+		$this->feeds    = array();
+		$this->requests = array();
 		add_filter( 'pre_http_request', array( $this, 'serve_fixture' ), 10, 3 );
 	}
 
@@ -64,8 +56,7 @@ abstract class Feed_Test_Case extends \WP_UnitTestCase {
 	 * @return array
 	 */
 	public function serve_fixture( $response, $args, $url ) {
-		$this->requests[]              = $url;
-		$this->request_headers[ $url ] = (array) ( $args['headers'] ?? array() );
+		$this->requests[] = $url;
 
 		if ( ! isset( $this->feeds[ $url ] ) ) {
 			return array(

@@ -46,7 +46,6 @@ class Format_Detector {
 			array(
 				'timeout'             => 10,
 				'limit_response_size' => self::SNIFF_SIZE,
-				'headers'             => Feed_Reader::get_request_headers( $url ),
 			)
 		);
 		if ( is_wp_error( $response ) ) {

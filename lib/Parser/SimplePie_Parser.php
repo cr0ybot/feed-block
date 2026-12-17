@@ -7,8 +7,6 @@
 
 namespace FeedBlock\Parser;
 
-use FeedBlock\Feed_Reader;
-
 use function FeedBlock\Util\get_plain_text;
 use function FeedBlock\Util\sanitize_html;
 
@@ -27,12 +25,7 @@ class SimplePie_Parser extends Parser {
 	 * @return \SimplePie|\WP_Error
 	 */
 	protected function load( $url ) {
-		// SimplePie makes its own requests, including for feeds linked from pages.
-		add_filter( 'http_request_args', array( Feed_Reader::class, 'add_request_headers' ), 10, 2 );
-		$feed = fetch_feed( $url );
-		remove_filter( 'http_request_args', array( Feed_Reader::class, 'add_request_headers' ), 10 );
-
-		return $feed;
+		return fetch_feed( $url );
 	}
 
 	/**
