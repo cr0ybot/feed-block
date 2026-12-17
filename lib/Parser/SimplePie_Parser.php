@@ -7,6 +7,8 @@
 
 namespace FeedBlock\Parser;
 
+use FeedBlock\Feed_Reader;
+
 use function FeedBlock\Util\get_plain_text;
 use function FeedBlock\Util\sanitize_html;
 
@@ -25,7 +27,12 @@ class SimplePie_Parser extends Parser {
 	 * @return \SimplePie|\WP_Error
 	 */
 	protected function load( $url ) {
-		return fetch_feed( $url );
+		// SimplePie makes its own requests, including for feeds linked from pages.
+		add_filter( 'http_request_args', array( Feed_Reader::class, 'add_request_headers' ), 10, 2 );
+		$feed = fetch_feed( $url );
+		remove_filter( 'http_request_args', array( Feed_Reader::class, 'add_request_headers' ), 10 );
+
+		return $feed;
 	}
 
 	/**
@@ -53,12 +60,13 @@ class SimplePie_Parser extends Parser {
 	 * Maps the feed items.
 	 *
 	 * @param \SimplePie $source SimplePie feed.
+	 * @param int        $max    Most items to map.
 	 *
 	 * @return array[] Pairs of the item array and its SimplePie item.
 	 */
-	protected function get_items( $source ) {
+	protected function get_items( $source, $max ) {
 		$items = array();
-		foreach ( $source->get_items() ?: array() as $feed_item ) {
+		foreach ( $source->get_items( 0, $max ) ?: array() as $feed_item ) {
 			$items[] = array( $this->get_item( $feed_item ), $feed_item );
 		}
 		return $items;

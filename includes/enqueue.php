@@ -10,6 +10,8 @@ namespace FeedBlock\Enqueue;
 use function FeedBlock\Bindings\get_extension_fields;
 use function FeedBlock\Util\get_allowed_html;
 
+use const FeedBlock\Capabilities\FETCH_FEEDS;
+
 /**
  * Block script localizations.
  */
@@ -25,6 +27,7 @@ function localize_scripts() {
 			get_extension_fields()
 		),
 		'allowedHTML'           => get_editor_allowed_html(),
+		'canFetchFeeds'         => current_user_can( FETCH_FEEDS ),
 	);
 
 	wp_localize_script( 'feed-block-feed-editor-script', 'feedBlock', $localize );

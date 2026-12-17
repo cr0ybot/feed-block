@@ -35,6 +35,13 @@ abstract class Test_Case extends WP_Mock\Tools\TestCase {
 			}
 		);
 
+		WP_Mock::userFunction( 'wp_parse_url' )->andReturnUsing(
+			function ( ...$args ) {
+				return parse_url( ...$args ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+			}
+		);
+		WP_Mock::userFunction( 'remove_filter' )->andReturn( true );
+
 		WP_Mock::userFunction( 'esc_attr' )->andReturnUsing(
 			function ( $text ) {
 				return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );

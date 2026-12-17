@@ -44,10 +44,11 @@ abstract class Parser {
 	 * Maps the feed items.
 	 *
 	 * @param mixed $source Parsed feed source.
+	 * @param int   $max    Most items to map.
 	 *
 	 * @return array[] Pairs of the item array and its source, for filters.
 	 */
-	abstract protected function get_items( $source );
+	abstract protected function get_items( $source, $max );
 
 	/**
 	 * Parses a feed into the format of JSON Feed v1.1.
@@ -68,7 +69,18 @@ abstract class Parser {
 		$json['items'] = array();
 
 		$has_custom_key = false;
-		foreach ( $this->get_items( $source ) as list( $item, $item_source ) ) {
+		/**
+		 * Filters how many items of a feed are kept, which limits how much is
+		 * stored in the cache.
+		 *
+		 * @since NEXT_VERSION
+		 *
+		 * @param int    $max Most items to keep. Defaults to 50.
+		 * @param string $url The feed URL.
+		 */
+		$max = max( 1, (int) apply_filters( 'feed_block_max_items', 50, $url ) );
+
+		foreach ( $this->get_items( $source, $max ) as list( $item, $item_source ) ) {
 			/**
 			 * Filters the feed item array.
 			 *

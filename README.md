@@ -211,6 +211,22 @@ add_filter(
 
 Cached feeds keep the HTML allowed when they were fetched, until the cache expires. The editor allows each attribute on any allowed tag, since DOMPurify can't allow attributes per tag, but feeds are sanitized on the server first.
 
+## Permissions
+
+Adding Feed Loop blocks, and fetching or detecting feeds in the editor, needs the `feed_block_fetch_feeds` capability. Users who can publish posts (Authors, Editors, and Administrators) have it by default. Contributors don't, since adding a feed makes the site fetch it, and their posts are reviewed before they're published.
+
+A role or user that sets the capability, given or denied, overrides the default. Use a role editor plugin, or code like:
+
+```php
+// Let contributors add feeds.
+get_role( 'contributor' )->add_cap( 'feed_block_fetch_feeds' );
+
+// Stop authors from adding feeds.
+get_role( 'author' )->add_cap( 'feed_block_fetch_feeds', false );
+```
+
+Role changes are saved in the database, so run this once, for example on plugin activation. Feed Loop blocks already in a post still show on the site, whoever edits the post.
+
 ## Caching
 
 Parsed feeds are cached in a transient for as long as WordPress caches feeds, 12 hours unless changed with the `wp_feed_cache_transient_lifetime` filter. To cache them for a different time, use the `feed_block_cache_lifetime` filter:
@@ -218,6 +234,20 @@ Parsed feeds are cached in a transient for as long as WordPress caches feeds, 12
 ```php
 add_filter( 'feed_block_cache_lifetime', fn() => HOUR_IN_SECONDS );
 ```
+
+Feeds keep up to 50 items, which limits how much is cached. To keep a different number, use the `feed_block_max_items` filter:
+
+```php
+add_filter( 'feed_block_max_items', fn() => 100 );
+```
+
+Feeds that fail to load are cached for 10 minutes, so they aren't fetched again on every page view. Fetching a feed in the editor always tries again. To cache errors for a different time, or not at all with `0`, use the `feed_block_error_cache_lifetime` filter:
+
+```php
+add_filter( 'feed_block_error_cache_lifetime', fn() => 0 );
+```
+
+When this site fetches one of its own pages or feeds, the request is marked with a header, and Feed Loop blocks in that response don't fetch feeds that aren't already cached. This keeps a page from fetching itself over and over.
 
 ## Development
 
