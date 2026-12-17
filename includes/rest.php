@@ -99,7 +99,7 @@ function can_get_feed() {
  * @return array|\WP_Error Feed JSON, or an error with an HTTP status.
  */
 function get_feed_response( $request ) {
-	// Editors may be fixing the feed, so recent errors aren't reused.
+	// Editors may be fixing the feed, so stale feeds and recent errors aren't used.
 	return with_status( get_feed( $request['url'], $request['format'], true ) );
 }
 
