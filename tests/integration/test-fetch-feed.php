@@ -119,8 +119,11 @@ class Test_Fetch_Feed extends Feed_Test_Case {
 		$entry['refresh'] = time() - 1;
 		set_transient( $key, $entry, WEEK_IN_SECONDS );
 
-		delete_site_transient( 'feed_' . md5( $url ) );
-		delete_site_transient( 'feed_mod_' . md5( $url ) );
+		// WordPress before 6.9 caches feeds in regular transients.
+		foreach ( array( 'feed_', 'feed_mod_' ) as $prefix ) {
+			delete_transient( $prefix . md5( $url ) );
+			delete_site_transient( $prefix . md5( $url ) );
+		}
 	}
 
 	/**
