@@ -229,10 +229,16 @@ Role changes are saved in the database, so run this once, for example on plugin 
 
 ## Caching
 
-Parsed feeds are cached in a transient for as long as WordPress caches feeds, 12 hours unless changed with the `wp_feed_cache_transient_lifetime` filter. To cache them for a different time, use the `feed_block_cache_lifetime` filter:
+Parsed feeds are cached in a transient, and refreshed as often as WordPress refreshes feeds, every 12 hours unless changed with the `wp_feed_cache_transient_lifetime` filter. To refresh them at a different interval, use the `feed_block_cache_lifetime` filter:
 
 ```php
 add_filter( 'feed_block_cache_lifetime', fn() => HOUR_IN_SECONDS );
+```
+
+After that, the stale feed is kept for another week. While a feed is being refreshed, other page views show the stale feed instead of fetching it too. If refreshing fails, the stale feed is shown until the next try. To keep stale feeds for a different time, use the `feed_block_stale_lifetime` filter:
+
+```php
+add_filter( 'feed_block_stale_lifetime', fn() => DAY_IN_SECONDS );
 ```
 
 Feeds keep up to 50 items, which limits how much is cached. To keep a different number, use the `feed_block_max_items` filter:
@@ -241,13 +247,13 @@ Feeds keep up to 50 items, which limits how much is cached. To keep a different 
 add_filter( 'feed_block_max_items', fn() => 100 );
 ```
 
-Feeds that fail to load are cached for 10 minutes, so they aren't fetched again on every page view. Fetching a feed in the editor always tries again. To cache errors for a different time, or not at all with `0`, use the `feed_block_error_cache_lifetime` filter:
+Feeds that fail to load are tried again after 10 minutes, so they aren't fetched on every page view. Until then, the stale feed is shown, or nothing if there isn't one. The editor always fetches feeds that aren't fresh, to show their current state. To try again sooner or later, or on every page view with `0`, use the `feed_block_error_cache_lifetime` filter:
 
 ```php
 add_filter( 'feed_block_error_cache_lifetime', fn() => 0 );
 ```
 
-When this site fetches one of its own pages or feeds, the request is marked with a header, and Feed Loop blocks in that response don't fetch feeds that aren't already cached. This keeps a page from fetching itself over and over.
+A feed that's being fetched is locked, so a page that leads back to its own feed, for example a Feed Loop showing its own page or a feed that redirects to it, doesn't fetch itself over and over. With no stale feed to show, a Feed Loop whose feed is locked shows nothing, and the page is kept out of page caches.
 
 ## Development
 
